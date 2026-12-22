@@ -69,6 +69,28 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.12); }
     }
+    @keyframes floatScoreUp {
+      0%   { opacity: 0; transform: translate(0, 6px) scale(0.72); }
+      18%  { opacity: 1; transform: translate(0, -6px) scale(1.18); }
+      72%  { opacity: 1; transform: translate(0, -24px) scale(1.0); }
+      100% { opacity: 0; transform: translate(0, -40px) scale(0.92); }
+    }
+    .float-gain-pop {
+      position: fixed;
+      z-index: 70;
+      pointer-events: none;
+      font-family: 'Fredoka', ui-rounded, sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #FFFEFA;
+      border: 2px solid currentColor;
+      box-shadow: 0 3px 10px rgba(35, 43, 56, 0.16);
+      white-space: nowrap;
+      animation: floatScoreUp 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
     .anim-float { animation: gentleFloat 3.0s ease-in-out infinite; }
     .anim-pop { animation: gentlePop 0.32s ease-out; }
     .anim-wobble { animation: gentleWobble 0.34s ease-in-out; }
@@ -102,17 +124,17 @@
         <button id="btn-install-pwa" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold items-center gap-1" style="background: rgba(111, 163, 199, 0.22);" title="Pasang App">
           <span>📲</span><span class="hidden sm:inline">Pasang</span>
         </button>
-        <button id="btn-chest-hdr" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-bold items-center gap-1 anim-chest" style="background: rgba(230, 197, 103, 0.38); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
+        <button id="btn-chest-hdr" type="button" class="game-btn relative hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-bold items-center gap-1 anim-chest" style="background: rgba(230, 197, 103, 0.38); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
           <span>🎁</span><span id="hdr-chest-count">1</span>
         </button>
         <button id="btn-profile-pill" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold flex items-center gap-1" style="background: rgba(126, 168, 134, 0.16);" title="Profil Anak">
           <span>🧑‍🚀</span>
           <span id="hdr-profile-label">Nama</span>
         </button>
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.22);" title="Bintang XP">
+        <div id="hdr-stars-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.22);" title="Bintang XP">
           <span>⭐</span><span id="hdr-stars" class="tabular-nums">0</span>
         </div>
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
+        <div id="hdr-coins-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
           <span>🪙</span><span id="hdr-coins" class="tabular-nums">0</span>
         </div>
         <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
@@ -1032,23 +1054,23 @@
       { id: 'jungle', icon: '🌿', short: 'Hutan', title: 'Planet 1: Hutan Belantara',
         rewardText: 'Mulai petualangan! Cat Air aktif.',
         desc: 'Hutan hijau lebat penuh kunang-kunang & burung! Isi 5 bahan bakar untuk terbang!',
-        arriveSpeech: 'Kita mendarat di Planet Hutan Belantara yang hijau dan penuh kunang-kunang!' },
+        arriveSpeech: 'Hore! Selamat, kamu telah berhasil terbang dan mendarat di Planet Hutan Belantara!' },
       { id: 'ocean', icon: '🌊', short: 'Danau', title: 'Planet 2: Danau Monster Laut',
         rewardText: 'Buka ✨ Kuas Glitter & Latar Danau!',
         desc: 'Wah, ada danau luas dan monster laut lucu melambai! Isi 5 bahan bakar lagi!',
-        arriveSpeech: 'Wah! Kita tiba di Planet Danau Luas! Lihat, ada monster laut lucu di air! Kuas Glitter Bintang sekarang terbuka!' },
+        arriveSpeech: 'Hore! Selamat, kamu telah berhasil terbang dan mendarat di Planet Danau Monster Laut! Kuas Glitter sekarang terbuka!' },
       { id: 'mars', icon: '🔴', short: 'Mars', title: 'Planet 3: Mars Gersang',
         rewardText: 'Buka 🌈 Kuas Pelangi & Latar Mars!',
         desc: 'Planet merah berpasir dengan badai debu lembut & 2 bulan kecil!',
-        arriveSpeech: 'Keren! Kita mendarat di Planet Mars yang merah dan berdebu! Kuas Pelangi sekarang terbuka!' },
+        arriveSpeech: 'Hore! Selamat, kamu telah berhasil terbang dan mendarat di Planet Mars! Kuas Pelangi sekarang terbuka!' },
       { id: 'war', icon: '⚡', short: 'Perang', title: 'Planet 4: Perang Antar Galaksi!',
         rewardText: 'Buka 💫 Kuas Cahaya Nebula!',
         desc: 'Awas ada perang laser di langit! Cepat isi 5 bahan bakar supaya roket bisa kabur!',
-        arriveSpeech: 'Awas! Di sini sedang ada perang antar galaksi! Ayo cepat berhitung supaya roket kita bisa kabur!' },
+        arriveSpeech: 'Hore! Selamat, kamu telah berhasil terbang dan mendarat di Planet Perang Antar Galaksi! Kuas Cahaya Nebula sekarang terbuka!' },
       { id: 'crystal', icon: '💎', short: 'Kristal', title: 'Planet 5: Planet Kristal Aurora',
         rewardText: 'Hadiah Peti Harta Karun Emas!',
         desc: 'Hore! Kita selamat tiba di Planet Kristal yang indah dengan cahaya aurora!',
-        arriveSpeech: 'Hore! Kita berhasil kabur dan mendarat di Planet Kristal Aurora yang indah!' }
+        arriveSpeech: 'Hore! Selamat, kamu telah berhasil terbang dan mendarat di Planet Kristal Aurora yang indah!' }
     ];
 
     function makeStickerSVG(body) {
@@ -1249,14 +1271,36 @@
       sparkle()    { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }
     };
 
-    function speak(text) {
+    // Convert 2-letter CV syllables (TA, SA, BI, PU, BE, etc.) so Indonesian TTS
+    // reads them as natural syllables instead of spelling acronyms ("TE A", "BE I")!
+    function phoneticSyllable(raw) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (/^[bcdfghjklmnpqrstvwxyz][aiueo]$/.test(s)) {
+        if (s[1] === 'e') return s[0] + 'èe'; // e.g. 'be' -> 'bèe' (never English 'bee' or 'be e')
+        return s + s[1]; // e.g. 'ta' -> 'taa', 'sa' -> 'saa', 'bi' -> 'bii', 'pu' -> 'puu'
+      }
+      return s;
+    }
+
+    function normalizeIndonesianSpeech(text) {
+      let out = String(text || '');
+      // Pronounce Indonesian "cat" (paint) as "cet", never English "cat" ("ket")!
+      out = out.replace(/\bcat\b/gi, 'cet');
+      // Make "Hore!" sound genuinely bright & enthusiastic!
+      out = out.replace(/\bhore+!*/gi, 'Horééé!!');
+      return out;
+    }
+
+    function speak(text, opts = {}) {
       if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+        const cleaned = normalizeIndonesianSpeech(text);
+        const isCelebration = Boolean(opts.excited) || /\b(hor[eé]+|hebat|selamat|keren|yey)\b/i.test(cleaned);
+        const utter = new SpeechSynthesisUtterance(cleaned);
         utter.lang = 'id-ID';
-        utter.rate = 0.88;
-        utter.pitch = 1.06;
+        utter.rate = isCelebration ? 0.96 : 0.89;
+        utter.pitch = isCelebration ? 1.24 : 1.08;
         const voices = window.speechSynthesis.getVoices();
         const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
         if (idVoice) utter.voice = idVoice;
@@ -1265,7 +1309,7 @@
     }
 
     // =========================================================================
-    // 5. REWARD ENGINE (STARS, COINS, TREASURE CHESTS, ACHIEVEMENTS, LEVEL UP)
+    // 5. REWARD ENGINE (FLOATING +1/+2 POINT POPUPS + CHESTS + ACHIEVEMENTS)
     // =========================================================================
     let toastTimer = null;
     function showToast(msg) {
@@ -1273,11 +1317,38 @@
       document.getElementById('toast-text').textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add('hidden'), 4600);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3600);
     }
     document.getElementById('toast-close').addEventListener('click', () => {
       document.getElementById('toast-banner').classList.add('hidden');
     });
+
+    // Game-style floating point popup rising from the top-right corner of Stars / Coins / Chest!
+    function spawnFloatingGain(anchorId, label, color = '#B58414', delayMs = 0) {
+      const run = () => {
+        const anchor = typeof anchorId === 'string' ? document.getElementById(anchorId) : anchorId;
+        if (!anchor) return;
+        const rect = anchor.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        anchor.classList.remove('anim-pop');
+        void anchor.offsetWidth;
+        anchor.classList.add('anim-pop');
+
+        const pop = document.createElement('div');
+        pop.className = 'float-gain-pop';
+        pop.textContent = label;
+        pop.style.color = color;
+        const left = Math.min(window.innerWidth - 76, Math.max(8, rect.right - 22));
+        const top = Math.max(8, rect.top - 10);
+        pop.style.left = `${Math.round(left)}px`;
+        pop.style.top = `${Math.round(top)}px`;
+        document.body.appendChild(pop);
+        setTimeout(() => pop.remove(), 1450);
+      };
+      if (delayMs > 0) setTimeout(run, delayMs);
+      else run();
+    }
 
     function unlockNextSticker() {
       const locked = STICKERS.filter(s => !state.unlockedStickers.includes(s.id));
@@ -1302,7 +1373,8 @@
         const first = newlyUnlocked[0];
         setTimeout(() => {
           sfx.chest();
-          showToast(`🏅 Lencana Baru: ${first.icon} ${first.title}! (+2 🪙 Koin Bonus!)`);
+          spawnFloatingGain('hdr-coins-pill', `+${newlyUnlocked.length * 2} 🪙`, '#C26D27', 0);
+          showToast(`🏅 Lencana Baru: ${first.icon} ${first.title}!`);
         }, 550);
       }
     }
@@ -1310,6 +1382,7 @@
     function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = false) {
       const prevLv = getCurrentLevelInfo().cur.lv;
       const prevSkills = BRUSH_SKILLS.filter(s => isBrushSkillUnlocked(s.id)).length;
+      const prevChests = state.chestsReady || 0;
 
       state.stars += starsGain;
       state.coins += coinsGain;
@@ -1320,28 +1393,38 @@
         state.chestsReady += earnedChests;
         state.chestStarCounter = state.chestStarCounter % 3;
       }
+      const chestsGained = Math.max(0, state.chestsReady - prevChests);
 
-      const st = unlockNextSticker();
+      unlockNextSticker();
       checkAchievements();
       saveState();
       renderMagicSkillBar();
       renderGalBgBar();
       renderGarasi();
 
+      // Floating +1 / +2 / +1 🎁 animations right above the header counters & treasure chest!
+      if (starsGain > 0) spawnFloatingGain('hdr-stars-pill', `+${starsGain}`, '#B58414', 0);
+      if (coinsGain > 0) spawnFloatingGain('hdr-coins-pill', `+${coinsGain}`, '#C26D27', 120);
+      if (chestsGained > 0) {
+        spawnFloatingGain('btn-chest-hdr', `+${chestsGained} 🎁`, '#B58414', 220);
+        spawnFloatingGain('peta-open-chest-btn', `+${chestsGained} 🎁`, '#B58414', 220);
+      }
+
+      // Only show compact banner for major milestones (Level Up or New Magic Brush Skill)
       const newLv = getCurrentLevelInfo().cur;
       const newSkills = BRUSH_SKILLS.filter(s => isBrushSkillUnlocked(s.id)).length;
-      let extra = st ? ` · Stiker ${st.label} terbuka!` : '';
-      if (newSkills > prevSkills) extra += ' · ✨ Skill Kuas Baru terbuka!';
-      if (newLv.lv > prevLv) extra += ` · 🎖️ Naik ke Level ${newLv.lv} (${newLv.title})!`;
-      if (state.chestsReady > 0) extra += ' · 🎁 Peti Harta Karun siap dibuka!';
-      showToast(`⭐ +${starsGain} · 🪙 +${coinsGain} — ${reason}${extra}`);
+      if (newLv.lv > prevLv) {
+        showToast(`🎖️ Naik ke Level ${newLv.lv}: ${newLv.title}!`);
+      } else if (newSkills > prevSkills) {
+        showToast('✨ Skill Kuas Ajaib Baru Terbuka!');
+      }
     }
 
     function openTreasureChest() {
       if (state.chestsReady <= 0) {
         sfx.softNo();
         const need = Math.max(1, 3 - state.chestStarCounter);
-        showToast(`Kumpulkan ${need} ⭐ Bintang lagi untuk membuka Peti Harta Karun!`);
+        showToast(`Kumpulkan ${need} ⭐ Bintang lagi untuk membuka Peti!`);
         return;
       }
       state.chestsReady -= 1;
@@ -1351,34 +1434,38 @@
       // Roll an exciting prize: locked color -> locked sticker -> big coin jackpot!
       const lockedColor = PALETTE.find(c => !state.unlockedColors.includes(c.id));
       const lockedSticker = STICKERS.find(s => !state.unlockedStickers.includes(s.id));
-      let icon = '🪙', title = 'Harta Karun Koin!', desc = 'Kamu mendapat +5 🪙 Koin Bintang untuk belanja di Garasi Roket!';
+      let icon = '🪙', title = 'Harta Karun Koin!', spokenTitle = 'Harta Karun Koin!', desc = 'Kamu mendapat +5 🪙 Koin Bintang!';
+      let bonusCoins = 5;
 
       if (lockedSticker && Math.random() < 0.55) {
         state.unlockedStickers.push(lockedSticker.id);
         renderStickers();
         icon = '🪐';
         title = `Stiker Baru: ${lockedSticker.label}!`;
-        desc = `Stiker ${lockedSticker.spoken} sekarang bisa ditempel di Galaksiku! (+2 🪙 bonus)`;
-        state.coins += 2;
+        spokenTitle = `Stiker Baru: ${lockedSticker.spoken}!`;
+        desc = `Stiker ${lockedSticker.spoken} sekarang terbuka di Galaksiku! (+2 🪙)`;
+        bonusCoins = 2;
       } else if (lockedColor) {
         state.unlockedColors.push(lockedColor.id);
         renderPaintPalette();
         icon = '🎨';
         title = `Cat Air Baru: ${lockedColor.name}!`;
-        desc = `Warna ${lockedColor.name} sekarang terbuka di Kotak Cat Air! (+2 🪙 bonus)`;
-        state.coins += 2;
-      } else {
-        state.coins += 5;
+        spokenTitle = title;
+        desc = `Warna ${lockedColor.name} sekarang terbuka di Kotak Cat Air! (+2 🪙)`;
+        bonusCoins = 2;
       }
+      state.coins += bonusCoins;
 
       checkAchievements();
       saveState();
       renderGarasi();
+      spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
+      spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} 🪙`, '#C26D27', 120);
       document.getElementById('chest-reward-icon').textContent = icon;
       document.getElementById('chest-reward-title').textContent = title;
       document.getElementById('chest-reward-desc').textContent = desc;
       document.getElementById('chest-modal').classList.remove('hidden');
-      speak(`Hore! ${title}`);
+      speak(`Hore! ${spokenTitle}`, { excited: true });
     }
 
     document.getElementById('btn-chest-hdr').addEventListener('click', openTreasureChest);
@@ -2445,7 +2532,7 @@
         document.getElementById('read-instruction').textContent = 'Ayo tulis 2 suku kata ini:';
       } else {
         const syl = applyReadCase(BASIC_SYLS[Math.floor(Math.random() * BASIC_SYLS.length)]);
-        currentReadMission = { emoji: '🌟', parts: [syl], letters: syl.split(''), spoken: `Suku kata ${syl.toLowerCase()}` };
+        currentReadMission = { emoji: '🌟', parts: [syl], letters: syl.split(''), spoken: `Suku kata ${phoneticSyllable(syl)}` };
         document.getElementById('read-instruction').textContent = 'Ayo tulis suku kata ini:';
       }
       document.getElementById('read-emoji').textContent = currentReadMission.emoji;
@@ -2479,7 +2566,7 @@
       if (currentReadMission.parts.length === 2 && currentLetterIdx === currentReadMission.parts[0].length) {
         const p1 = currentReadMission.parts[0];
         document.getElementById('read-feedback').textContent = `Hebat! Suku kata "${p1}" selesai! Sekarang tulis "${currentReadMission.parts[1]}"!`;
-        speak(`${p1.toLowerCase()}! Sekarang tulis ${currentReadMission.parts[1].toLowerCase()}`);
+        speak(`${phoneticSyllable(p1)}! Sekarang tulis ${phoneticSyllable(currentReadMission.parts[1])}`);
       } else if (currentLetterIdx < currentReadMission.letters.length) {
         document.getElementById('read-feedback').textContent = `Bagus! Huruf ${fin} benar. Lanjut huruf ${currentReadMission.letters[currentLetterIdx]}!`;
       }
@@ -2656,7 +2743,7 @@
         options = shuffle([target, ...others]);
         document.getElementById('meteor-target-icon').textContent = '🔤';
         document.getElementById('meteor-target-text').textContent = target;
-        meteorPromptSpoken = `Tembak meteor yang bertuliskan ${target.toLowerCase()}!`;
+        meteorPromptSpoken = `Tembak meteor yang bertuliskan ${phoneticSyllable(target)}!`;
       } else {
         let a = 1 + Math.floor(Math.random() * 5);
         let b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
@@ -2761,7 +2848,8 @@
           speak('Hebat sekali! Semua meteor berhasil ditangkis!');
         } else {
           fb.textContent = `💥 Kena! Combo ×${meteorCombo}!`;
-          speak(`${hitObj.label.toLowerCase()}! Hebat!`);
+          const spokenLbl = meteorMode === 'syl' ? phoneticSyllable(hitObj.label) : hitObj.label;
+          speak(`${spokenLbl}! Hebat!`, { excited: true });
           checkAchievements(); saveState();
           meteorSpawnTimer = setTimeout(() => {
             if (meteorGameState === 'playing') spawnMeteorWave(false);
@@ -3012,8 +3100,9 @@
           state.mathFuel = 0;
           state.chestsReady += 1; // Bonus Treasure Chest every new planet!
           checkAchievements(); saveState(); updatePlanetUI(); renderMagicSkillBar(); renderGalBgBar();
+          spawnFloatingGain('btn-chest-hdr', '+1 🎁', '#B58414', 120);
           launchPhase = 'landing'; launchProgress = 0;
-          speak(PLANETS[state.planetIdx].arriveSpeech);
+          speak(PLANETS[state.planetIdx].arriveSpeech, { excited: true });
         }
       } else if (launchPhase === 'landing') {
         launchProgress += dt * 0.9;
@@ -3151,8 +3240,8 @@
         const readyLaunch = state.mathFuel >= 5;
         if (readyLaunch) {
           sfx.launch(); launchPhase = 'launching'; launchProgress = 0;
-          fb.textContent = '🚀 WUUUUSH! Meluncur ke planet baru! 🎁';
-          speak(`Wuuush! Benar sekali, jawabannya ${num}! Roket meluncur ke planet berikutnya!`);
+          fb.textContent = '🚀 Hebat! Roket meluncur ke planet baru! 🎁';
+          speak(`Benar sekali, jawabannya ${num}! Roket siap terbang ke planet baru!`, { excited: true });
           awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
         } else {
           sfx.success(); fb.textContent = `🎉 Benar! Jawabannya ${num}! ⛽ +1`;

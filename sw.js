@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v8';
+const CACHE_NAME = 'misi-antariksa-pwa-v9';
 const ASSETS = [
   './',
   './index.html',
