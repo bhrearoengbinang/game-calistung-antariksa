@@ -846,7 +846,7 @@
       sparkle()    { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }
     };
 
-    // ElevenLabs Pre-Generated Studio Indonesian Voice Engine (100% Offline, Zero API Key Exposed)
+    // Native Indonesian Neural Studio Voice Engine (id-ID-GadisNeural, 100% Offline, Zero API Key)
     const _voiceAudioCache = {};
     let _activeAudio = null;
     let _voiceSeqToken = 0;
@@ -894,7 +894,7 @@
         const id = list[i];
         let audio = _voiceAudioCache[id];
         if (!audio) {
-          audio = new Audio(`./audio/${id}.mp3`);
+          audio = new Audio(`./audio/${id}.mp3?v=4`);
           audio.preload = 'auto';
           _voiceAudioCache[id] = audio;
         }
