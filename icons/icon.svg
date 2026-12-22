@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2D3A54"/>
+      <stop offset="100%" stop-color="#4A5F82"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Soft stars -->
+  <circle cx="96" cy="112" r="8" fill="#F4E2A1" opacity="0.9"/>
+  <circle cx="412" cy="128" r="10" fill="#F4E2A1" opacity="0.85"/>
+  <circle cx="118" cy="376" r="7" fill="#DCE8F5" opacity="0.75"/>
+  <circle cx="404" cy="356" r="8" fill="#DCE8F5" opacity="0.8"/>
+  <circle cx="352" cy="84" r="5" fill="#F4E2A1" opacity="0.7"/>
+  <!-- Crescent Moon -->
+  <path d="M128 142 A40 40 0 1 0 156 206 A30 30 0 1 1 128 142 Z" fill="#E6C567"/>
+  <!-- Ringed Mini Planet -->
+  <ellipse cx="392" cy="222" rx="46" ry="13" transform="rotate(-18 392 222)" fill="none" stroke="#E6C567" stroke-width="8"/>
+  <circle cx="392" cy="220" r="24" fill="#D995A5" stroke="#242D3E" stroke-width="5"/>
+  <!-- Rocket Flame -->
+  <path d="M214 352 Q256 444 298 352 Q272 378 256 364 Q240 378 214 352 Z" fill="#E09F5A" stroke="#242D3E" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M232 354 Q256 412 280 354 Z" fill="#F4E2A1"/>
+  <!-- Fins -->
+  <path d="M196 268 L132 348 L196 340 Z M316 268 L380 348 L316 340 Z" fill="#D97766" stroke="#242D3E" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Rocket Body -->
+  <path d="M196 186 C196 132 224 90 256 70 C288 90 316 132 316 186 L316 350 L196 350 Z" fill="#F7F3EA" stroke="#242D3E" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Rocket Nose -->
+  <path d="M204 164 C216 122 235 90 256 70 C277 90 296 122 308 164 Z" fill="#D97766" stroke="#242D3E" stroke-width="9" stroke-linejoin="round"/>
+  <!-- Stripe -->
+  <rect x="196" y="302" width="120" height="26" fill="#E6C567" stroke="#242D3E" stroke-width="8"/>
+  <!-- Smiling Window -->
+  <circle cx="256" cy="236" r="38" fill="#6FA3C7" stroke="#242D3E" stroke-width="9"/>
+  <circle cx="244" cy="230" r="5" fill="#242D3E"/>
+  <circle cx="268" cy="230" r="5" fill="#242D3E"/>
+  <path d="M244 246 Q256 257 268 246" fill="none" stroke="#242D3E" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

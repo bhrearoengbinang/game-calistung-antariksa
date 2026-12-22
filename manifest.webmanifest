@@ -1,0 +1,27 @@
+{
+  "name": "Misi Warna Antariksa — Game Baca Tulis Hitung",
+  "short_name": "Misi Antariksa",
+  "description": "Game Calistung (Baca, Tulis, Hitung, Mewarnai Cat Air & Imajinasi) bertema Luar Angkasa untuk anak usia 5–6 tahun.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F5F1E8",
+  "theme_color": "#5D90B5",
+  "lang": "id",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
