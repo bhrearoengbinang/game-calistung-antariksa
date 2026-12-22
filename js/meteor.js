@@ -203,12 +203,10 @@ meteorCanvas.addEventListener('pointerdown', e => {
       }, 420);
     }
   } else {
-    sfx.softNo();
-    meteorCombo = 0;
-    hitObj.wobble = 1;
-    updateMeteorStatsUI();
-    // Fast-paced action: SFX + short visual hint only, zero distracting voice chatter!
-    document.getElementById('meteor-feedback').textContent = '🎯 Belum tepat!';
+    // Wrong meteor: it detonates every meteor on screen and the blast hurts the rocket
+    // (−1 life, then a fresh question). SFX + visuals only, no voice.
+    meteorEntities.forEach(m => burstMeteorParticles(m.x, m.y, '#E09F5A'));
+    handleMeteorShieldBreach(hitObj);
   }
 });
 
