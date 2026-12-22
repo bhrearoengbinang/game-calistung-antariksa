@@ -64,7 +64,6 @@ const WRITE_WORDS = [
   { emoji: '💙', parts: ['BI', 'RU'], spoken: 'Biru' },
   { emoji: '👀', parts: ['MA', 'TA'], spoken: 'Mata' }
 ];
-const BASIC_SYLS = ['BA','BI','BU','BE','BO','MA','MI','MU','KA','KI','KU','RA','RI','RO','LA','LI','LU','SA','SI','SU','TA','TI','TU','PA','PI','PU'];
 const RAINBOW_PASTELS = ['#D97766', '#E09F5A', '#E6C567', '#7EA886', '#6FA3C7', '#9B89B3', '#D995A5'];
 
 let currentSheetKey = 'roket', selectedPaintColor = PALETTE[0].hex, bacaTool = 'brush', activeBrushSkill = 'watercolor', bacaBrushSize = 0.044;

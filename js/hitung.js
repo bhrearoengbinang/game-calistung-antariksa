@@ -211,7 +211,7 @@ function createCountableItem(emoji, faded = false) {
     badge.className = 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white anim-pop';
     badge.style.background = '#5B8C68'; btn.appendChild(badge);
     document.getElementById('math-tapped-readout').textContent = String(mathTappedCount);
-    sfx.pop(); speak(String(mathTappedCount));
+    sfx.pop(); playCount(mathTappedCount);
   });
   return btn;
 }
@@ -259,7 +259,7 @@ function handleMathAnswer(num, btn) {
     } else {
       sfx.success(); fb.textContent = `🎉 Benar! ⛽ +1`;
       speak('Benar sekali!', { excited: true });
-      awardMissionReward(`Berhasil menghitung ${num}!`, 1, 2);
+      checkAchievements(); saveState();
     }
     updatePlanetUI();
     setTimeout(() => newMathProblem(false), readyLaunch ? 2600 : 1650);

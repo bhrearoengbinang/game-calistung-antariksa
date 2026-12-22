@@ -343,11 +343,9 @@ const sfx = {
 };
 
 // Verified pure Indonesian single-syllable audio clips (zero English "bi/ti", zero acronym spelling, zero trailing "h")
-const SYL_AUDIO_SET = new Set([
-  'a','ba','bi','bu','be','bo','da','du','ju','ka','ki','ku',
-  'la','li','lu','ma','mi','mu','pa','pi','pu','ra','ri','ro','ru',
-  'sa','si','su','ta','te','ti','to','tu'
-]);
+// Must match audio/syl/*.mp3 (tools/gen_audio.py).
+const BASIC_SYLS = 'BCDGHJKLMNPRSTWY'.split('').flatMap(c => ['A', 'I', 'U', 'O'].map(v => c + v));
+const SYL_AUDIO_SET = new Set(['a', 'be', 'te', ...BASIC_SYLS.map(s => s.toLowerCase())]);
 const sylAudioCache = {};
 let activeSylAudio = null;
 
@@ -365,14 +363,25 @@ function playSyllable(raw) {
     speak(key);
     return;
   }
+  playClip(`./audio/syl/${key}.mp3`);
+}
+
+// Counting 1–10 uses pre-recorded clips: Web Speech has a noticeable start-up lag.
+function playCount(n) {
+  if (!state.voiceEnabled) return;
+  if (n >= 1 && n <= 10) playClip(`./audio/num/${n}.mp3`);
+  else speak(String(n));
+}
+
+function playClip(url) {
   try {
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     stopSyllableAudio();
-    let audio = sylAudioCache[key];
+    let audio = sylAudioCache[url];
     if (!audio) {
-      audio = new Audio(`./audio/syl/${key}.mp3`);
+      audio = new Audio(url);
       audio.preload = 'auto';
-      sylAudioCache[key] = audio;
+      sylAudioCache[url] = audio;
     }
     audio.currentTime = 0;
     activeSylAudio = audio;
