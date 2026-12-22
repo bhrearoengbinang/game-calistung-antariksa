@@ -14,41 +14,66 @@
   <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
   <style>
+    @font-face {
+      font-family: 'Fredoka';
+      src: url('./fonts/fredoka-latin.woff2') format('woff2');
+      font-weight: 400 700;
+      font-style: normal;
+      font-display: swap;
+    }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
-      font-family: ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: 'Fredoka', ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, -apple-system, sans-serif;
       overscroll-behavior: contain;
+      background-image: radial-gradient(rgba(93, 144, 181, 0.085) 1.5px, transparent 1.5px);
+      background-size: 26px 26px;
     }
     .canvas-touch {
       touch-action: none;
       user-select: none;
       -webkit-user-select: none;
     }
+    .game-btn {
+      box-shadow: 0 3px 0 rgba(35, 43, 56, 0.16);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.15s ease;
+    }
+    .game-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(35, 43, 56, 0.14);
+    }
+    .game-card {
+      box-shadow: 0 3px 0 rgba(35, 43, 56, 0.06);
+    }
     @keyframes gentleFloat {
       0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
+      50% { transform: translateY(-5px); }
     }
     @keyframes gentlePop {
-      0% { transform: scale(0.92); opacity: 0.7; }
-      60% { transform: scale(1.05); opacity: 1; }
+      0% { transform: scale(0.90); opacity: 0.7; }
+      60% { transform: scale(1.06); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     @keyframes gentleWobble {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
     }
     @keyframes chestShake {
       0%, 100% { transform: rotate(0deg) scale(1); }
-      20% { transform: rotate(-6deg) scale(1.06); }
-      40% { transform: rotate(6deg) scale(1.06); }
+      20% { transform: rotate(-7deg) scale(1.07); }
+      40% { transform: rotate(7deg) scale(1.07); }
       60% { transform: rotate(-4deg) scale(1.04); }
       80% { transform: rotate(4deg) scale(1.04); }
     }
-    .anim-float { animation: gentleFloat 3.2s ease-in-out infinite; }
+    @keyframes heartPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .anim-float { animation: gentleFloat 3.0s ease-in-out infinite; }
     .anim-pop { animation: gentlePop 0.32s ease-out; }
     .anim-wobble { animation: gentleWobble 0.34s ease-in-out; }
     .anim-chest { animation: chestShake 1.4s ease-in-out infinite; }
+    .anim-heart { animation: heartPulse 1.8s ease-in-out infinite; }
     .color-region { cursor: pointer; transition: fill 0.25s ease, filter 0.15s ease; }
     .color-region:hover { filter: brightness(1.03); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -58,242 +83,265 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
   <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col gap-3">
 
-    <!-- Top Header -->
-    <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+    <!-- Top Header (Clean Visual Storybook Bar) -->
+    <header class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] relative" style="background: rgba(111, 163, 199, 0.16);">
-          <span id="hdr-pet-emoji" class="text-xl leading-none" aria-hidden="true">🐱</span>
+        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 border-[var(--border)] relative anim-float" style="background: rgba(111, 163, 199, 0.18);">
+          <span id="hdr-pet-emoji" class="text-2xl leading-none" aria-hidden="true">🐱</span>
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">Misi Warna Antariksa</h1>
-            <span id="hdr-level-badge" class="px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold border border-[var(--border)] shrink-0" style="background: rgba(155, 137, 179, 0.18);">Lv.1</span>
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight truncate">Misi Antariksa</h1>
+            <span id="hdr-level-badge" class="px-2 py-0.5 rounded-xl text-xs font-bold border border-[var(--border)] shrink-0" style="background: rgba(155, 137, 179, 0.22);">Lv.1</span>
           </div>
-          <p id="hdr-subtitle" class="text-xs text-[var(--muted-foreground)] truncate">Kadet Bintang · Baca · Tulis · Hitung</p>
+          <p id="hdr-subtitle" class="text-xs text-[var(--muted-foreground)] font-medium truncate">Kadet Bintang</p>
         </div>
       </div>
 
       <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btn-install-pwa" type="button" class="hidden px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold hover:opacity-85 transition items-center gap-1" style="background: rgba(111, 163, 199, 0.22);" title="Pasang ke HP atau PC">
-          <span>📲</span><span>Pasang App</span>
+        <button id="btn-install-pwa" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold items-center gap-1" style="background: rgba(111, 163, 199, 0.22);" title="Pasang App">
+          <span>📲</span><span class="hidden sm:inline">Pasang</span>
         </button>
-        <button id="btn-chest-hdr" type="button" class="hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold transition items-center gap-1 anim-chest" style="background: rgba(230, 197, 103, 0.34); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
-          <span>🎁</span><span id="hdr-chest-count">1 Peti!</span>
+        <button id="btn-chest-hdr" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-bold items-center gap-1 anim-chest" style="background: rgba(230, 197, 103, 0.38); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
+          <span>🎁</span><span id="hdr-chest-count">1</span>
         </button>
-        <button id="btn-profile-pill" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold hover:opacity-85 transition flex items-center gap-1" style="background: rgba(126, 168, 134, 0.16);" title="Isi Nama & Usia Anak">
+        <button id="btn-profile-pill" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold flex items-center gap-1" style="background: rgba(126, 168, 134, 0.16);" title="Profil Anak">
           <span>🧑‍🚀</span>
-          <span id="hdr-profile-label">Isi Nama</span>
+          <span id="hdr-profile-label">Nama</span>
         </button>
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.18);" title="Total Bintang (XP)">
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.22);" title="Bintang XP">
           <span>⭐</span><span id="hdr-stars" class="tabular-nums">0</span>
         </div>
-        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.18);" title="Koin Bintang untuk Garasi & Stiker">
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
           <span>🪙</span><span id="hdr-coins" class="tabular-nums">0</span>
         </div>
-        <button id="btn-voice-toggle" type="button" class="px-2 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium hover:opacity-85 transition flex items-center gap-1" title="Suara Narator & Efek">
+        <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
           <span id="voice-icon">🔊</span>
         </button>
-        <button id="btn-parent-modal" type="button" class="px-2 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition flex items-center gap-1" title="Pojok Orang Tua">
+        <button id="btn-parent-modal" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] bg-[var(--card)] flex items-center gap-1" title="Pojok Orang Tua">
           <span>📋</span><span class="hidden sm:inline">Orang Tua</span>
         </button>
       </div>
     </header>
 
-    <!-- Main 6-Tab Navigation (3x2 on mobile, 6x1 on desktop) -->
-    <nav class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 sm:gap-2" aria-label="Pilih Permainan">
-      <button data-tab="peta" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">🗺️</span><span>Peta Misi</span>
+    <!-- Main 6-Tab Navigation (Big Icon-First Tactile Tabs) -->
+    <nav class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="Pilih Permainan">
+      <button data-tab="peta" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🗺️</span><span>Peta</span>
       </button>
-      <button data-tab="baca" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">🎨</span><span>Baca &amp; Warnai</span>
+      <button data-tab="baca" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🎨</span><span>Warnai</span>
       </button>
-      <button data-tab="meteor" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">☄️</span><span>Tangkis Meteor</span>
+      <button data-tab="meteor" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">☄️</span><span>Meteor</span>
       </button>
-      <button data-tab="hitung" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">🔢</span><span>Hitung Roket</span>
+      <button data-tab="hitung" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🚀</span><span>Hitung</span>
       </button>
-      <button data-tab="galaksi" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">🌌</span><span>Galaksiku</span>
+      <button data-tab="galaksi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🌌</span><span>Galaksi</span>
       </button>
-      <button data-tab="garasi" type="button" class="nav-tab rounded-2xl border border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold transition">
-        <span class="text-lg leading-none">🏆</span><span>Garasi &amp; Lencana</span>
+      <button data-tab="garasi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🏆</span><span>Garasi</span>
       </button>
     </nav>
 
     <!-- Gentle Toast / Reward Banner -->
-    <div id="toast-banner" class="hidden rounded-2xl border border-[var(--border)] px-4 py-2.5 text-sm font-semibold flex items-center justify-between gap-2 anim-pop" style="background: rgba(126, 168, 134, 0.22);">
+    <div id="toast-banner" class="hidden rounded-2xl border-2 border-[var(--border)] px-4 py-2.5 text-sm font-bold flex items-center justify-between gap-2 anim-pop" style="background: rgba(126, 168, 134, 0.24);">
       <span id="toast-text">Hebat!</span>
       <button id="toast-close" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-0.5 rounded-lg">✕</button>
     </div>
 
     <!-- =========================================================
-         TAB 1: PETA MISI (ADVENTURE MAP, LEVEL, CHEST & DAILY MISSIONS)
+         TAB 1: PETA MISI (VISUAL-FIRST ILLUSTRATED STORYBOOK MAP)
          ========================================================= -->
     <section id="tab-peta" class="tab-panel space-y-3">
-      <!-- Top Captain Status + Level XP + Treasure Chest -->
+      <!-- Top Captain Status + Animated Treasure Chest -->
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
+        <div class="md:col-span-8 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
           <!-- Pet Companion Avatar with Equipped Accessory -->
-          <div class="relative w-20 h-20 rounded-2xl border border-[var(--border)] flex items-center justify-center shrink-0 anim-float" style="background: rgba(111, 163, 199, 0.14);">
-            <span id="peta-pet-main" class="text-4xl leading-none">🐱</span>
-            <span id="peta-pet-acc" class="absolute -top-2 -right-2 text-xl leading-none"></span>
+          <div class="relative w-24 h-24 rounded-3xl border-2 border-[var(--border)] flex items-center justify-center shrink-0 anim-float" style="background: linear-gradient(180deg, rgba(111,163,199,0.20), rgba(230,197,103,0.16));">
+            <span id="peta-pet-main" class="text-5xl leading-none">🐱</span>
+            <span id="peta-pet-acc" class="absolute -top-2 -right-2 text-2xl leading-none"></span>
           </div>
-          <div class="flex-1 w-full space-y-2 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-1">
+          <div class="flex-1 w-full space-y-2.5 text-center sm:text-left">
+            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
               <div>
-                <h2 id="peta-captain-title" class="text-base sm:text-lg font-extrabold">Halo, Kapten Astronot!</h2>
-                <p id="peta-rank-label" class="text-xs text-[var(--muted-foreground)] font-semibold">Level 1 · Kadet Bintang</p>
+                <h2 id="peta-captain-title" class="text-xl sm:text-2xl font-bold leading-tight">Halo, Kapten!</h2>
+                <p id="peta-rank-label" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-semibold">Lv.1 · Kadet Bintang</p>
               </div>
-              <span id="peta-xp-text" class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)] tabular-nums" style="background: rgba(230, 197, 103, 0.2);">0 / 5 ⭐ ke Level 2</span>
+              <span id="peta-xp-text" class="text-sm font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(230, 197, 103, 0.24);">⭐ 0 / 5</span>
             </div>
-            <div class="w-full h-3 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
-              <div id="peta-xp-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #7EA886;"></div>
+            <div class="w-full h-4 rounded-full border-2 border-[var(--border)] overflow-hidden bg-[var(--background)]">
+              <div id="peta-xp-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #7EA886, #5D90B5);"></div>
             </div>
-            <p id="peta-pet-speech" class="text-xs text-[var(--muted-foreground)]">"Ayo selesaikan misi di planet ini supaya kita bisa membuka skill kuas ajaib &amp; terbang ke planet baru!"</p>
+            <span id="peta-pet-speech" class="hidden"></span>
           </div>
         </div>
 
-        <!-- Treasure Chest Box -->
-        <div class="md:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col items-center justify-center text-center gap-2">
-          <div class="text-xs font-bold text-[var(--muted-foreground)]">🎁 Peti Harta Karun Kejutan</div>
-          <button id="peta-open-chest-btn" type="button" class="w-full py-3 px-4 rounded-2xl border-2 font-extrabold text-sm transition flex items-center justify-center gap-2">
-            <span id="peta-chest-icon" class="text-2xl leading-none">🎁</span>
-            <span id="peta-chest-label">Kumpulkan 3 ⭐ lagi</span>
+        <!-- Animated Illustrated SVG Treasure Chest Box -->
+        <div class="md:col-span-4 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3.5 flex flex-col items-center justify-center text-center gap-2">
+          <button id="peta-open-chest-btn" type="button" class="game-btn w-full py-2.5 px-3 rounded-2xl border-2 font-bold text-sm flex items-center justify-center gap-3">
+            <span id="peta-chest-icon" class="shrink-0 inline-flex items-center justify-center">
+              <svg width="46" height="42" viewBox="0 0 56 50" fill="none" aria-hidden="true">
+                <rect x="6" y="18" width="44" height="26" rx="6" fill="#C98A4B" stroke="#333B48" stroke-width="2.8"/>
+                <path d="M6 21 C6 11, 50 11, 50 21 Z" fill="#E0A55F" stroke="#333B48" stroke-width="2.8"/>
+                <rect x="6" y="21" width="44" height="5" fill="#E6C567" stroke="#333B48" stroke-width="2.2"/>
+                <rect x="23" y="19" width="10" height="12" rx="3" fill="#E6C567" stroke="#333B48" stroke-width="2.4"/>
+                <circle cx="28" cy="25" r="2" fill="#333B48"/>
+                <polygon points="48,4 49.5,8 54,8.5 50.5,11 51.5,15 48,12.5 44.5,15 45.5,11 42,8.5 46.5,8" fill="#E6C567"/>
+              </svg>
+            </span>
+            <div class="text-left">
+              <div id="peta-chest-label" class="text-sm font-bold leading-tight">Peti Hadiah</div>
+              <div id="peta-chest-pips" class="flex items-center gap-1 mt-1 text-sm leading-none">⭐ ○ ○</div>
+            </div>
           </button>
-          <p id="peta-chest-sub" class="text-[11px] text-[var(--muted-foreground)]">Tiap 3 ⭐ dapat 1 peti berisi stiker, cat langka, atau koin!</p>
+          <span id="peta-chest-sub" class="hidden"></span>
         </div>
       </div>
 
-      <!-- 5-Planet Progression World Map -->
-      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm sm:text-base font-bold">🪐 Peta Petualangan 5 Planet</h3>
-            <p class="text-xs text-[var(--muted-foreground)]">Taklukkan tiap planet untuk membuka Skill Kuas Ajaib, Latar Galaksi, dan Kertas Mewarnai baru!</p>
-          </div>
-          <span id="peta-planet-progress" class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)]" style="background: rgba(111, 163, 199, 0.16);">Planet 1 / 5</span>
+      <!-- 5-Planet Illustrated World Map -->
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">🪐 <span>Peta 5 Planet</span></h3>
+          <span id="peta-planet-progress" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)]" style="background: rgba(111, 163, 199, 0.18);">Planet 1 / 5</span>
         </div>
-        <div id="world-map-grid" class="grid grid-cols-1 sm:grid-cols-5 gap-2.5"></div>
+        <div id="world-map-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
       </div>
 
-      <!-- Active Planet Main Quest Board -->
-      <div class="bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-[var(--border)]">
-          <div class="space-y-0.5">
-            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-lg" style="background: rgba(230, 197, 103, 0.28); color: #6E5617;">
-              🧭 Misi Utama Petualangan
+      <!-- Visual-First Main Quest Board (3 Big Illustrated Quests!) -->
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[var(--border)]">
+          <div class="flex items-center gap-2.5">
+            <span class="text-2xl leading-none">🧭</span>
+            <div>
+              <h3 id="quest-board-title" class="text-base sm:text-lg font-bold leading-tight">Misi Planet 1</h3>
+              <p id="quest-board-sub" class="text-xs text-[var(--muted-foreground)] font-medium">Menuju Planet 2!</p>
             </div>
-            <h3 id="quest-board-title" class="text-base sm:text-lg font-extrabold">Quest Planet 1: Hutan Belantara</h3>
-            <p id="quest-board-sub" class="text-xs text-[var(--muted-foreground)]">Selesaikan quest di bawah untuk mengumpulkan bintang, koin, dan meluncur ke <strong>Planet 2: Danau Monster</strong>!</p>
           </div>
-          <div class="flex flex-col items-start sm:items-end gap-1 shrink-0">
-            <span id="quest-board-summary" class="text-xs font-extrabold px-3 py-1 rounded-xl border border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.18);">0 / 3 Quest Selesai</span>
-            <div class="w-40 h-2 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+          <div class="flex items-center gap-2">
+            <span id="quest-board-summary" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 3 ✅</span>
+            <div class="w-24 h-3 rounded-full border-2 border-[var(--border)] overflow-hidden bg-[var(--background)]">
               <div id="quest-board-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
             </div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <!-- QUEST 1: BACA & WARNAI -->
-          <div id="quest-card-paint" class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition" style="border-color: rgba(93, 144, 181, 0.42); background: rgba(111, 163, 199, 0.09);">
+          <!-- QUEST 1: WARNAI GALAKSI -->
+          <div id="quest-card-paint" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(93, 144, 181, 0.48); background: rgba(111, 163, 199, 0.10);">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-lg text-white" style="background: #5D90B5;">QUEST 1 · BACA &amp; WARNA</span>
-                <span id="quest-paint-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">0 / 4</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #5D90B5;">MISI 1</span>
+                <span id="quest-paint-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 4</span>
               </div>
-              <div class="flex items-start gap-2.5">
-                <div class="w-11 h-11 rounded-2xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-2xl shrink-0">🎨</div>
-                <div>
-                  <div class="text-sm font-extrabold leading-snug">Buka Cat &amp; Warnai Galaksi</div>
-                  <p class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">Tulis suku kata untuk buka warna cat air, lalu selesaikan 4 gambar Bab 1.</p>
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 anim-float">
+                  <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M32 10 C18 10 10 21 10 33 C10 46 20 54 32 54 C37 54 40 50 38 46 C36 42 39 39 43 39 L47 39 C53 39 56 34 56 28 C56 17 45 10 32 10 Z" fill="#EFEAE1" stroke="#333B48" stroke-width="3"/>
+                    <circle cx="22" cy="28" r="4.5" fill="#D97766"/>
+                    <circle cx="31" cy="21" r="4.5" fill="#E6C567"/>
+                    <circle cx="42" cy="24" r="4.5" fill="#7EA886"/>
+                    <circle cx="23" cy="40" r="4.5" fill="#6FA3C7"/>
+                    <circle cx="46" cy="31" r="3" fill="#9B89B3"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-base font-bold leading-tight">Warnai Galaksi</div>
+                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐+1</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙+2</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🎨+4</span>
+                  </div>
                 </div>
               </div>
               <div class="space-y-1">
-                <div class="flex justify-between text-[11px] font-bold">
-                  <span class="text-[var(--muted-foreground)]">Progres Quest</span>
-                  <span id="quest-paint-prog" class="tabular-nums">0 / 4 gambar</span>
-                </div>
+                <div id="quest-paint-prog" class="flex justify-center gap-1.5 text-base leading-none">🎨 ○ ○ ○</div>
                 <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
                   <div id="quest-paint-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5D90B5;"></div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐ +1/kata</span>
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙 +2 koin</span>
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🔓 4 Gambar Rahasia</span>
-              </div>
             </div>
-            <button id="quest-paint-btn" data-goto="baca" type="button" class="goto-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white hover:opacity-90 active:scale-95 transition" style="background: #5D90B5;">
-              🎨 Mulai Quest Warna →
+            <button id="quest-paint-btn" data-goto="baca" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #5D90B5;">
+              🎨 Main Warnai →
             </button>
           </div>
 
           <!-- QUEST 2: TANGKIS METEOR -->
-          <div id="quest-card-meteor" class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition" style="border-color: rgba(201, 111, 94, 0.42); background: rgba(217, 119, 102, 0.09);">
+          <div id="quest-card-meteor" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(201, 111, 94, 0.48); background: rgba(217, 119, 102, 0.10);">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-lg text-white" style="background: #C96F5E;">QUEST 2 · PERISAI ROKET</span>
-                <span id="quest-meteor-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #C96F5E;">MISI 2</span>
+                <span id="quest-meteor-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
               </div>
-              <div class="flex items-start gap-2.5">
-                <div class="w-11 h-11 rounded-2xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-2xl shrink-0">☄️</div>
-                <div>
-                  <div class="text-sm font-extrabold leading-snug">Lindungi Roket dari Meteor!</div>
-                  <p class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">Tembak 5 meteor suku kata / hitungan yang benar sebelum roket berangkat.</p>
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 anim-float">
+                  <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M12 12 L34 26 L26 34 Z" fill="#E6C567" opacity="0.65"/>
+                    <circle cx="38" cy="38" r="14" fill="#A6846A" stroke="#333B48" stroke-width="3"/>
+                    <circle cx="34" cy="34" r="3" fill="#7D614C"/>
+                    <circle cx="43" cy="41" r="2.5" fill="#7D614C"/>
+                    <path d="M10 52 L28 40" stroke="#6FA3C7" stroke-width="4" stroke-linecap="round"/>
+                    <polygon points="50,12 52,17 57,18 53,21 54,26 50,23 46,26 47,21 43,18 48,17" fill="#E6C567"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-base font-bold leading-tight">Tangkis Meteor</div>
+                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐+2</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙+4</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">❤️❤️❤️</span>
+                  </div>
                 </div>
               </div>
               <div class="space-y-1">
-                <div class="flex justify-between text-[11px] font-bold">
-                  <span class="text-[var(--muted-foreground)]">Progres Quest</span>
-                  <span id="quest-meteor-prog" class="tabular-nums">0 / 5 meteor</span>
-                </div>
+                <div id="quest-meteor-prog" class="flex justify-center gap-1.5 text-base leading-none">☄️ ○ ○ ○ ○</div>
                 <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
                   <div id="quest-meteor-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C96F5E;"></div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐ +2/gelombang</span>
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙 +4 koin</span>
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🔥 Bonus Combo</span>
-              </div>
             </div>
-            <button id="quest-meteor-btn" data-goto="meteor" type="button" class="goto-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white hover:opacity-90 active:scale-95 transition" style="background: #C96F5E;">
-              ☄️ Mulai Tangkis Meteor →
+            <button id="quest-meteor-btn" data-goto="meteor" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #C96F5E;">
+              ☄️ Tembak Meteor →
             </button>
           </div>
 
-          <!-- QUEST 3: LUNCURKAN ROKET KE PLANET BARU -->
-          <div id="quest-card-fuel" class="rounded-2xl border-2 p-4 flex flex-col justify-between gap-3 transition" style="border-color: rgba(91, 140, 104, 0.48); background: rgba(126, 168, 134, 0.11);">
+          <!-- QUEST 3: TERBANG KE PLANET BARU -->
+          <div id="quest-card-fuel" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(91, 140, 104, 0.52); background: rgba(126, 168, 134, 0.12);">
             <div class="space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[10px] font-extrabold tracking-wide px-2 py-0.5 rounded-lg text-white" style="background: #5B8C68;">QUEST 3 · MENUJU PLANET BARU</span>
-                <span id="quest-fuel-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #5B8C68;">MISI 3</span>
+                <span id="quest-fuel-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
               </div>
-              <div class="flex items-start gap-2.5">
-                <div class="w-11 h-11 rounded-2xl border border-[var(--border)] bg-[var(--card)] flex items-center justify-center text-2xl shrink-0">🚀</div>
-                <div>
-                  <div id="quest-fuel-title" class="text-sm font-extrabold leading-snug">Isi Bahan Bakar &amp; Terbang!</div>
-                  <p id="quest-fuel-desc" class="text-[11px] text-[var(--muted-foreground)] leading-snug mt-0.5">Jawab 5 soal berhitung visual untuk meluncurkan roket ke Planet 2!</p>
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 anim-float">
+                  <svg width="46" height="46" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M32 8 C24 18 22 30 22 44 L42 44 C42 30 40 18 32 8 Z" fill="#EFEAE1" stroke="#333B48" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M32 8 C28 13 26 17 25 21 L39 21 C38 17 36 13 32 8 Z" fill="#D97766"/>
+                    <path d="M22 35 L13 45 L22 44 Z M42 35 L51 45 L42 44 Z" fill="#6FA3C7" stroke="#333B48" stroke-width="2.6" stroke-linejoin="round"/>
+                    <circle cx="32" cy="30" r="5" fill="#A5C9E1" stroke="#333B48" stroke-width="2.5"/>
+                    <path d="M27 45 Q32 58 37 45 Z" fill="#E6C567"/>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div id="quest-fuel-title" class="text-base font-bold leading-tight">Terbang ke Danau!</div>
+                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪐 Baru</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🎁 +1 Peti</span>
+                  </div>
                 </div>
               </div>
+              <span id="quest-fuel-desc" class="hidden"></span>
               <div class="space-y-1">
-                <div class="flex justify-between text-[11px] font-bold">
-                  <span class="text-[var(--muted-foreground)]">Tangki Bahan Bakar</span>
-                  <span id="quest-fuel-prog" class="tabular-nums">0 / 5 penuh</span>
-                </div>
+                <div id="quest-fuel-prog" class="flex justify-center gap-1.5 text-base leading-none">⛽ ○ ○ ○ ○</div>
                 <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
                   <div id="quest-fuel-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
                 </div>
               </div>
-              <div class="flex flex-wrap gap-1 text-[10px] font-bold">
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪐 Buka Planet Baru</span>
-                <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🎁 +1 Peti Harta</span>
-              </div>
             </div>
-            <button id="quest-fuel-btn" data-goto="hitung" type="button" class="goto-btn w-full py-2.5 px-3 rounded-xl text-xs font-extrabold text-white hover:opacity-90 active:scale-95 transition" style="background: #5B8C68;">
-              🚀 Isi Bahan Bakar &amp; Terbang →
+            <button id="quest-fuel-btn" data-goto="hitung" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #5B8C68;">
+              🚀 Isi Bahan Bakar →
             </button>
           </div>
         </div>
@@ -448,84 +496,110 @@
     </section>
 
     <!-- =========================================================
-         TAB 3: TANGKIS METEOR (ACTION MINI-GAME REPLACING JEJAK BINTANG!)
+         TAB 3: TANGKIS METEOR (3 NYAWA ❤️❤️❤️ + START & GAME OVER)
          ========================================================= -->
     <section id="tab-meteor" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- Main Interactive Space Defense Canvas -->
-        <div class="lg:col-span-8 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="lg:col-span-8 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5">
-              <button data-mmode="syl" type="button" class="mmode-btn px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold">🔤 Meteor Suku Kata</button>
-              <button data-mmode="math" type="button" class="mmode-btn px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold">🔢 Meteor Hitung (1–10)</button>
+              <button data-mmode="syl" type="button" class="mmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">🔤 BA · BI · BU</button>
+              <button data-mmode="math" type="button" class="mmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">🔢 1 + 2</button>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold">
-              <span id="meteor-combo-pill" class="px-2.5 py-1 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.2);">🔥 Combo ×0</span>
-              <span id="meteor-wave-pill" class="px-2.5 py-1 rounded-xl border border-[var(--border)] tabular-nums" style="background: rgba(111, 163, 199, 0.2);">Gelombang 0/5</span>
+              <span id="meteor-lives-pill" class="px-2.5 py-1 rounded-xl border-2 border-[var(--border)] text-sm leading-none" style="background: rgba(217, 119, 102, 0.16);">❤️ ❤️ ❤️</span>
+              <span id="meteor-combo-pill" class="px-2.5 py-1 rounded-xl border-2 border-[var(--border)]" style="background: rgba(224, 159, 90, 0.2);">🔥 ×0</span>
+              <span id="meteor-wave-pill" class="px-2.5 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(111, 163, 199, 0.2);">⭐ 0/5</span>
             </div>
           </div>
 
-          <!-- Mission Target Banner -->
-          <div class="rounded-2xl border border-[var(--border)] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2" style="background: rgba(230, 197, 103, 0.16);">
-            <div class="flex items-center gap-2.5">
-              <span id="meteor-target-icon" class="text-2xl leading-none">🎯</span>
-              <div>
-                <div class="text-[11px] font-semibold text-[var(--muted-foreground)]">Tembak meteor yang bertuliskan:</div>
-                <div id="meteor-target-text" class="text-lg sm:text-xl font-extrabold tracking-wide">KU</div>
-              </div>
+          <!-- Big Visual Target Banner -->
+          <div class="rounded-2xl border-2 border-[var(--border)] px-4 py-2.5 flex items-center justify-between gap-2" style="background: rgba(230, 197, 103, 0.20);">
+            <div class="flex items-center gap-3">
+              <span id="meteor-target-icon" class="text-3xl leading-none">🎯</span>
+              <div id="meteor-target-text" class="text-2xl sm:text-3xl font-bold tracking-wider">SIAP!</div>
             </div>
-            <button id="meteor-speak-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold">🔊 Dengarkan</button>
+            <button id="meteor-speak-btn" type="button" class="game-btn px-3.5 py-2 rounded-xl border-2 border-[var(--border)] bg-[var(--card)] text-sm font-bold flex items-center gap-1.5">🔊 <span class="hidden sm:inline">Dengar</span></button>
           </div>
 
-          <!-- 60fps Action Canvas -->
-          <div class="relative w-full aspect-[4/3] rounded-2xl border border-[var(--border)] overflow-hidden">
+          <!-- 60fps Action Canvas with Start, Wave Clear & Game Over Overlays -->
+          <div class="relative w-full aspect-[4/3] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
             <canvas id="meteor-canvas" class="canvas-touch w-full h-full block cursor-pointer"></canvas>
-            <!-- Wave Complete Celebration Overlay -->
-            <div id="meteor-wave-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-4 text-center" style="background: rgba(24, 32, 48, 0.86); color: #F7F3EA;">
+
+            <!-- START OVERLAY (Must press Mulai before meteors drop!) -->
+            <div id="meteor-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(24, 32, 48, 0.78); color: #F7F3EA;">
+              <div class="text-5xl anim-float">🚀☄️</div>
+              <div class="text-2xl sm:text-3xl font-bold">Tangkis Meteor!</div>
+              <div class="flex items-center gap-2 text-2xl">
+                <span class="anim-heart">❤️</span><span class="anim-heart">❤️</span><span class="anim-heart">❤️</span>
+              </div>
+              <button id="meteor-start-btn" type="button" class="game-btn mt-1 px-8 py-3 rounded-2xl font-bold text-lg text-stone-900" style="background: #E6C567;">
+                ▶️ MULAI!
+              </button>
+            </div>
+
+            <!-- WAVE CLEAR OVERLAY -->
+            <div id="meteor-wave-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(24, 32, 48, 0.84); color: #F7F3EA;">
               <div class="text-5xl anim-pop">🛡️✨</div>
-              <div class="text-xl font-extrabold">Roket Selamat! Gelombang Selesai!</div>
-              <div id="meteor-wave-reward" class="text-sm opacity-90">+2 ⭐ Bintang · +3 🪙 Koin · +1 Stiker!</div>
-              <button id="meteor-next-wave-btn" type="button" class="mt-1 px-5 py-2.5 rounded-xl font-bold text-sm text-stone-900" style="background: #E6C567;">
-                🚀 Gelombang Berikutnya!
+              <div class="text-2xl font-bold">Roket Selamat!</div>
+              <div id="meteor-wave-reward" class="text-base font-bold px-3 py-1 rounded-xl" style="background: rgba(230, 197, 103, 0.25);">⭐ +2 · 🪙 +4</div>
+              <button id="meteor-next-wave-btn" type="button" class="game-btn mt-1 px-7 py-3 rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567;">
+                🚀 Lanjut!
+              </button>
+            </div>
+
+            <!-- GAME OVER OVERLAY (Must press Mulai Lagi!) -->
+            <div id="meteor-gameover-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(34, 24, 34, 0.88); color: #F7F3EA;">
+              <div class="text-5xl anim-wobble">🛡️💥</div>
+              <div class="text-2xl sm:text-3xl font-bold">Perisai Habis!</div>
+              <div id="meteor-gameover-score" class="flex items-center gap-3 text-base font-bold">
+                <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">☄️ 0</span>
+                <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">🔥 ×0</span>
+              </div>
+              <button id="meteor-retry-btn" type="button" class="game-btn mt-1 px-8 py-3 rounded-2xl font-bold text-lg text-stone-900" style="background: #E6C567;">
+                ▶️ MULAI LAGI!
               </button>
             </div>
           </div>
 
-          <p id="meteor-feedback" class="text-xs sm:text-sm font-bold text-center min-h-[20px] text-[var(--muted-foreground)]">
-            Ketuk meteor yang cocok untuk menembakkan laser pelindung!
-          </p>
+          <p id="meteor-feedback" class="text-sm font-bold text-center min-h-[22px] text-[var(--muted-foreground)]"></p>
         </div>
 
-        <!-- Right: How to Play + High Score + Quick Upgrade Link -->
-        <div class="lg:col-span-4 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-3">
+        <!-- Right: Visual-First HUD (Hearts, Wave Stars, Score, Garage) -->
+        <div class="lg:col-span-4 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col justify-between gap-3">
           <div class="space-y-3">
-            <h2 class="text-sm sm:text-base font-bold">☄️ Misi Pertahanan Roket</h2>
-            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
-              Meteor sedang melayang turun pelan! Bacalah suku kata atau hitung soal di kotak kuning, lalu <strong>ketuk meteor yang benar</strong> untuk menembakkan laser dari roketmu.
-            </p>
-            <div class="grid grid-cols-2 gap-2 text-center">
-              <div class="rounded-xl border border-[var(--border)] p-2.5">
-                <div id="meteor-total-hits" class="text-xl font-extrabold tabular-nums">0</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Meteor Ditangkis</div>
-              </div>
-              <div class="rounded-xl border border-[var(--border)] p-2.5">
-                <div id="meteor-best-combo" class="text-xl font-extrabold tabular-nums">0</div>
-                <div class="text-[11px] text-[var(--muted-foreground)]">Combo Terbaik</div>
-              </div>
+            <!-- Big Hearts Visual Panel -->
+            <div class="rounded-2xl border-2 border-[var(--border)] p-3.5 text-center space-y-1.5" style="background: rgba(217, 119, 102, 0.10);">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Nyawa Perisai</div>
+              <div id="meteor-hearts-big" class="text-3xl tracking-widest leading-none">❤️ ❤️ ❤️</div>
             </div>
 
-            <div class="rounded-xl border border-[var(--border)] p-3 space-y-1.5 text-xs" style="background: rgba(126, 168, 134, 0.1);">
-              <div class="font-bold">🛡️ Perisai Ramah Anak</div>
-              <p class="text-[var(--muted-foreground)]">Tidak ada "Game Over"! Jika meteor sampai bawah, perisai roket akan memantulkannya lagi pelan-pelan supaya anak bisa mencoba tanpa panik.</p>
+            <!-- Wave Progress Stars -->
+            <div class="rounded-2xl border-2 border-[var(--border)] p-3.5 text-center space-y-1.5" style="background: rgba(111, 163, 199, 0.10);">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Bintang Gelombang</div>
+              <div id="meteor-wave-stars" class="text-2xl tracking-widest leading-none">○ ○ ○ ○ ○</div>
+            </div>
+
+            <!-- Score Counters -->
+            <div class="grid grid-cols-2 gap-2 text-center">
+              <div class="rounded-2xl border-2 border-[var(--border)] p-3 bg-[var(--background)]">
+                <div class="text-xl leading-none mb-1">☄️</div>
+                <div id="meteor-total-hits" class="text-2xl font-bold tabular-nums leading-none">0</div>
+              </div>
+              <div class="rounded-2xl border-2 border-[var(--border)] p-3 bg-[var(--background)]">
+                <div class="text-xl leading-none mb-1">🔥</div>
+                <div id="meteor-best-combo" class="text-2xl font-bold tabular-nums leading-none">0</div>
+              </div>
             </div>
           </div>
 
           <div class="space-y-2">
-            <button data-goto="garasi" type="button" class="goto-btn w-full py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.22);">
-              🚀 Upgrade Roket di Garasi →
+            <button data-goto="garasi" type="button" class="goto-btn game-btn w-full py-2.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold" style="background: rgba(230, 197, 103, 0.28);">
+              🚀 Garasi Roket →
             </button>
-            <button id="meteor-restart-btn" type="button" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--muted-foreground)]">
-              ↺ Ganti Soal Meteor
+            <button id="meteor-restart-btn" type="button" class="game-btn w-full py-2 rounded-xl border-2 border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] bg-[var(--background)]">
+              ↺ Ganti Soal
             </button>
           </div>
         </div>
@@ -533,68 +607,63 @@
     </section>
 
     <!-- =========================================================
-         TAB 4: HITUNG ROKET (5 ANIMATED PLANETS + CUSTOM ROCKET!)
+         TAB 4: HITUNG ROKET (VISUAL-FIRST + 5 ANIMATED PLANETS!)
          ========================================================= -->
     <section id="tab-hitung" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-5 flex flex-col gap-4">
+        <div class="lg:col-span-7 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-5 flex flex-col gap-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button data-mathmode="count" type="button" class="mathmode-btn px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold whitespace-nowrap">⭐ Hitung Benda</button>
-              <button data-mathmode="add" type="button" class="mathmode-btn px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold whitespace-nowrap">➕ Tambah (+)</button>
-              <button data-mathmode="sub" type="button" class="mathmode-btn px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold whitespace-nowrap">➖ Kurang (−)</button>
+              <button data-mathmode="count" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap">⭐ Hitung</button>
+              <button data-mathmode="add" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap">➕ Tambah</button>
+              <button data-mathmode="sub" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap">➖ Kurang</button>
             </div>
-            <button id="math-speak-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold">🔊 Bacakan Soal</button>
+            <button id="math-speak-btn" type="button" class="game-btn px-3.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold bg-[var(--background)]">🔊 Soal</button>
           </div>
 
-          <div class="rounded-2xl border border-[var(--border)] p-3.5 text-center space-y-1" style="background: rgba(155, 137, 179, 0.1);">
-            <div id="math-story" class="text-sm sm:text-base font-bold leading-snug">Hitung ada berapa bintang di langit!</div>
-            <div class="text-xs text-[var(--muted-foreground)]">Ketuk setiap gambar satu per satu untuk menghitung bersama ya!</div>
+          <!-- Big Visual Equation Banner -->
+          <div class="rounded-2xl border-2 border-[var(--border)] px-4 py-3 text-center flex items-center justify-center gap-2" style="background: rgba(155, 137, 179, 0.14);">
+            <div id="math-story" class="text-xl sm:text-2xl font-bold leading-snug">🔍 Berapa ⭐ ?</div>
           </div>
 
-          <div id="math-visual-stage" class="rounded-2xl border border-[var(--border)] p-4 min-h-[170px] flex flex-col items-center justify-center gap-3" style="background: rgba(111, 163, 199, 0.06);"></div>
+          <div id="math-visual-stage" class="rounded-2xl border-2 border-[var(--border)] p-4 min-h-[170px] flex flex-col items-center justify-center gap-3" style="background: rgba(111, 163, 199, 0.06);"></div>
 
-          <div class="flex items-center justify-center gap-2 text-xs text-[var(--muted-foreground)]">
-            <span>Sudah diketuk untuk dihitung:</span>
-            <span id="math-tapped-readout" class="px-2.5 py-0.5 rounded-lg border border-[var(--border)] font-bold text-[var(--foreground)] tabular-nums">0</span>
+          <div class="flex items-center justify-center gap-2 text-sm font-bold">
+            <span class="px-3 py-1 rounded-xl border-2 border-[var(--border)] bg-[var(--background)] tabular-nums">
+              👆 <span id="math-tapped-readout">0</span>
+            </span>
           </div>
 
-          <div class="space-y-2">
-            <div class="text-xs font-bold text-center text-[var(--muted-foreground)]">Pilih angka jawaban yang tepat:</div>
-            <div id="math-choices" class="grid grid-cols-4 gap-2.5 max-w-md mx-auto w-full"></div>
-          </div>
+          <div id="math-choices" class="grid grid-cols-4 gap-2.5 max-w-md mx-auto w-full"></div>
 
-          <p id="math-feedback" class="text-sm font-bold text-center min-h-[24px] text-[var(--muted-foreground)]"></p>
+          <p id="math-feedback" class="text-sm sm:text-base font-bold text-center min-h-[24px] text-[var(--muted-foreground)]"></p>
         </div>
 
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">
-          <div class="text-center space-y-0.5">
-            <div class="flex items-center justify-center gap-1.5">
-              <span id="planet-badge-icon" class="text-lg">🌿</span>
-              <h2 id="planet-name-title" class="text-sm sm:text-base font-bold">Planet 1: Hutan Belantara</h2>
+        <div class="lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">
+          <div class="text-center">
+            <div class="flex items-center justify-center gap-2">
+              <span id="planet-badge-icon" class="text-2xl">🌿</span>
+              <h2 id="planet-name-title" class="text-base sm:text-lg font-bold">Planet 1: Hutan</h2>
             </div>
-            <p id="planet-desc" class="text-xs text-[var(--muted-foreground)]">Isi 5 bahan bakar untuk terbang ke planet berikutnya!</p>
+            <span id="planet-desc" class="hidden"></span>
           </div>
 
-          <div class="relative w-full aspect-[4/4.6] max-h-[340px] rounded-2xl border border-[var(--border)] overflow-hidden">
+          <div class="relative w-full aspect-[4/4.6] max-h-[340px] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
             <canvas id="planet-launch-canvas" class="w-full h-full block"></canvas>
           </div>
 
           <div class="w-full space-y-1.5">
-            <div class="flex justify-between text-xs font-semibold">
-              <span>Bahan Bakar Roket</span>
+            <div class="flex justify-between text-xs font-bold">
+              <span>⛽ Bahan Bakar</span>
               <span id="math-fuel-label" class="tabular-nums">0 / 5</span>
             </div>
             <div id="math-fuel-dots" class="grid grid-cols-5 gap-1.5"></div>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="text-[11px] font-semibold text-[var(--muted-foreground)] text-center">Rute Perjalanan Roket (selesaikan 5 soal untuk pindah planet):</div>
-            <div id="planet-pills" class="grid grid-cols-5 gap-1"></div>
-          </div>
+          <div id="planet-pills" class="grid grid-cols-5 gap-1"></div>
 
-          <button id="math-new-btn" type="button" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs font-bold hover:opacity-85 transition">
-            Ganti Soal Hitung ↻
+          <button id="math-new-btn" type="button" class="game-btn w-full py-2 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">
+            ↺ Ganti Soal
           </button>
         </div>
       </div>
@@ -659,30 +728,29 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold">Buku Stiker Antariksa (32)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">Ketuk stiker untuk tempel! Stiker terkunci terbuka dari Peti Harta Karun atau tukar <strong>2 🪙 Koin</strong>.</p>
+        <div class="lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold">✨ Stiker (32)</h2>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);">🔒 = 2 🪙</span>
           </div>
 
           <div class="grid grid-cols-4 gap-1 text-[11px]">
-            <button data-scat="craft" type="button" class="scat-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">🚀 Pesawat</button>
-            <button data-scat="space" type="button" class="scat-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">🪐 Planet</button>
-            <button data-scat="creatures" type="button" class="scat-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">👾 Makhluk</button>
-            <button data-scat="fx" type="button" class="scat-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">✨ Efek</button>
+            <button data-scat="craft" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">🚀 Pesawat</button>
+            <button data-scat="space" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">🪐 Planet</button>
+            <button data-scat="creatures" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">👾 Makhluk</button>
+            <button data-scat="fx" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold">✨ Efek</button>
           </div>
 
           <div id="sticker-grid" class="grid grid-cols-4 gap-2"></div>
 
           <div id="selected-sticker-bar" class="hidden rounded-xl border border-[var(--border)] p-2.5 space-y-2 text-xs">
             <div class="flex items-center justify-between">
-              <span id="sel-sticker-name" class="font-bold">Stiker dipilih</span>
+              <span id="sel-sticker-name" class="font-bold">Stiker</span>
               <button id="sel-sticker-delete" type="button" class="text-xs font-bold px-2 py-0.5 rounded-lg border border-[var(--border)]">🗑️ Hapus</button>
             </div>
             <div class="flex items-center gap-2">
-              <span class="text-[var(--muted-foreground)]">Ukuran:</span>
-              <button id="sel-sticker-smaller" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">− Kecil</button>
-              <button id="sel-sticker-bigger" type="button" class="px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">+ Besar</button>
+              <button id="sel-sticker-smaller" type="button" class="game-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">− Kecil</button>
+              <button id="sel-sticker-bigger" type="button" class="game-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">+ Besar</button>
             </div>
           </div>
         </div>
@@ -695,13 +763,10 @@
     <section id="tab-garasi" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
         <!-- Left: Rocket Garage & Pet Companion Dress-up -->
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-4">
+        <div class="lg:col-span-6 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold">🚀 Garasi Roket &amp; Teman Astronot</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Pakai 🪙 Koin Bintang hasil misi untuk meng-upgrade roket &amp; aksesoris temanmu!</p>
-            </div>
-            <span class="px-2.5 py-1 rounded-xl border border-[var(--border)] text-xs font-extrabold" style="background: rgba(224, 159, 90, 0.2);">
+            <h2 class="text-base sm:text-lg font-bold">🚀 Garasi Roket</h2>
+            <span class="px-3 py-1 rounded-xl border-2 border-[var(--border)] text-sm font-bold" style="background: rgba(224, 159, 90, 0.22);">
               🪙 <span id="garasi-coins-label">0</span>
             </span>
           </div>
@@ -1374,14 +1439,14 @@
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
       document.querySelectorAll('.nav-tab').forEach(btn => {
         const isActive = btn.dataset.tab === tab;
-        btn.style.background = isActive ? 'rgba(111, 163, 199, 0.24)' : '';
-        btn.style.borderColor = isActive ? '#6FA3C7' : '';
+        btn.style.background = isActive ? 'rgba(111, 163, 199, 0.26)' : 'var(--card)';
+        btn.style.borderColor = isActive ? '#5D90B5' : '';
       });
       sfx.pop();
       requestAnimationFrame(() => {
         if (tab === 'peta') renderPetaMisi();
         if (tab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
-        if (tab === 'meteor') { resizeMeteorCanvas(); if (!meteorEntities.length) spawnMeteorWave(); }
+        if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
         if (tab === 'hitung') resizePlanetCanvas();
         if (tab === 'galaksi') resizeGalaxyCanvas();
         if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }
@@ -1390,8 +1455,29 @@
     document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
     document.querySelectorAll('.goto-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
 
+    // Custom Illustrated SVG Medallions for the 5 Planets (Visual-First Map!)
+    const PLANET_SVGS = [
+      // 0: Hutan Belantara
+      `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="22" fill="#8CC096" stroke="#333B48" stroke-width="2.8"/><path d="M14 40 Q26 30 38 38 Q48 32 53 40 A22 22 0 0 1 14 40 Z" fill="#5B8C68"/><polygon points="24,20 18,34 30,34" fill="#467554" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/><polygon points="40,18 33,34 47,34" fill="#467554" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/><circle cx="24" cy="18" r="2.2" fill="#E6C567"/><circle cx="48" cy="24" r="2" fill="#E6C567"/></svg>`,
+      // 1: Danau Monster Laut
+      `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="22" fill="#77B1D4" stroke="#333B48" stroke-width="2.8"/><path d="M12 38 Q22 32 32 38 Q42 44 52 38 A22 22 0 0 1 12 38 Z" fill="#4C82A6"/><path d="M22 36 Q26 24 31 35 Q36 27 40 36" fill="#5D928B" stroke="#333B48" stroke-width="2.2" stroke-linecap="round"/><circle cx="28" cy="28" r="1.8" fill="#FFFFFF"/><circle cx="46" cy="22" r="3" fill="#EFEAE1" opacity="0.8"/></svg>`,
+      // 2: Mars Gersang
+      `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="36" rx="29" ry="9" fill="none" stroke="#E6C567" stroke-width="3.2" transform="rotate(-14 32 36)"/><circle cx="32" cy="34" r="19" fill="#D97766" stroke="#333B48" stroke-width="2.8"/><circle cx="25" cy="29" r="4" fill="#B85C4D"/><circle cx="39" cy="37" r="3.2" fill="#B85C4D"/><circle cx="34" cy="23" r="2.2" fill="#B85C4D"/></svg>`,
+      // 3: Zona Perang Galaksi
+      `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#465578" stroke="#333B48" stroke-width="2.8"/><path d="M16 26 L48 42" stroke="#E6C567" stroke-width="3.2" stroke-linecap="round"/><path d="M20 44 L44 22" stroke="#7CC4E0" stroke-width="2.6" stroke-linecap="round"/><polygon points="32,18 35,26 43,27 37,32 39,40 32,36 25,40 27,32 21,27 29,26" fill="#E6C567" stroke="#333B48" stroke-width="1.6"/></svg>`,
+      // 4: Planet Kristal Aurora
+      `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#9B89B3" stroke="#333B48" stroke-width="2.8"/><polygon points="32,12 40,28 32,46 24,28" fill="#A5C9E1" stroke="#333B48" stroke-width="2.2" stroke-linejoin="round"/><polygon points="20,26 26,34 21,46 16,36" fill="#E6C567" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/><polygon points="44,26 48,36 43,46 38,34" fill="#7EA886" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+    ];
+    const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁'];
+
+    function makeIconPips(filled, total, onIcon, offIcon = '○') {
+      let s = '';
+      for (let i = 0; i < total; i++) s += (i < filled ? onIcon : offIcon) + (i < total - 1 ? ' ' : '');
+      return s;
+    }
+
     // =========================================================================
-    // 7. TAB 1 — PETA MISI RENDERER
+    // 7. TAB 1 — PETA MISI RENDERER (VISUAL-FIRST!)
     // =========================================================================
     function renderPetaMisi() {
       const pet = PET_SPECIES.find(p => p.id === state.petSpecies) || PET_SPECIES[0];
@@ -1401,38 +1487,41 @@
 
       document.getElementById('peta-pet-main').textContent = pet.emoji;
       document.getElementById('peta-pet-acc').textContent = acc.emoji;
-      document.getElementById('peta-captain-title').textContent = name ? `Halo, Kapten ${name}!` : 'Halo, Kapten Astronot!';
-      document.getElementById('peta-rank-label').textContent = `Level ${lvInfo.cur.lv} · ${lvInfo.cur.title} · Bersama ${pet.name}`;
+      document.getElementById('peta-captain-title').textContent = name ? `Kapten ${name}!` : 'Kapten Astronot!';
+      document.getElementById('peta-rank-label').textContent = `Lv.${lvInfo.cur.lv} · ${lvInfo.cur.title}`;
 
       if (lvInfo.next) {
         const span = lvInfo.next.minStars - lvInfo.cur.minStars;
         const prog = Math.max(0, state.stars - lvInfo.cur.minStars);
         const pct = Math.min(100, Math.round((prog / span) * 100));
-        document.getElementById('peta-xp-text').textContent = `${state.stars} / ${lvInfo.next.minStars} ⭐ ke Lv.${lvInfo.next.lv}`;
+        document.getElementById('peta-xp-text').textContent = `⭐ ${state.stars} / ${lvInfo.next.minStars}`;
         document.getElementById('peta-xp-bar').style.width = `${pct}%`;
       } else {
-        document.getElementById('peta-xp-text').textContent = `${state.stars} ⭐ (Level Maksimal!)`;
+        document.getElementById('peta-xp-text').textContent = `⭐ ${state.stars} MAX!`;
         document.getElementById('peta-xp-bar').style.width = '100%';
       }
 
-      // Treasure Chest Box
+      // Animated SVG Treasure Chest Box
       const cBtn = document.getElementById('peta-open-chest-btn');
       const cLbl = document.getElementById('peta-chest-label');
       const cIcon = document.getElementById('peta-chest-icon');
+      const cPips = document.getElementById('peta-chest-pips');
       if (state.chestsReady > 0) {
-        cBtn.style.background = 'rgba(230, 197, 103, 0.36)';
+        cBtn.style.background = 'rgba(230, 197, 103, 0.40)';
         cBtn.style.borderColor = '#C9A94E';
         cIcon.classList.add('anim-chest');
-        cLbl.textContent = `Buka ${state.chestsReady} Peti Sekarang!`;
+        cLbl.textContent = `Buka ${state.chestsReady} Peti!`;
+        if (cPips) cPips.textContent = '✨ 🎁 ✨';
       } else {
-        const need = Math.max(1, 3 - state.chestStarCounter);
+        const curStars = Math.min(2, Math.max(0, state.chestStarCounter || 0));
         cBtn.style.background = 'var(--background)';
         cBtn.style.borderColor = 'var(--border)';
         cIcon.classList.remove('anim-chest');
-        cLbl.textContent = `Butuh ${need} ⭐ lagi`;
+        cLbl.textContent = 'Peti Hadiah';
+        if (cPips) cPips.textContent = makeIconPips(curStars, 3, '⭐', '○');
       }
 
-      // World Map 5 Planets
+      // World Map 5 Planets (Illustrated SVG Medallions!)
       const curIdx = state.planetIdx % PLANETS.length;
       document.getElementById('peta-planet-progress').textContent = `Planet ${curIdx + 1} / ${PLANETS.length}`;
       const grid = document.getElementById('world-map-grid');
@@ -1441,61 +1530,63 @@
         const isCurrent = idx === curIdx;
         const isReached = idx <= (state.maxPlanetReached || 0) || idx <= curIdx;
         const card = document.createElement('div');
-        card.className = 'rounded-2xl border-2 p-3 flex flex-col justify-between gap-1.5 text-center transition';
+        card.className = 'relative rounded-2xl border-2 p-2.5 flex flex-col items-center justify-between gap-1 text-center transition';
         if (isCurrent) {
-          card.style.borderColor = '#6FA3C7';
-          card.style.background = 'rgba(111, 163, 199, 0.16)';
+          card.style.borderColor = '#5D90B5';
+          card.style.background = 'rgba(111, 163, 199, 0.18)';
         } else if (isReached) {
-          card.style.borderColor = '#7EA886';
-          card.style.background = 'rgba(126, 168, 134, 0.12)';
+          card.style.borderColor = '#5B8C68';
+          card.style.background = 'rgba(126, 168, 134, 0.14)';
         } else {
           card.style.borderColor = 'var(--border)';
           card.style.opacity = '0.58';
         }
+        const planetVisual = isReached
+          ? `<div class="${isCurrent ? 'anim-float' : ''}">${PLANET_SVGS[idx]}</div>`
+          : `<div class="w-14 h-14 rounded-full border-2 border-dashed border-[var(--border)] flex items-center justify-center text-2xl bg-[var(--background)]">🔒</div>`;
         card.innerHTML = `
-          <div class="text-2xl leading-none">${isReached ? pl.icon : '🔒'}</div>
-          <div class="text-xs font-extrabold leading-tight">${isReached ? pl.short : `Planet ${idx + 1}`}</div>
-          <div class="text-[10px] text-[var(--muted-foreground)] leading-snug">${pl.rewardText}</div>
-          <div class="text-[10px] font-bold mt-0.5">${isCurrent ? '🚀 Roket di sini' : isReached ? '✅ Dijelajahi' : 'Selesaikan misi'}</div>
+          ${isCurrent ? '<span class="absolute -top-2.5 right-2 px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-white shadow-sm" style="background:#5D90B5;">🚀</span>' : ''}
+          ${planetVisual}
+          <div class="text-xs font-bold leading-tight">${isReached ? pl.short : `Planet ${idx + 1}`}</div>
+          <div class="text-xs font-bold">${isCurrent ? '✨ Aktif' : isReached ? '✅' : PLANET_REWARD_ICONS[idx]}</div>
         `;
         grid.appendChild(card);
       });
 
-      // Main Planet Quest Board
+      // Visual-First Main Quest Board
       const curPlanet = PLANETS[curIdx];
       const nextPlanet = PLANETS[(curIdx + 1) % PLANETS.length];
-      document.getElementById('quest-board-title').textContent = `Quest ${curPlanet.title}`;
-      document.getElementById('quest-board-sub').innerHTML = `Selesaikan quest di planet ini untuk mengumpulkan bintang &amp; koin, lalu luncurkan roket menuju <strong>${nextPlanet.title}</strong>!`;
+      document.getElementById('quest-board-title').textContent = `Misi ${curPlanet.short}`;
+      document.getElementById('quest-board-sub').innerHTML = `🚀 Menuju <strong>${nextPlanet.short}</strong>`;
 
       const tier1Done = ['roket','planet','kucing','ufo'].filter(k => state.completedSheets.includes(k)).length;
       const paintPct = Math.min(100, Math.round((tier1Done / 4) * 100));
       const paintDone = tier1Done >= 4;
-      document.getElementById('quest-paint-badge').textContent = paintDone ? '✅ SELESAI!' : `${tier1Done} / 4`;
-      document.getElementById('quest-paint-prog').textContent = paintDone ? '4 / 4 Bab 1 · Rahasia Terbuka!' : `${tier1Done} / 4 gambar`;
+      document.getElementById('quest-paint-badge').textContent = paintDone ? '✅' : `${tier1Done} / 4`;
+      document.getElementById('quest-paint-prog').textContent = makeIconPips(tier1Done, 4, '🎨', '○');
       document.getElementById('quest-paint-bar').style.width = `${paintPct}%`;
-      document.getElementById('quest-paint-btn').textContent = paintDone ? '🎨 Warnai Gambar Rahasia →' : '🎨 Mulai Quest Warna →';
+      document.getElementById('quest-paint-btn').textContent = paintDone ? '🎨 Gambar Rahasia →' : '🎨 Main Warnai →';
 
       const meteorTarget = 5;
       const meteorProg = Math.min(meteorTarget, state.stats.meteorHits);
       const meteorPct = Math.min(100, Math.round((meteorProg / meteorTarget) * 100));
       const meteorDone = state.stats.meteorHits >= meteorTarget;
-      document.getElementById('quest-meteor-badge').textContent = meteorDone ? '✅ SELESAI!' : `${meteorProg} / ${meteorTarget}`;
-      document.getElementById('quest-meteor-prog').textContent = meteorDone ? `${state.stats.meteorHits} meteor ditangkis!` : `${meteorProg} / ${meteorTarget} meteor`;
+      document.getElementById('quest-meteor-badge').textContent = meteorDone ? '✅' : `${meteorProg} / ${meteorTarget}`;
+      document.getElementById('quest-meteor-prog').textContent = makeIconPips(meteorProg, meteorTarget, '☄️', '○');
       document.getElementById('quest-meteor-bar').style.width = `${meteorPct}%`;
-      document.getElementById('quest-meteor-btn').textContent = meteorDone ? '☄️ Pecahkan Rekor Combo →' : '☄️ Mulai Tangkis Meteor →';
+      document.getElementById('quest-meteor-btn').textContent = meteorDone ? '☄️ Main Lagi →' : '☄️ Tembak Meteor →';
 
       const fuel = Math.min(5, state.mathFuel);
       const fuelPct = Math.min(100, Math.round((fuel / 5) * 100));
       const fuelDone = (state.maxPlanetReached || 0) > curIdx;
-      document.getElementById('quest-fuel-badge').textContent = fuelDone ? '✅ TERCAPAI!' : `${fuel} / 5`;
-      document.getElementById('quest-fuel-title').textContent = `Menuju ${nextPlanet.short}!`;
-      document.getElementById('quest-fuel-desc').textContent = `Jawab 5 soal berhitung visual untuk meluncurkan roket ke ${nextPlanet.title}!`;
-      document.getElementById('quest-fuel-prog').textContent = `${fuel} / 5 bahan bakar`;
+      document.getElementById('quest-fuel-badge').textContent = fuelDone ? '✅' : `${fuel} / 5`;
+      document.getElementById('quest-fuel-title').textContent = `Ke ${nextPlanet.short}!`;
+      document.getElementById('quest-fuel-prog').textContent = makeIconPips(fuel, 5, '⛽', '○');
       document.getElementById('quest-fuel-bar').style.width = `${fuelPct}%`;
-      document.getElementById('quest-fuel-btn').textContent = fuel >= 4 ? `🚀 1 Langkah Lagi ke ${nextPlanet.short}! →` : `🚀 Isi Bahan Bakar & Terbang →`;
+      document.getElementById('quest-fuel-btn').textContent = fuel >= 4 ? `🚀 Terbang! →` : `🚀 Isi Bahan Bakar →`;
 
       const completedQuests = (paintDone ? 1 : 0) + (meteorDone ? 1 : 0) + (fuel >= 5 || fuelDone ? 1 : 0);
-      document.getElementById('quest-board-summary').textContent = `${completedQuests} / 3 Quest Selesai`;
+      document.getElementById('quest-board-summary').textContent = `${completedQuests} / 3 ✅`;
       document.getElementById('quest-board-bar').style.width = `${Math.round((completedQuests / 3) * 100)}%`;
     }
 
@@ -2474,13 +2565,17 @@
     document.getElementById('read-speak-btn').addEventListener('click', () => { if (currentReadMission) speak(currentReadMission.spoken); });
 
     // =========================================================================
-    // 11. TAB 3 — TANGKIS METEOR (ACTION MINI-GAME!)
+    // 11. TAB 3 — TANGKIS METEOR (3 NYAWA ❤️❤️❤️ + START & GAME OVER)
     // =========================================================================
     const meteorCanvas = document.getElementById('meteor-canvas');
     const mCtx = meteorCanvas.getContext('2d');
     let meteorMode = 'syl'; // 'syl' | 'math'
-    let meteorWaveHits = 0, meteorCombo = 0, meteorTargetAnswer = '', meteorPromptSpoken = '';
+    let meteorGameState = 'ready'; // 'ready' | 'playing' | 'wave_clear' | 'gameover'
+    let meteorLives = 3, meteorWaveHits = 0, meteorCombo = 0;
+    let meteorRunHits = 0, meteorRunBestCombo = 0;
+    let meteorTargetAnswer = '', meteorLastTarget = '', meteorPromptSpoken = '';
     let meteorEntities = [], meteorLasers = [], meteorParticles = [], meteorTime = 0;
+    let meteorShieldFlash = 0, meteorSpawnTimer = null;
 
     function resizeMeteorCanvas() { ensureCanvasSize(meteorCanvas, mCtx); }
     if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizeMeteorCanvas()).observe(meteorCanvas);
@@ -2491,40 +2586,87 @@
       return a;
     }
 
-    function setMeteorMode(m) {
-      meteorMode = m;
-      document.querySelectorAll('.mmode-btn').forEach(b => {
-        const act = b.dataset.mmode === m;
-        b.style.background = act ? 'rgba(217, 119, 102, 0.22)' : '';
-        b.style.borderColor = act ? '#D97766' : '';
-      });
-      meteorWaveHits = 0;
-      document.getElementById('meteor-wave-overlay').classList.add('hidden');
-      spawnMeteorWave();
+    function formatHearts(lives) {
+      return [0, 1, 2].map(i => (i < lives ? '❤️' : '🤍')).join(' ');
+    }
+
+    function syncMeteorOverlays() {
+      document.getElementById('meteor-start-overlay').classList.toggle('hidden', meteorGameState !== 'ready');
+      document.getElementById('meteor-wave-overlay').classList.toggle('hidden', meteorGameState !== 'wave_clear');
+      document.getElementById('meteor-gameover-overlay').classList.toggle('hidden', meteorGameState !== 'gameover');
+      updateMeteorStatsUI();
     }
 
     function updateMeteorStatsUI() {
-      document.getElementById('meteor-combo-pill').textContent = `🔥 Combo ×${meteorCombo}`;
-      document.getElementById('meteor-wave-pill').textContent = `Gelombang ${meteorWaveHits}/5`;
+      const heartsStr = formatHearts(meteorLives);
+      document.getElementById('meteor-lives-pill').textContent = heartsStr;
+      document.getElementById('meteor-hearts-big').textContent = heartsStr;
+      document.getElementById('meteor-combo-pill').textContent = `🔥 ×${meteorCombo}`;
+      document.getElementById('meteor-wave-pill').textContent = `⭐ ${meteorWaveHits}/5`;
+      document.getElementById('meteor-wave-stars').textContent = makeIconPips(meteorWaveHits, 5, '⭐', '○');
       document.getElementById('meteor-total-hits').textContent = String(state.stats.meteorHits);
       document.getElementById('meteor-best-combo').textContent = String(state.stats.bestCombo);
     }
 
+    function startMeteorGame() {
+      if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
+      meteorLives = 3;
+      meteorWaveHits = 0;
+      meteorCombo = 0;
+      meteorRunHits = 0;
+      meteorRunBestCombo = 0;
+      meteorShieldFlash = 0;
+      meteorLasers = [];
+      meteorParticles = [];
+      meteorGameState = 'playing';
+      document.getElementById('meteor-feedback').textContent = '';
+      syncMeteorOverlays();
+      spawnMeteorWave(true);
+    }
+
+    function setMeteorMode(m) {
+      meteorMode = m;
+      document.querySelectorAll('.mmode-btn').forEach(b => {
+        const act = b.dataset.mmode === m;
+        b.style.background = act ? 'rgba(217, 119, 102, 0.24)' : 'var(--background)';
+        b.style.borderColor = act ? '#C96F5E' : '';
+      });
+      if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
+      if (meteorGameState === 'playing') {
+        meteorWaveHits = 0;
+        spawnMeteorWave(true);
+      } else {
+        meteorEntities = [];
+        document.getElementById('meteor-target-icon').textContent = m === 'syl' ? '🔤' : '🔢';
+        document.getElementById('meteor-target-text').textContent = 'SIAP!';
+        meteorPromptSpoken = 'Tekan tombol mulai untuk menangkis meteor!';
+        syncMeteorOverlays();
+      }
+    }
+
     function spawnMeteorWave(shouldSpeak = false) {
+      if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
       let options = [];
       if (meteorMode === 'syl') {
-        const target = BASIC_SYLS[Math.floor(Math.random() * BASIC_SYLS.length)];
+        const candidates = BASIC_SYLS.filter(s => s !== meteorLastTarget);
+        const target = candidates[Math.floor(Math.random() * candidates.length)] || BASIC_SYLS[0];
         const others = shuffle(BASIC_SYLS.filter(s => s !== target)).slice(0, 3);
         meteorTargetAnswer = target;
+        meteorLastTarget = target;
         options = shuffle([target, ...others]);
         document.getElementById('meteor-target-icon').textContent = '🔤';
         document.getElementById('meteor-target-text').textContent = target;
         meteorPromptSpoken = `Tembak meteor yang bertuliskan ${target.toLowerCase()}!`;
       } else {
-        const a = 1 + Math.floor(Math.random() * 5);
-        const b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+        let a = 1 + Math.floor(Math.random() * 5);
+        let b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+        if (String(a + b) === meteorLastTarget) {
+          a = 1 + Math.floor(Math.random() * 5);
+          b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+        }
         const ans = a + b;
         meteorTargetAnswer = String(ans);
+        meteorLastTarget = String(ans);
         options = pickMathChoices(ans, 1, 10, 4).map(String);
         document.getElementById('meteor-target-icon').textContent = '🔢';
         document.getElementById('meteor-target-text').textContent = `${a} + ${b} = ?`;
@@ -2536,9 +2678,9 @@
         label: lbl,
         isTarget: lbl === meteorTargetAnswer,
         x: lanes[idx] + (Math.random() * 0.04 - 0.02),
-        y: 0.14 + (idx % 2) * 0.10 + Math.random() * 0.05,
-        vy: 0.048 + Math.random() * 0.018, // gentle kid-friendly floating speed!
-        r: 0.075,
+        y: 0.13 + (idx % 2) * 0.08 + Math.random() * 0.04,
+        vy: 0.044 + Math.random() * 0.015, // gentle readable descent speed
+        r: 0.078,
         wobble: 0,
         spin: Math.random() * 6.28
       }));
@@ -2547,15 +2689,42 @@
     }
 
     function burstMeteorParticles(nx, ny, color) {
-      for (let i = 0; i < 16; i++) {
-        const ang = (Math.PI * 2 * i) / 16 + Math.random() * 0.3;
-        const spd = 0.18 + Math.random() * 0.22;
+      for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+        const spd = 0.18 + Math.random() * 0.24;
         meteorParticles.push({ x: nx, y: ny, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: i % 2 === 0 ? '#E6C567' : color });
       }
     }
 
+    function handleMeteorShieldBreach(breached) {
+      meteorEntities = [];
+      meteorLives = Math.max(0, meteorLives - 1);
+      meteorCombo = 0;
+      meteorShieldFlash = 1.0;
+      sfx.softNo();
+      burstMeteorParticles(breached.x, 0.72, '#D97766');
+      updateMeteorStatsUI();
+
+      if (meteorLives <= 0) {
+        meteorGameState = 'gameover';
+        document.getElementById('meteor-gameover-score').innerHTML = `
+          <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">☄️ ${meteorRunHits}</span>
+          <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">🔥 ×${meteorRunBestCombo}</span>
+        `;
+        document.getElementById('meteor-feedback').textContent = '🛡️ Perisai habis! Tekan MULAI LAGI untuk main lagi!';
+        syncMeteorOverlays();
+        speak('Perisai habis! Tekan tombol mulai lagi untuk bermain ya!');
+      } else {
+        document.getElementById('meteor-feedback').textContent = `💥 Meteor lewat! Sisa nyawa: ${formatHearts(meteorLives)}`;
+        speak('Awas! Nyawa berkurang satu!');
+        meteorSpawnTimer = setTimeout(() => {
+          if (meteorGameState === 'playing') spawnMeteorWave(true);
+        }, 750);
+      }
+    }
+
     meteorCanvas.addEventListener('pointerdown', e => {
-      if (!document.getElementById('meteor-wave-overlay').classList.contains('hidden')) return;
+      if (meteorGameState !== 'playing') return;
       const pt = getNormPt(meteorCanvas, e);
       const r = meteorCanvas.getBoundingClientRect();
       const aspect = r.width / (r.height || 1);
@@ -2563,7 +2732,7 @@
       let hitObj = null;
       for (const m of meteorEntities) {
         const dx = (pt.x - m.x) * aspect, dy = pt.y - m.y;
-        if (Math.hypot(dx, dy) <= m.r * 1.35) { hitObj = m; break; }
+        if (Math.hypot(dx, dy) <= m.r * 1.38) { hitObj = m; break; }
       }
       if (!hitObj) return;
 
@@ -2574,6 +2743,8 @@
         burstMeteorParticles(hitObj.x, hitObj.y, '#7CC4E0');
         meteorCombo += 1;
         meteorWaveHits += 1;
+        meteorRunHits += 1;
+        meteorRunBestCombo = Math.max(meteorRunBestCombo, meteorCombo);
         state.stats.meteorHits += 1;
         if (meteorCombo > state.stats.bestCombo) state.stats.bestCombo = meteorCombo;
         meteorEntities = [];
@@ -2582,23 +2753,28 @@
         const fb = document.getElementById('meteor-feedback');
         if (meteorWaveHits >= 5) {
           sfx.success();
-          fb.textContent = `🎉 Gelombang selesai! Roket aman!`;
+          meteorGameState = 'wave_clear';
+          fb.textContent = '🎉 Roket selamat! Gelombang selesai!';
           awardMissionReward('Berhasil menangkis 5 meteor!', 2, 4);
-          document.getElementById('meteor-wave-overlay').classList.remove('hidden');
+          document.getElementById('meteor-wave-reward').textContent = '⭐ +2 · 🪙 +4';
+          syncMeteorOverlays();
           speak('Hebat sekali! Semua meteor berhasil ditangkis!');
         } else {
-          fb.textContent = `💥 Kena! "${hitObj.label}" benar! Combo ×${meteorCombo}!`;
+          fb.textContent = `💥 Kena! Combo ×${meteorCombo}!`;
           speak(`${hitObj.label.toLowerCase()}! Hebat!`);
           checkAchievements(); saveState();
-          setTimeout(() => spawnMeteorWave(false), 520);
+          meteorSpawnTimer = setTimeout(() => {
+            if (meteorGameState === 'playing') spawnMeteorWave(false);
+          }, 520);
         }
       } else {
         sfx.softNo();
         meteorCombo = 0;
         hitObj.wobble = 1;
         updateMeteorStatsUI();
-        document.getElementById('meteor-feedback').textContent = `Yang itu "${hitObj.label}". Ayo cari "${meteorTargetAnswer}" ya!`;
-        speak(`Yang itu ${hitObj.label.toLowerCase()}. Coba cari ${meteorTargetAnswer.toLowerCase()} ya!`);
+        // NEVER reveal the correct answer!
+        document.getElementById('meteor-feedback').textContent = '🎯 Belum tepat! Tembak jawaban yang benar ya!';
+        speak('Belum tepat, tembak jawaban yang benar!');
       }
     });
 
@@ -2607,49 +2783,75 @@
       if (!dims) return;
       const { w, h } = dims;
       meteorTime += dt;
+      if (meteorShieldFlash > 0) meteorShieldFlash = Math.max(0, meteorShieldFlash - dt * 2.2);
 
-      // Calm twilight starry sky
+      // Calm twilight starry sky with subtle shake on shield hit
+      mCtx.save();
+      if (meteorShieldFlash > 0.2) {
+        mCtx.translate(Math.sin(meteorTime * 55) * 4 * meteorShieldFlash, 0);
+      }
+
       const grad = mCtx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#1E273B'); grad.addColorStop(1, '#344566');
       mCtx.fillStyle = grad; mCtx.fillRect(0, 0, w, h);
 
-      mCtx.fillStyle = 'rgba(255,248,225,0.65)';
-      for (let i = 0; i < 28; i++) {
+      // Twinkling stars
+      for (let i = 0; i < 32; i++) {
         const sx = ((i * 41 + 11) % 97) / 100 * w;
-        const sy = ((i * 59 + meteorTime * 8) % 95) / 100 * h;
-        mCtx.beginPath(); mCtx.arc(sx, sy, 1.2 + (i % 2) * 0.9, 0, Math.PI * 2); mCtx.fill();
+        const sy = ((i * 59 + meteorTime * 10) % 95) / 100 * h;
+        const alpha = 0.4 + 0.45 * Math.sin(meteorTime * 2.5 + i);
+        mCtx.fillStyle = `rgba(255,248,225,${alpha.toFixed(2)})`;
+        mCtx.beginPath(); mCtx.arc(sx, sy, 1.2 + (i % 2) * 1.0, 0, Math.PI * 2); mCtx.fill();
       }
 
-      // Friendly bubble shield arc above rocket
-      mCtx.strokeStyle = 'rgba(124, 196, 224, 0.35)'; mCtx.lineWidth = 3;
-      mCtx.beginPath(); mCtx.arc(w * 0.5, h * 0.86, w * 0.22, Math.PI * 1.12, Math.PI * 1.88); mCtx.stroke();
+      // Shield arc above rocket (turns glowing red on impact!)
+      const shieldStroke = meteorShieldFlash > 0
+        ? `rgba(217, 100, 88, ${(0.45 + meteorShieldFlash * 0.5).toFixed(2)})`
+        : 'rgba(124, 196, 224, 0.45)';
+      mCtx.strokeStyle = shieldStroke;
+      mCtx.lineWidth = meteorShieldFlash > 0 ? 6 : 3.5;
+      mCtx.beginPath();
+      mCtx.arc(w * 0.5, h * 0.87, w * 0.28, Math.PI * 1.10, Math.PI * 1.90);
+      mCtx.stroke();
 
-      // Draw meteors floating gently (bounce gently off shield if they reach bottom!)
-      meteorEntities.forEach(m => {
-        m.y += m.vy * dt;
-        m.spin += dt * 0.5;
-        if (m.wobble > 0) m.wobble = Math.max(0, m.wobble - dt * 3);
-        if (m.y > 0.68) { m.y = 0.14; } // gently respawn at top, zero stress!
+      // Update & draw meteors ONLY while playing!
+      if (meteorGameState === 'playing' && meteorEntities.length > 0) {
+        let breachedObj = null;
+        for (const m of meteorEntities) {
+          m.y += m.vy * dt;
+          m.spin += dt * 0.5;
+          if (m.wobble > 0) m.wobble = Math.max(0, m.wobble - dt * 3);
+          if (m.y >= 0.72) { breachedObj = m; break; }
+        }
+        if (breachedObj) {
+          handleMeteorShieldBreach(breachedObj);
+        } else {
+          meteorEntities.forEach(m => {
+            const cx = m.x * w + Math.sin(m.wobble * 22) * 7;
+            const cy = m.y * h;
+            const rad = m.r * h;
 
-        const cx = m.x * w + Math.sin(m.wobble * 22) * 6;
-        const cy = m.y * h;
-        const rad = m.r * h;
+            mCtx.save();
+            // Warm glowing comet tail
+            mCtx.fillStyle = 'rgba(224, 159, 90, 0.34)';
+            mCtx.beginPath(); mCtx.moveTo(cx - rad * 0.72, cy); mCtx.lineTo(cx, cy - rad * 1.8); mCtx.lineTo(cx + rad * 0.72, cy); mCtx.closePath(); mCtx.fill();
 
-        // Warm asteroid rock with glowing tail
-        mCtx.save();
-        mCtx.fillStyle = 'rgba(224, 159, 90, 0.30)';
-        mCtx.beginPath(); mCtx.moveTo(cx - rad * 0.7, cy); mCtx.lineTo(cx, cy - rad * 1.7); mCtx.lineTo(cx + rad * 0.7, cy); mCtx.closePath(); mCtx.fill();
+            // Asteroid rock body + craters
+            mCtx.fillStyle = '#9C7E68'; mCtx.strokeStyle = '#F5EFE2'; mCtx.lineWidth = 3;
+            mCtx.beginPath(); mCtx.arc(cx, cy, rad, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+            mCtx.fillStyle = 'rgba(72, 54, 42, 0.25)';
+            mCtx.beginPath(); mCtx.arc(cx - rad * 0.38, cy - rad * 0.28, rad * 0.18, 0, Math.PI * 2); mCtx.fill();
+            mCtx.beginPath(); mCtx.arc(cx + rad * 0.36, cy + rad * 0.32, rad * 0.14, 0, Math.PI * 2); mCtx.fill();
 
-        mCtx.fillStyle = '#9C7E68'; mCtx.strokeStyle = '#F5EFE2'; mCtx.lineWidth = 2.6;
-        mCtx.beginPath(); mCtx.arc(cx, cy, rad, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
-
-        // Crisp readable label
-        mCtx.fillStyle = '#FFFFFF';
-        mCtx.font = `800 ${Math.round(rad * 0.82)}px system-ui, sans-serif`;
-        mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
-        mCtx.fillText(m.label, cx, cy + 1);
-        mCtx.restore();
-      });
+            // Crisp Fredoka label
+            mCtx.fillStyle = '#FFFFFF';
+            mCtx.font = `700 ${Math.round(rad * 0.86)}px Fredoka, ui-rounded, sans-serif`;
+            mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+            mCtx.fillText(m.label, cx, cy + 1);
+            mCtx.restore();
+          });
+        }
+      }
 
       // Lasers
       meteorLasers = meteorLasers.filter(l => l.life > 0);
@@ -2657,7 +2859,7 @@
         l.life -= dt * 3.8;
         mCtx.save();
         mCtx.globalAlpha = Math.max(0, l.life);
-        mCtx.strokeStyle = l.color; mCtx.lineWidth = 6; mCtx.lineCap = 'round';
+        mCtx.strokeStyle = l.color; mCtx.lineWidth = 7; mCtx.lineCap = 'round';
         mCtx.beginPath(); mCtx.moveTo(l.x1 * w, l.y1 * h); mCtx.lineTo(l.x2 * w, l.y2 * h); mCtx.stroke();
         mCtx.restore();
       });
@@ -2669,20 +2871,30 @@
         mCtx.save();
         mCtx.globalAlpha = Math.max(0, p.life);
         mCtx.fillStyle = p.color;
-        mCtx.beginPath(); mCtx.arc(p.x * w, p.y * h, 4.5, 0, Math.PI * 2); mCtx.fill();
+        mCtx.beginPath(); mCtx.arc(p.x * w, p.y * h, 5, 0, Math.PI * 2); mCtx.fill();
         mCtx.restore();
       });
 
       // Child's custom upgraded rocket guarding at bottom center!
-      drawCustomRocket(mCtx, w * 0.5, h * 0.86 + Math.sin(meteorTime * 3) * 2.5, Math.min(1.0, w / 480), 0.45, meteorTime);
+      drawCustomRocket(mCtx, w * 0.5, h * 0.86 + Math.sin(meteorTime * 3) * 2.5, Math.min(1.0, w / 480), 0.50, meteorTime);
+      mCtx.restore();
     }
 
     document.querySelectorAll('.mmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMeteorMode(b.dataset.mmode); }));
     document.getElementById('meteor-speak-btn').addEventListener('click', () => speak(meteorPromptSpoken));
-    document.getElementById('meteor-restart-btn').addEventListener('click', () => { sfx.pop(); spawnMeteorWave(true); });
+    document.getElementById('meteor-start-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
+    document.getElementById('meteor-retry-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
+    document.getElementById('meteor-restart-btn').addEventListener('click', () => {
+      sfx.pop();
+      if (meteorGameState === 'playing') spawnMeteorWave(true);
+      else startMeteorGame();
+    });
     document.getElementById('meteor-next-wave-btn').addEventListener('click', () => {
-      sfx.pop(); meteorWaveHits = 0;
-      document.getElementById('meteor-wave-overlay').classList.add('hidden');
+      sfx.pop();
+      meteorWaveHits = 0;
+      meteorLives = Math.min(3, meteorLives + 1); // Bonus +1 heart for clearing a wave!
+      meteorGameState = 'playing';
+      syncMeteorOverlays();
       spawnMeteorWave(true);
     });
 
@@ -2871,13 +3083,13 @@
       const obj2 = MATH_OBJECTS.find(o => o.emoji !== obj.emoji) || MATH_OBJECTS[0];
       if (mathMode === 'count') {
         const ans = 2 + Math.floor(Math.random() * 9);
-        mathProblem = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `Ada berapa ${obj.name} untuk mengisi bahan bakar roket?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
+        mathProblem = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `🔍 Berapa ${obj.emoji} ?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
       } else if (mathMode === 'add') {
         const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
-        mathProblem = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
+        mathProblem = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.emoji}  +  ${b} ${obj2.emoji}  =  ?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
       } else {
         const a = 3 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * (a - 1));
-        mathProblem = { type: 'sub', answer: a - b, a, b, obj, story: `Ada ${a} ${obj.name}. Alien membawa pergi ${b} ${obj.name}. Sisa berapa?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
+        mathProblem = { type: 'sub', answer: a - b, a, b, obj, story: `${a} ${obj.emoji}  −  ${b} ${obj.emoji}  =  ?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
       }
       document.getElementById('math-story').textContent = mathProblem.story;
       renderMathVisuals(); renderMathChoices();
@@ -2885,16 +3097,16 @@
     }
     function createCountableItem(emoji, faded = false) {
       const btn = document.createElement('button'); btn.type = 'button';
-      btn.className = 'relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border border-[var(--border)] bg-[var(--card)] text-2xl sm:text-3xl flex items-center justify-center transition active:scale-95';
+      btn.className = 'game-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] text-2xl sm:text-3xl flex items-center justify-center';
       btn.textContent = emoji;
       if (faded) { btn.style.opacity = '0.32'; btn.style.borderStyle = 'dashed'; btn.disabled = true; return btn; }
       btn.dataset.counted = '0';
       btn.addEventListener('click', () => {
         if (btn.dataset.counted === '1') return;
         btn.dataset.counted = '1'; mathTappedCount += 1;
-        btn.style.borderColor = '#7EA886'; btn.style.background = 'rgba(126,168,134,0.22)';
+        btn.style.borderColor = '#5B8C68'; btn.style.background = 'rgba(126,168,134,0.24)';
         const badge = document.createElement('span'); badge.textContent = String(mathTappedCount);
-        badge.className = 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-extrabold flex items-center justify-center text-white anim-pop';
+        badge.className = 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white anim-pop';
         badge.style.background = '#5B8C68'; btn.appendChild(badge);
         document.getElementById('math-tapped-readout').textContent = String(mathTappedCount);
         sfx.pop(); speak(String(mathTappedCount));
@@ -2910,7 +3122,7 @@
         const row = document.createElement('div'); row.className = 'flex flex-wrap items-center justify-center gap-3 w-full';
         const g1 = document.createElement('div'); g1.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
         for (let i = 0; i < mathProblem.a; i++) g1.appendChild(createCountableItem(mathProblem.obj.emoji));
-        const pl = document.createElement('div'); pl.className = 'text-2xl font-extrabold px-1'; pl.textContent = '+';
+        const pl = document.createElement('div'); pl.className = 'text-2xl font-bold px-1'; pl.textContent = '+';
         const g2 = document.createElement('div'); g2.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
         for (let i = 0; i < mathProblem.b; i++) g2.appendChild(createCountableItem(mathProblem.obj2.emoji));
         row.append(g1, pl, g2); st.appendChild(row);
@@ -2926,7 +3138,7 @@
       const wrap = document.getElementById('math-choices'); wrap.innerHTML = '';
       pickMathChoices(ans, 1, 10, 4).forEach(num => {
         const b = document.createElement('button'); b.type = 'button';
-        b.className = 'py-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] text-2xl font-extrabold tabular-nums hover:opacity-90 active:scale-95 transition';
+        b.className = 'game-btn py-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] text-2xl sm:text-3xl font-bold tabular-nums hover:opacity-90';
         b.textContent = String(num); b.addEventListener('click', () => handleMathAnswer(num, b)); wrap.appendChild(b);
       });
     }
@@ -2934,16 +3146,16 @@
       if (mathSolved) return;
       const fb = document.getElementById('math-feedback');
       if (num === mathProblem.answer) {
-        mathSolved = true; btn.style.borderColor = '#7EA886'; btn.style.background = 'rgba(126,168,134,0.25)';
+        mathSolved = true; btn.style.borderColor = '#5B8C68'; btn.style.background = 'rgba(126,168,134,0.28)';
         state.stats.mathCount += 1; state.mathFuel += 1;
         const readyLaunch = state.mathFuel >= 5;
         if (readyLaunch) {
           sfx.launch(); launchPhase = 'launching'; launchProgress = 0;
-          fb.textContent = `🚀 WUUUUSH! Roket meluncur ke planet baru + 1 Peti Harta Karun!`;
+          fb.textContent = '🚀 WUUUUSH! Meluncur ke planet baru! 🎁';
           speak(`Wuuush! Benar sekali, jawabannya ${num}! Roket meluncur ke planet berikutnya!`);
           awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
         } else {
-          sfx.success(); fb.textContent = `🎉 Benar sekali! Jawabannya ${num}! Bahan bakar roket bertambah!`;
+          sfx.success(); fb.textContent = `🎉 Benar! Jawabannya ${num}! ⛽ +1`;
           speak(`Benar sekali! Jawabannya ${num}!`);
           awardMissionReward(`Berhasil menghitung ${num}!`, 1, 2);
         }
@@ -2951,8 +3163,8 @@
         setTimeout(() => newMathProblem(false), readyLaunch ? 2600 : 1650);
       } else {
         sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
-        fb.textContent = `Hmm, belum ${num}. Coba ketuk gambarnya satu per satu untuk menghitung lagi ya!`;
-        speak(`Belum ${num}. Ayo ketuk gambarnya satu per satu untuk menghitung ya!`);
+        fb.textContent = 'Kurang tepat, coba dihitung ulang ya! 🔢';
+        speak('Kurang tepat, coba dihitung ulang');
       }
     }
     document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
