@@ -1,9 +1,10 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v1';
-const ASSETS = [
+const CACHE_NAME = 'misi-antariksa-pwa-v2';
+const CORE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './manifest.webmanifest',
+  './audio/manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon.svg'
@@ -12,16 +13,38 @@ const ASSETS = [
 self.addEventListener('install', event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(ASSETS))
+      .then(cache => cache.addAll(CORE_ASSETS))
       .then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    ).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+      .then(async () => {
+        // Warm offline cache for ElevenLabs MP3 voice pack in small batches in background
+        try {
+          const cache = await caches.open(CACHE_NAME);
+          const res = await fetch('./audio/manifest.json');
+          if (!res.ok) return;
+          const files = await res.json();
+          const batchSize = 10;
+          for (let i = 0; i < files.length; i += batchSize) {
+            const slice = files.slice(i, i + batchSize);
+            await Promise.all(slice.map(async url => {
+              const hit = await cache.match(url);
+              if (!hit) {
+                try {
+                  const r = await fetch(url);
+                  if (r && r.ok) await cache.put(url, r);
+                } catch (_) {}
+              }
+            }));
+          }
+        } catch (_) {}
+      })
   );
 });
 
@@ -29,7 +52,8 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
     caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request)
+      if (cached) return cached;
+      return fetch(event.request)
         .then(res => {
           if (res && res.status === 200 && res.type === 'basic') {
             const copy = res.clone();
@@ -38,7 +62,6 @@ self.addEventListener('fetch', event => {
           return res;
         })
         .catch(() => cached);
-      return cached || networkFetch;
     })
   );
 });

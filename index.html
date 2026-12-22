@@ -846,8 +846,29 @@
       sparkle()    { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }
     };
 
-    function speak(text) {
-      if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+    // ElevenLabs Pre-Generated Studio Indonesian Voice Engine (100% Offline, Zero API Key Exposed)
+    const _voiceAudioCache = {};
+    let _activeAudio = null;
+    let _voiceSeqToken = 0;
+
+    function stopVoice() {
+      _voiceSeqToken++;
+      if (_activeAudio) {
+        try {
+          _activeAudio.onended = null;
+          _activeAudio.onerror = null;
+          _activeAudio.pause();
+          _activeAudio.currentTime = 0;
+        } catch (_) {}
+        _activeAudio = null;
+      }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+      }
+    }
+
+    function speakFallback(text) {
+      if (!text || !state.voiceEnabled || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
@@ -859,6 +880,55 @@
         if (idVoice) utter.voice = idVoice;
         window.speechSynthesis.speak(utter);
       } catch (e) {}
+    }
+
+    function playVoice(clipOrList, fallbackText = '') {
+      if (!state.voiceEnabled) return;
+      const list = Array.isArray(clipOrList) ? clipOrList.filter(Boolean) : [clipOrList].filter(Boolean);
+      if (!list.length) { if (fallbackText) speakFallback(fallbackText); return; }
+      stopVoice();
+      const myToken = _voiceSeqToken;
+
+      function playIdx(i) {
+        if (myToken !== _voiceSeqToken || i >= list.length) return;
+        const id = list[i];
+        let audio = _voiceAudioCache[id];
+        if (!audio) {
+          audio = new Audio(`./audio/${id}.mp3`);
+          audio.preload = 'auto';
+          _voiceAudioCache[id] = audio;
+        }
+        _activeAudio = audio;
+        try { audio.currentTime = 0; } catch (_) {}
+        audio.onended = () => {
+          if (myToken !== _voiceSeqToken) return;
+          _activeAudio = null;
+          playIdx(i + 1);
+        };
+        audio.onerror = () => {
+          if (myToken !== _voiceSeqToken) return;
+          _activeAudio = null;
+          if (i === 0 && fallbackText) speakFallback(fallbackText);
+          else playIdx(i + 1);
+        };
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (myToken === _voiceSeqToken && i === 0 && fallbackText) speakFallback(fallbackText);
+          });
+        }
+      }
+      playIdx(0);
+    }
+
+    let _greatIdx = 0;
+    function nextGreatClip() {
+      const ids = ['fx_great1', 'fx_great2', 'fx_great3'];
+      return ids[(_greatIdx++) % ids.length];
+    }
+
+    function speak(text) {
+      speakFallback(text);
     }
 
     // =========================================================================
@@ -922,8 +992,8 @@
     document.getElementById('btn-voice-toggle').addEventListener('click', () => {
       state.voiceEnabled = !state.voiceEnabled;
       saveState();
-      if (state.voiceEnabled) { sfx.pop(); speak('Suara aktif! Ayo bermain!'); }
-      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.voiceEnabled) { sfx.pop(); playVoice('fx_voice_on', 'Suara aktif! Ayo bermain!'); }
+      else stopVoice();
     });
 
     // =========================================================================
@@ -1898,7 +1968,7 @@
             sfx.softNo();
             const sisa = 4 - tier1Done;
             showToast(`Selesaikan ${sisa} gambar awal lagi lalu tekan "Selesai Warnai" untuk membuka ${item.label}!`);
-            speak(`Selesaikan empat gambar pertama dulu untuk membuka gambar ${item.label} ya!`);
+            playVoice('fx_sheet_locked', `Selesaikan empat gambar pertama dulu untuk membuka gambar ${item.label} ya!`);
             return;
           }
           sfx.pop();
@@ -1948,7 +2018,7 @@
             targetUnlockColorId = col.id;
             updateBacaTargetBanner();
             sfx.pop();
-            speak(`Ayo tulis suku katanya dulu untuk membuka warna ${col.name}!`);
+            playVoice('fx_color_locked', `Ayo tulis suku katanya dulu untuk membuka warna ${col.name}!`);
             showToast(`Tulis suku kata di sebelah untuk membuka warna ${col.name}!`);
           }
         });
@@ -2122,7 +2192,7 @@
       if (fCount + bCount < 2) {
         sfx.softNo();
         showToast('Warnai gambarnya dulu beberapa bagian ya sebelum ditandai selesai! 🎨');
-        speak(`Ayo warnai gambarnya dulu sedikit ya${childCallSuffix()}!`);
+        playVoice('fx_sheet_need', `Ayo warnai gambarnya dulu sedikit ya${childCallSuffix()}!`);
         return;
       }
       const wasUnlockedBefore = isTier2SheetsUnlocked();
@@ -2136,11 +2206,11 @@
       sfx.success();
       if (!wasUnlockedBefore && nowUnlocked) {
         awardMissionReward('Semua 4 gambar awal selesai! 4 kertas mewarnai baru (Monster Laut, Robot Mars, Naga, Kastil) TERBUKA!');
-        speak(`Hore${childCallSuffix()}! Kamu menyelesaikan keempat gambar pertama! Empat gambar mewarnai rahasia sekarang sudah terbuka!`);
+        playVoice('fx_bonus_sheets', 'Hore! Empat gambar mewarnai rahasia sekarang sudah terbuka!');
       } else if (firstTime) {
         const meta = SHEET_ORDER.find(s => s.key === currentSheetKey);
         awardMissionReward(`Gambar ${meta ? meta.label : ''} selesai diwarnai!`);
-        speak(`Keren sekali${childCallSuffix()}! Gambar mewarnaimu sudah selesai!`);
+        playVoice('fx_sheet_done', 'Keren sekali! Gambar mewarnaimu sudah selesai!');
       } else {
         showToast('Gambar ini sudah selesai diwarnai! Kamu boleh pilih gambar lain atau simpan hasilnya 🎨');
       }
@@ -2256,7 +2326,7 @@
       document.getElementById('read-feedback').textContent = 'Tulis huruf yang ditandai di kotak bawah ya!';
       renderWriteLetterSlots();
       loadCurrentMissionLetter();
-      if (shouldSpeak) speak(`Ayo tulis ${currentReadMission.spoken}`);
+      if (shouldSpeak) playMissionAudio();
     }
 
     function renderWriteLetterSlots() {
@@ -2309,7 +2379,7 @@
       if (currentReadMission.parts.length === 2 && currentLetterIdx === currentReadMission.parts[0].length) {
         const p1 = currentReadMission.parts[0];
         document.getElementById('read-feedback').textContent = `Hebat${childCallSuffix()}! Suku kata "${p1}" selesai! Sekarang tulis "${currentReadMission.parts[1]}"!`;
-        speak(`${p1.toLowerCase()}! Sekarang tulis ${currentReadMission.parts[1].toLowerCase()}`);
+        playVoice('fx_write_next', `${p1.toLowerCase()}! Sekarang tulis ${currentReadMission.parts[1].toLowerCase()}`);
       } else if (currentLetterIdx < currentReadMission.letters.length) {
         document.getElementById('read-feedback').textContent = `Bagus${childCallSuffix()}! Huruf ${finishedCh} benar. Lanjut huruf ${currentReadMission.letters[currentLetterIdx]}!`;
       }
@@ -2338,7 +2408,11 @@
         ? `🎉 Hebat${childCallSuffix()}! Berhasil menulis "${label}"! Cat ${unlockedColorName} terbuka!`
         : `🎉 Hebat${childCallSuffix()}! Berhasil menulis "${label}"! +1 ⭐ & +1 Stiker!`;
       awardMissionReward(unlockedColorName ? `Cat ${unlockedColorName} terbuka!` : `Berhasil menulis ${label}!`);
-      setTimeout(() => speak(`Hebat${childCallSuffix()}! ${currentReadMission.spoken}`), 250);
+      setTimeout(() => {
+        const joined = currentReadMission.parts.join('').toLowerCase();
+        const wordClip = currentReadMission.parts.length === 1 ? `syl_${joined}` : `word_${joined}`;
+        playVoice([wordClip, unlockedColorName ? 'fx_color_open' : nextGreatClip()], currentReadMission.spoken);
+      }, 250);
       setTimeout(() => loadWriteSyllableMission(false), 1850);
     }
 
@@ -2365,7 +2439,7 @@
         sfx.softNo();
         if (btnEl) { btnEl.classList.add('anim-wobble'); setTimeout(() => btnEl.classList.remove('anim-wobble'), 360); }
         document.getElementById('read-feedback').textContent = `Itu huruf ${letter}. Coba ketik huruf ${needed} ya!`;
-        speak(`Itu ${letter.toLowerCase()}. Coba cari huruf ${needed.toLowerCase()}`);
+        playVoice('fx_type_wrong', `Itu ${letter.toLowerCase()}. Coba cari huruf ${needed.toLowerCase()}`);
       }
     }
 
@@ -2411,19 +2485,25 @@
 
       if (res.reason === 'empty') {
         fb.textContent = `Kotak tulisnya masih kosong! Ayo tulis huruf "${targetCh}" dulu ya.`;
-        speak(`Kotaknya masih kosong! Ayo tulis huruf ${targetCh.toLowerCase()} dulu ya!`);
+        playVoice('fx_write_empty', 'Kotaknya masih kosong! Ayo tulis hurufnya dulu ya!');
       } else if (res.confusedWith) {
         fb.textContent = `Hmm, itu lebih mirip huruf "${res.confusedWith}"! Coba ketuk ↺ Hapus lalu tulis huruf "${targetCh}" seperti garis merah ya.`;
-        speak(`Ups, itu lebih mirip huruf ${res.confusedWith.toLowerCase()}. Coba hapus lalu tulis huruf ${targetCh.toLowerCase()} ya!`);
+        playVoice('fx_write_wrong', `Ups, itu lebih mirip huruf ${res.confusedWith.toLowerCase()}. Coba hapus lalu tulis huruf ${targetCh.toLowerCase()} ya!`);
       } else {
         fb.textContent = `Bentuk huruf "${targetCh}" belum pas nih. Lihat contoh garis merahnya, lalu ketuk ↺ Hapus dan coba lagi ya!`;
-        speak(`Bentuk huruf ${targetCh.toLowerCase()} belum pas. Coba hapus dan tulis lagi pelan-pelan ya!`);
+        playVoice('fx_write_wrong', 'Bentuk hurufnya belum pas. Coba hapus dan tulis lagi pelan-pelan ya!');
       }
     });
     document.getElementById('baca-trace-demo').addEventListener('click', () => { sfx.pop(); bacaTracer.playDemo(); });
     document.getElementById('baca-trace-clear').addEventListener('click', () => { sfx.pop(); bacaTracer.clear(); });
     document.getElementById('read-next-btn').addEventListener('click', () => { sfx.pop(); loadWriteSyllableMission(true); });
-    document.getElementById('read-speak-btn').addEventListener('click', () => { if (currentReadMission) speak(currentReadMission.spoken); });
+    function playMissionAudio() {
+      if (!currentReadMission) return;
+      const joined = currentReadMission.parts.join('').toLowerCase();
+      const clipId = currentReadMission.parts.length === 1 ? `syl_${joined}` : `word_${joined}`;
+      playVoice(clipId, currentReadMission.spoken);
+    }
+    document.getElementById('read-speak-btn').addEventListener('click', () => playMissionAudio());
 
     // =========================================================================
     // 9. TAB 2 — JEJAK BINTANG
@@ -2468,7 +2548,7 @@
         document.getElementById('trace-celebrate-title').textContent = isNum ? `Angka ${ch} Selesai!` : `Huruf ${ch} Selesai!`;
         document.getElementById('trace-celebrate-sub').textContent = 'Semua garis selesai rapi! +1 ⭐ & +1 Stiker';
         document.getElementById('trace-celebrate').classList.remove('hidden');
-        speak(isNum ? `Hebat! Kamu selesai menulis angka ${ch}!` : `Hebat! Kamu selesai menulis huruf ${ch.toLowerCase()}!`);
+        playVoice(['fx_trace_done', isNum ? `num_${ch}` : `let_${ch.toLowerCase()}`], ch);
       }
     });
 
@@ -2479,13 +2559,13 @@
       if (CHARSETS.num.includes(ch)) {
         document.getElementById('trace-word-emoji').textContent = '⭐';
         document.getElementById('trace-word-caption').textContent = `Angka ${ch} — ${'⭐'.repeat(Number(ch))}`;
-        if (shouldSpeak) speak(`Ayo tulis angka ${ch}`);
+        if (shouldSpeak) playVoice(`num_${ch}`, `Angka ${ch}`);
       } else {
         const upper = ch.toUpperCase();
         const [em, word] = LETTER_WORDS[upper] || ['🌟', upper];
         document.getElementById('trace-word-emoji').textContent = em;
         document.getElementById('trace-word-caption').textContent = `${ch} untuk ${word}`;
-        if (shouldSpeak) speak(`Ayo tulis huruf ${upper.toLowerCase()}, untuk ${word.replace(/-/g, '').toLowerCase()}`);
+        if (shouldSpeak) playVoice(`let_${upper.toLowerCase()}`, `Huruf ${upper.toLowerCase()}`);
       }
       mainTracer.setColor(traceBrushColor, false);
       mainTracer.setChar(ch);
@@ -2819,7 +2899,7 @@
           updatePlanetUI();
           launchPhase = 'landing';
           launchProgress = 0;
-          speak(PLANETS[state.planetIdx].arriveSpeech);
+          playVoice(`planet_${PLANETS[state.planetIdx].id}`, PLANETS[state.planetIdx].arriveSpeech);
         }
       } else if (launchPhase === 'landing') {
         launchProgress += dt * 0.9;
@@ -2951,7 +3031,7 @@
       document.getElementById('math-story').textContent = mathProblem.story;
       renderMathVisuals();
       renderMathChoices();
-      if (shouldSpeak) speak(mathProblem.spoken);
+      if (shouldSpeak) playVoice(mathProblem.type === 'count' ? 'fx_math_count' : mathProblem.type === 'add' ? 'fx_math_add' : 'fx_math_sub', mathProblem.spoken);
     }
 
     function createCountableItem(emoji, faded = false) {
@@ -2981,7 +3061,7 @@
         btn.appendChild(badge);
         document.getElementById('math-tapped-readout').textContent = String(mathTappedCount);
         sfx.pop();
-        speak(String(mathTappedCount));
+        playVoice(`num_${mathTappedCount}`, String(mathTappedCount));
       });
       return btn;
     }
@@ -3055,12 +3135,12 @@
           launchPhase = 'launching';
           launchProgress = 0;
           fb.textContent = `🚀 WUUUUSH! Bahan bakar penuh! Roket meluncur ke planet berikutnya!`;
-          speak(`Wuuush! Benar sekali, jawabannya ${num}! Roket meluncur ke planet berikutnya!`);
+          playVoice([`num_${num}`, 'fx_launch'], `Benar sekali, jawabannya ${num}! Roket meluncur!`);
           awardMissionReward('Roket meluncur ke planet baru!');
         } else {
           sfx.success();
           fb.textContent = `🎉 Benar sekali! Jawabannya ${num}! Bahan bakar roket bertambah!`;
-          speak(`Benar sekali! Jawabannya ${num}!`);
+          playVoice([`num_${num}`, nextGreatClip()], `Benar sekali! Jawabannya ${num}!`);
           awardMissionReward(`Berhasil menghitung ${num}!`);
         }
         updatePlanetUI();
@@ -3070,12 +3150,12 @@
         btn.classList.add('anim-wobble');
         setTimeout(() => btn.classList.remove('anim-wobble'), 380);
         fb.textContent = `Hmm, belum ${num}. Coba ketuk gambarnya satu per satu untuk menghitung lagi ya!`;
-        speak(`Belum ${num}. Ayo ketuk gambarnya satu per satu untuk menghitung ya!`);
+        playVoice('fx_math_retry', `Belum ${num}. Coba hitung lagi ya!`);
       }
     }
 
     document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
-    document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken); });
+    document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) playVoice(mathProblem.type === 'count' ? 'fx_math_count' : mathProblem.type === 'add' ? 'fx_math_add' : 'fx_math_sub', mathProblem.spoken); });
     document.getElementById('math-new-btn').addEventListener('click', () => { sfx.pop(); newMathProblem(true); });
 
     // =========================================================================
@@ -3199,7 +3279,7 @@
         if (hit) {
           selectedStickerUid = hit.uid; galDraggingSticker = hit;
           const meta = STICKERS.find(m => m.id === hit.id);
-          sfx.pop(); if (meta) speak(meta.spoken);
+          sfx.pop(); if (meta) playVoice(`st_${meta.id}`, meta.spoken);
           updateSelectedStickerUI(); drawGalaxyCanvas(); return;
         }
         selectedStickerUid = null; updateSelectedStickerUI(); drawGalaxyCanvas(); return;
@@ -3285,7 +3365,7 @@
           if (!unlocked) {
             if (state.stars >= 1) {
               state.stars -= 1; state.unlockedStickers.push(st.id); saveState(); renderStickers();
-              sfx.success(); showToast(`Stiker ${st.label} berhasil dibuka dengan 1 ⭐!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
+              sfx.success(); showToast(`Stiker ${st.label} berhasil dibuka dengan 1 ⭐!`); playVoice(['fx_sticker_open', `st_${st.id}`], `Hore! Stiker ${st.spoken} terbuka!`);
             } else {
               sfx.softNo(); showToast(`Selesaikan 1 misi Baca, Tulis, atau Hitung untuk membuka stiker ${st.label}!`);
             }
@@ -3293,7 +3373,7 @@
           }
           const placed = { uid: nextStickerUid++, id: st.id, x: 0.24 + Math.random() * 0.52, y: 0.24 + Math.random() * 0.50, size: 74 };
           galStickers.push(placed); selectedStickerUid = placed.uid; setGalTool('move');
-          updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); speak(st.spoken);
+          updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); playVoice(`st_${st.id}`, st.spoken);
         });
         grid.appendChild(btn);
       });
@@ -3301,8 +3381,8 @@
 
     document.querySelectorAll('.scat-btn').forEach(b => b.addEventListener('click', () => { activeStickerCat = b.dataset.scat; sfx.pop(); renderStickers(); }));
     document.getElementById('gal-idea-btn').addEventListener('click', () => {
-      const idea = IMAGINATION_IDEAS[ideaIdx % IMAGINATION_IDEAS.length]; ideaIdx++;
-      document.getElementById('gal-idea-text').textContent = idea; sfx.pop(); speak(idea);
+      const curIdea = ideaIdx % IMAGINATION_IDEAS.length; const idea = IMAGINATION_IDEAS[curIdea]; ideaIdx++;
+      document.getElementById('gal-idea-text').textContent = idea; sfx.pop(); playVoice(`idea_${curIdea}`, idea);
     });
     document.getElementById('gal-tool-draw').addEventListener('click', () => { sfx.pop(); setGalTool('draw'); });
     document.getElementById('gal-tool-move').addEventListener('click', () => { sfx.pop(); setGalTool('move'); });
@@ -3369,10 +3449,10 @@
       document.getElementById('story-do-val').textContent = d.label;
       document.getElementById('story-preview').textContent = `"${w.plain} pergi ke ${wh.plain} untuk ${d.plain}!"`;
     }
-    document.getElementById('story-part-who').addEventListener('click', () => { storyIdx.who = (storyIdx.who + 1) % STORY_WHO.length; renderStory(); sfx.pop(); speak(STORY_WHO[storyIdx.who].plain); });
-    document.getElementById('story-part-where').addEventListener('click', () => { storyIdx.where = (storyIdx.where + 1) % STORY_WHERE.length; renderStory(); sfx.pop(); speak(STORY_WHERE[storyIdx.where].plain); });
-    document.getElementById('story-part-do').addEventListener('click', () => { storyIdx.do = (storyIdx.do + 1) % STORY_DO.length; renderStory(); sfx.pop(); speak(STORY_DO[storyIdx.do].plain); });
-    document.getElementById('story-speak-btn').addEventListener('click', () => { sfx.pop(); speak(getStorySpoken()); });
+    document.getElementById('story-part-who').addEventListener('click', () => { storyIdx.who = (storyIdx.who + 1) % STORY_WHO.length; renderStory(); sfx.pop(); playVoice(`story_who_${storyIdx.who}`, STORY_WHO[storyIdx.who].plain); });
+    document.getElementById('story-part-where').addEventListener('click', () => { storyIdx.where = (storyIdx.where + 1) % STORY_WHERE.length; renderStory(); sfx.pop(); playVoice(`story_where_${storyIdx.where}`, STORY_WHERE[storyIdx.where].plain); });
+    document.getElementById('story-part-do').addEventListener('click', () => { storyIdx.do = (storyIdx.do + 1) % STORY_DO.length; renderStory(); sfx.pop(); playVoice(`story_do_${storyIdx.do}`, STORY_DO[storyIdx.do].plain); });
+    document.getElementById('story-speak-btn').addEventListener('click', () => { sfx.pop(); playVoice([`story_who_${storyIdx.who}`, `story_where_${storyIdx.where}`, `story_do_${storyIdx.do}`], getStorySpoken()); });
 
     // =========================================================================
     // 12. PARENT CORNER MODAL & CERTIFICATE (dd/mm/yyyy)
@@ -3410,7 +3490,7 @@
         ? `Halo Astronot ${state.childName}${state.childAge ? ` (${state.childAge} tahun)` : ''}! Selamat bertualang! 🚀`
         : 'Profil anak diperbarui!';
       showToast(greeting);
-      if (state.childName) speak(`Halo Astronot ${state.childName}! Ayo belajar sambil bermain!`);
+      playVoice('fx_profile_saved', `Halo Astronot ${state.childName || 'Kecil'}! Ayo belajar sambil bermain!`);
     });
 
     document.getElementById('parent-unlock-all').addEventListener('change', e => {
