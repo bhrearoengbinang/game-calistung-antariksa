@@ -903,7 +903,9 @@
         audio.onended = () => {
           if (myToken !== _voiceSeqToken) return;
           _activeAudio = null;
-          playIdx(i + 1);
+          if (i + 1 < list.length) {
+            setTimeout(() => { if (myToken === _voiceSeqToken) playIdx(i + 1); }, 75);
+          }
         };
         audio.onerror = () => {
           if (myToken !== _voiceSeqToken) return;
@@ -2977,10 +2979,21 @@
 
     // Math Problem Logic
     const MATH_OBJECTS = [
-      { emoji: '⭐', name: 'bintang' }, { emoji: '🪐', name: 'planet' },
-      { emoji: '🚀', name: 'roket mini' }, { emoji: '🌙', name: 'bulan' },
-      { emoji: '☄️', name: 'komet' }, { emoji: '🛸', name: 'UFO' }
+      { id: 'bintang', emoji: '⭐', name: 'bintang' }, { id: 'planet', emoji: '🪐', name: 'planet' },
+      { id: 'roket',   emoji: '🚀', name: 'roket mini' }, { id: 'bulan',  emoji: '🌙', name: 'bulan' },
+      { id: 'komet',   emoji: '☄️', name: 'komet' }, { id: 'ufo',    emoji: '🛸', name: 'UFO' }
     ];
+
+    function playMathQuestionAudio(prob) {
+      if (!prob) return;
+      if (prob.type === 'count') {
+        playVoice(`q_count_${prob.obj.id}`, prob.spoken);
+      } else if (prob.type === 'add') {
+        playVoice([`num_${prob.a}`, `obj_${prob.obj.id}`, 'q_ditambah', `num_${prob.b}`, `obj_${prob.obj2.id}`, 'q_jadi_berapa'], prob.spoken);
+      } else {
+        playVoice(['q_ada', `num_${prob.a}`, `obj_${prob.obj.id}`, 'q_alien_bawa', `num_${prob.b}`, `obj_${prob.obj.id}`, 'q_sisa_berapa'], prob.spoken);
+      }
+    }
     let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false;
 
     function shuffle(arr) {
@@ -3031,7 +3044,7 @@
       document.getElementById('math-story').textContent = mathProblem.story;
       renderMathVisuals();
       renderMathChoices();
-      if (shouldSpeak) playVoice(mathProblem.type === 'count' ? 'fx_math_count' : mathProblem.type === 'add' ? 'fx_math_add' : 'fx_math_sub', mathProblem.spoken);
+      if (shouldSpeak) playMathQuestionAudio(mathProblem);
     }
 
     function createCountableItem(emoji, faded = false) {
@@ -3155,7 +3168,7 @@
     }
 
     document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
-    document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) playVoice(mathProblem.type === 'count' ? 'fx_math_count' : mathProblem.type === 'add' ? 'fx_math_add' : 'fx_math_sub', mathProblem.spoken); });
+    document.getElementById('math-speak-btn').addEventListener('click', () => playMathQuestionAudio(mathProblem));
     document.getElementById('math-new-btn').addEventListener('click', () => { sfx.pop(); newMathProblem(true); });
 
     // =========================================================================
