@@ -1,0 +1,274 @@
+'use strict';
+// =========================================================================
+// 12. TAB 4 — HITUNG ROKET (5 ANIMATED PLANETS + CUSTOM ROCKET!)
+// =========================================================================
+const planetCanvas = document.getElementById('planet-launch-canvas');
+const pCtx = planetCanvas.getContext('2d');
+let planetAnimTime = 0, launchPhase = 'idle', launchProgress = 0;
+
+function resizePlanetCanvas() { ensureCanvasSize(planetCanvas, pCtx); }
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizePlanetCanvas()).observe(planetCanvas);
+
+function drawPlanetScene(dt) {
+  const dims = ensureCanvasSize(planetCanvas, pCtx);
+  if (!dims) return;
+  const { w, h } = dims;
+  planetAnimTime += dt;
+  const t = planetAnimTime, planet = PLANETS[state.planetIdx % PLANETS.length];
+
+  if (planet.id === 'jungle') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#78A8C2'); sky.addColorStop(0.65, '#C8DEC4'); sky.addColorStop(1, '#587E5E');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = 'rgba(255,252,245,0.65)';
+    for (let i = 0; i < 3; i++) {
+      const cx = ((t * (12 + i * 5) + i * 130) % (w + 90)) - 45, cy = h * (0.14 + i * 0.08);
+      pCtx.beginPath(); pCtx.arc(cx, cy, 16, 0, Math.PI * 2); pCtx.arc(cx + 15, cy - 4, 19, 0, Math.PI * 2); pCtx.arc(cx + 31, cy, 14, 0, Math.PI * 2); pCtx.fill();
+    }
+    pCtx.fillStyle = '#6D9477';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.68); pCtx.quadraticCurveTo(w * 0.28, h * 0.48, w * 0.55, h * 0.65); pCtx.quadraticCurveTo(w * 0.82, h * 0.50, w, h * 0.66); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    [{ x: 0.12, h: 0.34, col: '#446B4D' }, { x: 0.24, h: 0.26, col: '#55805E' }, { x: 0.80, h: 0.28, col: '#55805E' }, { x: 0.90, h: 0.35, col: '#3F6347' }].forEach((tr, i) => {
+      const sway = Math.sin(t * 1.8 + i) * 5, tx = w * tr.x, by = h * 0.84, ty = by - h * tr.h;
+      pCtx.strokeStyle = '#6E5544'; pCtx.lineWidth = 7;
+      pCtx.beginPath(); pCtx.moveTo(tx, by); pCtx.quadraticCurveTo(tx + sway * 0.4, (by + ty) / 2, tx + sway, ty); pCtx.stroke();
+      pCtx.fillStyle = tr.col;
+      pCtx.beginPath(); pCtx.arc(tx + sway, ty, 24, 0, Math.PI * 2); pCtx.arc(tx + sway - 16, ty + 10, 17, 0, Math.PI * 2); pCtx.arc(tx + sway + 16, ty + 10, 17, 0, Math.PI * 2); pCtx.fill();
+    });
+    pCtx.fillStyle = '#4B7253';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.83); pCtx.quadraticCurveTo(w * 0.5, h * 0.77, w, h * 0.83); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    for (let i = 0; i < 6; i++) {
+      const fx = w * (0.1 + ((i * 19) % 80) / 100) + Math.sin(t * 2 + i) * 14, fy = h * (0.45 + (i % 3) * 0.14) + Math.cos(t * 2.5 + i) * 10;
+      pCtx.fillStyle = `rgba(246, 224, 130, ${0.45 + 0.5 * Math.sin(t * 4 + i)})`;
+      pCtx.beginPath(); pCtx.arc(fx, fy, 3.2, 0, Math.PI * 2); pCtx.fill();
+    }
+  } else if (planet.id === 'ocean') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#557B9C'); sky.addColorStop(0.55, '#99BCCF'); sky.addColorStop(0.56, '#437391'); sky.addColorStop(1, '#284E68');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    const mx = w * 0.22 + Math.sin(t * 0.9) * 14, my = h * 0.65 + Math.sin(t * 2.4) * 5;
+    pCtx.fillStyle = '#5E998E'; pCtx.strokeStyle = '#263C42'; pCtx.lineWidth = 2.2;
+    pCtx.beginPath(); pCtx.arc(mx - 22, my + 4, 11, Math.PI, 0); pCtx.fill(); pCtx.stroke();
+    pCtx.beginPath(); pCtx.arc(mx - 4, my + 2, 13, Math.PI, 0); pCtx.fill(); pCtx.stroke();
+    pCtx.beginPath(); pCtx.moveTo(mx + 8, my + 6); pCtx.quadraticCurveTo(mx + 14, my - 24, mx + 24, my - 20);
+    pCtx.arc(mx + 24, my - 18, 9, -Math.PI / 2, Math.PI * 0.7); pCtx.quadraticCurveTo(mx + 18, my - 8, mx + 16, my + 6); pCtx.fill(); pCtx.stroke();
+    for (let k = 0; k < 2; k++) {
+      const kx = w * (0.78 + k * 0.10), ky = h * 0.70, wag = Math.sin(t * 3 + k * 1.4) * 10;
+      pCtx.strokeStyle = '#9B89B3'; pCtx.lineWidth = 8; pCtx.lineCap = 'round';
+      pCtx.beginPath(); pCtx.moveTo(kx, ky + 14); pCtx.quadraticCurveTo(kx + wag, ky - 8, kx - wag * 0.6, ky - 26); pCtx.stroke();
+    }
+    for (let row = 0; row < 3; row++) {
+      const wy = h * (0.60 + row * 0.11);
+      pCtx.fillStyle = row === 0 ? 'rgba(75,127,158,0.65)' : row === 1 ? 'rgba(54,102,133,0.72)' : 'rgba(38,76,104,0.85)';
+      pCtx.beginPath(); pCtx.moveTo(0, h);
+      for (let x = 0; x <= w; x += 12) pCtx.lineTo(x, wy + Math.sin(x * 0.04 + t * (2.2 + row * 0.6) + row) * 5);
+      pCtx.lineTo(w, h); pCtx.closePath(); pCtx.fill();
+    }
+    pCtx.fillStyle = '#D4CFC3'; pCtx.strokeStyle = '#2F3746'; pCtx.lineWidth = 2.4;
+    pCtx.beginPath(); pCtx.roundRect(w * 0.34, h * 0.82 + Math.sin(t * 2.5) * 2, w * 0.32, 14, 6); pCtx.fill(); pCtx.stroke();
+  } else if (planet.id === 'mars') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#6B484B'); sky.addColorStop(0.55, '#D49A7A'); sky.addColorStop(1, '#B36451');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = '#EFE3D0'; pCtx.beginPath(); pCtx.arc(w * 0.24 + Math.sin(t * 0.5) * 8, h * 0.18, 12, 0, Math.PI * 2); pCtx.fill();
+    pCtx.fillStyle = '#A85745';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.68); pCtx.lineTo(w * 0.14, h * 0.52); pCtx.lineTo(w * 0.32, h * 0.52); pCtx.lineTo(w * 0.42, h * 0.68);
+    pCtx.lineTo(w * 0.66, h * 0.68); pCtx.lineTo(w * 0.74, h * 0.48); pCtx.lineTo(w * 0.90, h * 0.48); pCtx.lineTo(w, h * 0.65); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = '#C6745D';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.78); pCtx.quadraticCurveTo(w * 0.5, h * 0.73, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.strokeStyle = 'rgba(245, 214, 185, 0.38)'; pCtx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) { const dx = ((t * (55 + i * 12) + i * 70) % (w + 80)) - 40; pCtx.beginPath(); pCtx.moveTo(dx, h * (0.38 + i * 0.09)); pCtx.lineTo(dx + 32, h * (0.38 + i * 0.09) - 3); pCtx.stroke(); }
+  } else if (planet.id === 'war') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#171C2B'); sky.addColorStop(0.7, '#2A2F47'); sky.addColorStop(1, '#3E3342');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = 'rgba(255,250,230,0.7)';
+    for (let i = 0; i < 22; i++) { pCtx.beginPath(); pCtx.arc(((i * 43 + 11) % 96) / 100 * w, ((i * 29 + 7) % 68) / 100 * h, 1.4, 0, Math.PI * 2); pCtx.fill(); }
+    const l1 = ((t * 220) % (w + 80)) - 40, l2 = w - (((t * 200 + 110) % (w + 80)) - 40);
+    pCtx.strokeStyle = '#E07A68'; pCtx.lineWidth = 3; pCtx.beginPath(); pCtx.moveTo(l1, h * 0.25); pCtx.lineTo(l1 + 26, h * 0.29); pCtx.stroke();
+    pCtx.strokeStyle = '#7CC4E0'; pCtx.beginPath(); pCtx.moveTo(l2, h * 0.36); pCtx.lineTo(l2 - 26, h * 0.32); pCtx.stroke();
+    pCtx.fillStyle = '#4A4454'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.lineTo(w * 0.22, h * 0.75); pCtx.lineTo(w * 0.78, h * 0.76); pCtx.lineTo(w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+  } else {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#222B45'); sky.addColorStop(0.6, '#3C5473'); sky.addColorStop(1, '#585175');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    for (let a = 0; a < 2; a++) {
+      pCtx.strokeStyle = a === 0 ? 'rgba(126, 200, 168, 0.35)' : 'rgba(176, 150, 218, 0.32)'; pCtx.lineWidth = 22; pCtx.lineCap = 'round';
+      pCtx.beginPath(); for (let x = 0; x <= w; x += 14) { const y = h * (0.20 + a * 0.12) + Math.sin(x * 0.025 + t * 1.4 + a) * 14; if (x === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y); } pCtx.stroke();
+    }
+    pCtx.fillStyle = '#4B446B'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+  }
+
+  const fuel = Math.min(5, state.mathFuel);
+  let rx = w * 0.5, ry = h * 0.74 - fuel * 5, flame = fuel * 0.16;
+  if (launchPhase === 'launching') {
+    launchProgress += dt * 0.72;
+    ry = h * 0.70 - launchProgress * launchProgress * (h * 1.05);
+    rx = w * 0.5 + Math.sin(t * 45) * (launchProgress < 0.25 ? 4 : 1);
+    flame = 1.4;
+    pCtx.fillStyle = `rgba(246, 242, 232, ${Math.max(0, 0.85 - launchProgress)})`;
+    for (let s = 0; s < 7; s++) { pCtx.beginPath(); pCtx.arc(w * 0.5 + (s - 3) * (14 + launchProgress * 28), h * 0.84, 12 + launchProgress * 18, 0, Math.PI * 2); pCtx.fill(); }
+    if (launchProgress >= 1) {
+      state.planetIdx = (state.planetIdx + 1) % PLANETS.length;
+      state.maxPlanetReached = Math.max(state.maxPlanetReached || 0, state.planetIdx);
+      state.mathFuel = 0;
+      state.chestsReady += 1; // Bonus Treasure Chest every new planet!
+      checkAchievements(); saveState(); updatePlanetUI(); renderMagicSkillBar(); renderGalBgBar();
+      spawnFloatingGain('btn-chest-hdr', '+1 🎁', '#B58414', 120);
+      launchPhase = 'landing'; launchProgress = 0;
+      speak(PLANETS[state.planetIdx].arriveSpeech, { excited: true });
+    }
+  } else if (launchPhase === 'landing') {
+    launchProgress += dt * 0.9;
+    const eo = 1 - Math.pow(1 - Math.min(1, launchProgress), 3);
+    ry = -30 + eo * (h * 0.74 + 30); flame = 0.5 * (1 - eo);
+    if (launchProgress >= 1) { launchPhase = 'idle'; launchProgress = 0; }
+  } else {
+    ry += Math.sin(t * (2.5 + fuel)) * (1.2 + fuel * 0.6);
+  }
+  drawCustomRocket(pCtx, rx, ry, Math.min(1.05, w / 260), flame, t);
+}
+
+// Unified 60fps loop (runs only for active animated tab!)
+let lastAnimFrame = performance.now();
+function mainAnimLoop(now) {
+  const dt = Math.min(0.05, (now - lastAnimFrame) / 1000);
+  lastAnimFrame = now;
+  if (activeTab === 'hitung') drawPlanetScene(dt);
+  if (activeTab === 'meteor') drawMeteorScene(dt);
+  requestAnimationFrame(mainAnimLoop);
+}
+requestAnimationFrame(mainAnimLoop);
+
+function updatePlanetUI() {
+  const ci = state.planetIdx % PLANETS.length, p = PLANETS[ci];
+  document.getElementById('planet-badge-icon').textContent = p.icon;
+  document.getElementById('planet-name-title').textContent = p.title;
+  document.getElementById('planet-desc').textContent = p.desc;
+  const fuel = Math.min(5, state.mathFuel);
+  document.getElementById('math-fuel-label').textContent = `${fuel} / 5`;
+  const dots = document.getElementById('math-fuel-dots'); dots.innerHTML = '';
+  for (let i = 0; i < 5; i++) {
+    const d = document.createElement('div'); d.className = 'h-3 rounded-full border border-[var(--border)] transition';
+    d.style.background = i < fuel ? '#E6C567' : 'var(--background)'; dots.appendChild(d);
+  }
+  const pills = document.getElementById('planet-pills'); pills.innerHTML = '';
+  PLANETS.forEach((pl, idx) => {
+    const el = document.createElement('div');
+    el.className = 'py-1.5 px-1 rounded-xl border border-[var(--border)] text-[10px] font-bold flex flex-col items-center leading-tight select-none';
+    if (idx === ci) { el.style.background = 'rgba(111,163,199,0.26)'; el.style.borderColor = '#6FA3C7'; el.innerHTML = `<span class="text-sm">${pl.icon}</span><span>${pl.short}</span>`; }
+    else if (idx <= (state.maxPlanetReached || 0)) { el.style.background = 'rgba(126,168,134,0.16)'; el.style.borderColor = '#7EA886'; el.innerHTML = `<span class="text-sm">${pl.icon}</span><span>${pl.short} ✓</span>`; }
+    else { el.style.opacity = '0.48'; el.innerHTML = `<span class="text-sm">🔒</span><span>Planet ${idx + 1}</span>`; }
+    pills.appendChild(el);
+  });
+}
+
+const MATH_OBJECTS = [
+  { emoji: '⭐', name: 'bintang' }, { emoji: '🪐', name: 'planet' },
+  { emoji: '🚀', name: 'roket mini' }, { emoji: '🌙', name: 'bulan' },
+  { emoji: '☄️', name: 'komet' }, { emoji: '🛸', name: 'UFO' }
+];
+let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false;
+
+function setMathMode(m) {
+  mathMode = m;
+  document.querySelectorAll('.mathmode-btn').forEach(b => {
+    const a = b.dataset.mathmode === m;
+    b.style.background = a ? 'rgba(155,137,179,0.24)' : ''; b.style.borderColor = a ? '#9B89B3' : '';
+  });
+  newMathProblem(false);
+}
+function newMathProblem(shouldSpeak = false) {
+  mathSolved = false; mathTappedCount = 0;
+  document.getElementById('math-tapped-readout').textContent = '0';
+  document.getElementById('math-feedback').textContent = '';
+  const obj = MATH_OBJECTS[Math.floor(Math.random() * MATH_OBJECTS.length)];
+  const obj2 = MATH_OBJECTS.find(o => o.emoji !== obj.emoji) || MATH_OBJECTS[0];
+  if (mathMode === 'count') {
+    const ans = 2 + Math.floor(Math.random() * 9);
+    mathProblem = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `🔍 Berapa ${obj.emoji} ?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
+  } else if (mathMode === 'add') {
+    const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+    mathProblem = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.emoji}  +  ${b} ${obj2.emoji}  =  ?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
+  } else {
+    const a = 3 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * (a - 1));
+    mathProblem = { type: 'sub', answer: a - b, a, b, obj, story: `${a} ${obj.emoji}  −  ${b} ${obj.emoji}  =  ?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
+  }
+  document.getElementById('math-story').textContent = mathProblem.story;
+  renderMathVisuals(); renderMathChoices();
+  if (shouldSpeak) speak(mathProblem.spoken);
+}
+function createCountableItem(emoji, faded = false) {
+  const btn = document.createElement('button'); btn.type = 'button';
+  btn.className = 'game-btn relative w-12 h-12 sm:w-14 sm:h-14 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] text-2xl sm:text-3xl flex items-center justify-center';
+  btn.textContent = emoji;
+  if (faded) { btn.style.opacity = '0.32'; btn.style.borderStyle = 'dashed'; btn.disabled = true; return btn; }
+  btn.dataset.counted = '0';
+  btn.addEventListener('click', () => {
+    if (btn.dataset.counted === '1') return;
+    btn.dataset.counted = '1'; mathTappedCount += 1;
+    btn.style.borderColor = '#5B8C68'; btn.style.background = 'rgba(126,168,134,0.24)';
+    const badge = document.createElement('span'); badge.textContent = String(mathTappedCount);
+    badge.className = 'absolute -top-1.5 -right-1.5 w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center text-white anim-pop';
+    badge.style.background = '#5B8C68'; btn.appendChild(badge);
+    document.getElementById('math-tapped-readout').textContent = String(mathTappedCount);
+    sfx.pop(); speak(String(mathTappedCount));
+  });
+  return btn;
+}
+function renderMathVisuals() {
+  const st = document.getElementById('math-visual-stage'); st.innerHTML = '';
+  if (mathProblem.type === 'count') {
+    const g = document.createElement('div'); g.className = 'flex flex-wrap items-center justify-center gap-2.5 max-w-md';
+    for (let i = 0; i < mathProblem.a; i++) g.appendChild(createCountableItem(mathProblem.obj.emoji)); st.appendChild(g);
+  } else if (mathProblem.type === 'add') {
+    const row = document.createElement('div'); row.className = 'flex flex-wrap items-center justify-center gap-3 w-full';
+    const g1 = document.createElement('div'); g1.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
+    for (let i = 0; i < mathProblem.a; i++) g1.appendChild(createCountableItem(mathProblem.obj.emoji));
+    const pl = document.createElement('div'); pl.className = 'text-2xl font-bold px-1'; pl.textContent = '+';
+    const g2 = document.createElement('div'); g2.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
+    for (let i = 0; i < mathProblem.b; i++) g2.appendChild(createCountableItem(mathProblem.obj2.emoji));
+    row.append(g1, pl, g2); st.appendChild(row);
+  } else {
+    const row = document.createElement('div'); row.className = 'flex flex-wrap items-center justify-center gap-2.5 max-w-md';
+    for (let i = 0; i < mathProblem.a - mathProblem.b; i++) row.appendChild(createCountableItem(mathProblem.obj.emoji, false));
+    for (let i = 0; i < mathProblem.b; i++) row.appendChild(createCountableItem(mathProblem.obj.emoji, true));
+    st.appendChild(row);
+  }
+}
+function renderMathChoices() {
+  const ans = mathProblem.answer;
+  const wrap = document.getElementById('math-choices'); wrap.innerHTML = '';
+  pickMathChoices(ans, 1, 10, 4).forEach(num => {
+    const b = document.createElement('button'); b.type = 'button';
+    b.className = 'game-btn py-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] text-2xl sm:text-3xl font-bold tabular-nums hover:opacity-90';
+    b.textContent = String(num); b.addEventListener('click', () => handleMathAnswer(num, b)); wrap.appendChild(b);
+  });
+}
+function handleMathAnswer(num, btn) {
+  if (mathSolved) return;
+  const fb = document.getElementById('math-feedback');
+  if (num === mathProblem.answer) {
+    mathSolved = true; btn.style.borderColor = '#5B8C68'; btn.style.background = 'rgba(126,168,134,0.28)';
+    state.stats.mathCount += 1; state.mathFuel += 1;
+    const readyLaunch = state.mathFuel >= 5;
+    if (readyLaunch) {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      sfx.launch(); launchPhase = 'launching'; launchProgress = 0;
+      fb.textContent = '🚀 Roket meluncur! 🎁';
+      awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
+    } else {
+      sfx.success(); fb.textContent = `🎉 Benar! ⛽ +1`;
+      speak('Benar sekali!', { excited: true });
+      awardMissionReward(`Berhasil menghitung ${num}!`, 1, 2);
+    }
+    updatePlanetUI();
+    setTimeout(() => newMathProblem(false), readyLaunch ? 2600 : 1650);
+  } else {
+    sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
+    fb.textContent = 'Kurang tepat, coba dihitung ulang ya! 🔢';
+    speak('Kurang tepat, coba dihitung ulang');
+  }
+}
+document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
+document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken); });
+document.getElementById('math-new-btn').addEventListener('click', () => { sfx.pop(); newMathProblem(true); });

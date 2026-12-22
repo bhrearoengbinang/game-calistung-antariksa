@@ -1,0 +1,337 @@
+'use strict';
+// =========================================================================
+// 11. TAB 3 — TANGKIS METEOR (3 NYAWA ❤️❤️❤️ + START & GAME OVER)
+// =========================================================================
+const meteorCanvas = document.getElementById('meteor-canvas');
+const mCtx = meteorCanvas.getContext('2d');
+let meteorMode = 'syl'; // 'syl' | 'math'
+let meteorGameState = 'ready'; // 'ready' | 'playing' | 'wave_clear' | 'gameover'
+let meteorLives = 3, meteorWaveHits = 0, meteorCombo = 0;
+let meteorRunHits = 0, meteorRunBestCombo = 0;
+let meteorTargetAnswer = '', meteorLastTarget = '', meteorPromptSpoken = '';
+let meteorEntities = [], meteorLasers = [], meteorParticles = [], meteorTime = 0;
+let meteorShieldFlash = 0, meteorSpawnTimer = null;
+
+function resizeMeteorCanvas() { ensureCanvasSize(meteorCanvas, mCtx); }
+if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizeMeteorCanvas()).observe(meteorCanvas);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function formatHearts(lives) {
+  return [0, 1, 2].map(i => (i < lives ? '❤️' : '🤍')).join(' ');
+}
+
+function syncMeteorOverlays() {
+  document.getElementById('meteor-start-overlay').classList.toggle('hidden', meteorGameState !== 'ready');
+  document.getElementById('meteor-wave-overlay').classList.toggle('hidden', meteorGameState !== 'wave_clear');
+  document.getElementById('meteor-gameover-overlay').classList.toggle('hidden', meteorGameState !== 'gameover');
+  updateMeteorStatsUI();
+}
+
+function updateMeteorStatsUI() {
+  const heartsStr = formatHearts(meteorLives);
+  document.getElementById('meteor-lives-pill').textContent = heartsStr;
+  document.getElementById('meteor-hearts-big').textContent = heartsStr;
+  document.getElementById('meteor-combo-pill').textContent = `🔥 ×${meteorCombo}`;
+  document.getElementById('meteor-wave-pill').textContent = `⭐ ${meteorWaveHits}/5`;
+  document.getElementById('meteor-wave-stars').textContent = makeIconPips(meteorWaveHits, 5, '⭐', '○');
+  document.getElementById('meteor-total-hits').textContent = String(state.stats.meteorHits);
+  document.getElementById('meteor-best-combo').textContent = String(state.stats.bestCombo);
+}
+
+function startMeteorGame() {
+  if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
+  meteorLives = 3;
+  meteorWaveHits = 0;
+  meteorCombo = 0;
+  meteorRunHits = 0;
+  meteorRunBestCombo = 0;
+  meteorShieldFlash = 0;
+  meteorLasers = [];
+  meteorParticles = [];
+  meteorGameState = 'playing';
+  document.getElementById('meteor-feedback').textContent = '';
+  syncMeteorOverlays();
+  spawnMeteorWave(true);
+}
+
+function setMeteorMode(m) {
+  meteorMode = m;
+  document.querySelectorAll('.mmode-btn').forEach(b => {
+    const act = b.dataset.mmode === m;
+    b.style.background = act ? 'rgba(217, 119, 102, 0.24)' : 'var(--background)';
+    b.style.borderColor = act ? '#C96F5E' : '';
+  });
+  if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
+  if (meteorGameState === 'playing') {
+    meteorWaveHits = 0;
+    spawnMeteorWave(true);
+  } else {
+    meteorEntities = [];
+    document.getElementById('meteor-target-icon').textContent = m === 'syl' ? '🔤' : '🔢';
+    document.getElementById('meteor-target-text').textContent = 'SIAP!';
+    meteorPromptSpoken = 'Tekan tombol mulai untuk menangkis meteor!';
+    syncMeteorOverlays();
+  }
+}
+
+function spawnMeteorWave(shouldSpeak = false) {
+  if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
+  let options = [];
+  if (meteorMode === 'syl') {
+    const candidates = BASIC_SYLS.filter(s => s !== meteorLastTarget);
+    const target = candidates[Math.floor(Math.random() * candidates.length)] || BASIC_SYLS[0];
+    const others = shuffle(BASIC_SYLS.filter(s => s !== target)).slice(0, 3);
+    meteorTargetAnswer = target;
+    meteorLastTarget = target;
+    options = shuffle([target, ...others]);
+    document.getElementById('meteor-target-icon').textContent = '🔤';
+    document.getElementById('meteor-target-text').textContent = target;
+    meteorPromptSpoken = target;
+  } else {
+    let a = 1 + Math.floor(Math.random() * 5);
+    let b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+    if (String(a + b) === meteorLastTarget) {
+      a = 1 + Math.floor(Math.random() * 5);
+      b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+    }
+    const ans = a + b;
+    meteorTargetAnswer = String(ans);
+    meteorLastTarget = String(ans);
+    options = pickMathChoices(ans, 1, 10, 4).map(String);
+    document.getElementById('meteor-target-icon').textContent = '🔢';
+    document.getElementById('meteor-target-text').textContent = `${a} + ${b} = ?`;
+    meteorPromptSpoken = `${a} tambah ${b}`;
+  }
+
+  const lanes = [0.18, 0.39, 0.61, 0.82];
+  meteorEntities = options.map((lbl, idx) => ({
+    label: lbl,
+    isTarget: lbl === meteorTargetAnswer,
+    x: lanes[idx] + (Math.random() * 0.04 - 0.02),
+    y: 0.13 + (idx % 2) * 0.08 + Math.random() * 0.04,
+    vy: 0.044 + Math.random() * 0.015, // gentle readable descent speed
+    r: 0.078,
+    wobble: 0,
+    spin: Math.random() * 6.28
+  }));
+  updateMeteorStatsUI();
+  if (shouldSpeak) {
+    if (meteorMode === 'syl') playSyllable(meteorTargetAnswer);
+    else speak(meteorPromptSpoken);
+  }
+}
+
+function burstMeteorParticles(nx, ny, color) {
+  for (let i = 0; i < 18; i++) {
+    const ang = (Math.PI * 2 * i) / 18 + Math.random() * 0.3;
+    const spd = 0.18 + Math.random() * 0.24;
+    meteorParticles.push({ x: nx, y: ny, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: i % 2 === 0 ? '#E6C567' : color });
+  }
+}
+
+function handleMeteorShieldBreach(breached) {
+  meteorEntities = [];
+  meteorLives = Math.max(0, meteorLives - 1);
+  meteorCombo = 0;
+  meteorShieldFlash = 1.0;
+  sfx.softNo();
+  burstMeteorParticles(breached.x, 0.72, '#D97766');
+  updateMeteorStatsUI();
+
+  if (meteorLives <= 0) {
+    meteorGameState = 'gameover';
+    document.getElementById('meteor-gameover-score').innerHTML = `
+      <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">☄️ ${meteorRunHits}</span>
+      <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">🔥 ×${meteorRunBestCombo}</span>
+    `;
+    document.getElementById('meteor-feedback').textContent = '🛡️ Perisai habis!';
+    syncMeteorOverlays();
+  } else {
+    document.getElementById('meteor-feedback').textContent = `💥 Sisa nyawa: ${formatHearts(meteorLives)}`;
+    meteorSpawnTimer = setTimeout(() => {
+      if (meteorGameState === 'playing') spawnMeteorWave(true);
+    }, 550);
+  }
+}
+
+meteorCanvas.addEventListener('pointerdown', e => {
+  if (meteorGameState !== 'playing') return;
+  const pt = getNormPt(meteorCanvas, e);
+  const r = meteorCanvas.getBoundingClientRect();
+  const aspect = r.width / (r.height || 1);
+
+  let hitObj = null;
+  for (const m of meteorEntities) {
+    const dx = (pt.x - m.x) * aspect, dy = pt.y - m.y;
+    if (Math.hypot(dx, dy) <= m.r * 1.38) { hitObj = m; break; }
+  }
+  if (!hitObj) return;
+
+  meteorLasers.push({ x1: 0.5, y1: 0.84, x2: hitObj.x, y2: hitObj.y, life: 1, color: hitObj.isTarget ? '#7CC4E0' : '#E09F5A' });
+
+  if (hitObj.isTarget) {
+    sfx.laser();
+    burstMeteorParticles(hitObj.x, hitObj.y, '#7CC4E0');
+    meteorCombo += 1;
+    meteorWaveHits += 1;
+    meteorRunHits += 1;
+    meteorRunBestCombo = Math.max(meteorRunBestCombo, meteorCombo);
+    state.stats.meteorHits += 1;
+    if (meteorCombo > state.stats.bestCombo) state.stats.bestCombo = meteorCombo;
+    meteorEntities = [];
+    updateMeteorStatsUI();
+
+    const fb = document.getElementById('meteor-feedback');
+    if (meteorWaveHits >= 5) {
+      sfx.success();
+      meteorGameState = 'wave_clear';
+      fb.textContent = '🎉 Roket selamat! Gelombang selesai!';
+      awardMissionReward('Berhasil menangkis 5 meteor!', 2, 4);
+      document.getElementById('meteor-wave-reward').textContent = '⭐ +2 · 🪙 +4';
+      syncMeteorOverlays();
+      speak('Hebat!', { excited: true });
+    } else {
+      fb.textContent = `💥 Kena! Combo ×${meteorCombo}!`;
+      checkAchievements(); saveState();
+      meteorSpawnTimer = setTimeout(() => {
+        if (meteorGameState === 'playing') spawnMeteorWave(true);
+      }, 420);
+    }
+  } else {
+    sfx.softNo();
+    meteorCombo = 0;
+    hitObj.wobble = 1;
+    updateMeteorStatsUI();
+    // Fast-paced action: SFX + short visual hint only, zero distracting voice chatter!
+    document.getElementById('meteor-feedback').textContent = '🎯 Belum tepat!';
+  }
+});
+
+function drawMeteorScene(dt) {
+  const dims = ensureCanvasSize(meteorCanvas, mCtx);
+  if (!dims) return;
+  const { w, h } = dims;
+  meteorTime += dt;
+  if (meteorShieldFlash > 0) meteorShieldFlash = Math.max(0, meteorShieldFlash - dt * 2.2);
+
+  // Calm twilight starry sky with subtle shake on shield hit
+  mCtx.save();
+  if (meteorShieldFlash > 0.2) {
+    mCtx.translate(Math.sin(meteorTime * 55) * 4 * meteorShieldFlash, 0);
+  }
+
+  const grad = mCtx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#1E273B'); grad.addColorStop(1, '#344566');
+  mCtx.fillStyle = grad; mCtx.fillRect(0, 0, w, h);
+
+  // Twinkling stars
+  for (let i = 0; i < 32; i++) {
+    const sx = ((i * 41 + 11) % 97) / 100 * w;
+    const sy = ((i * 59 + meteorTime * 10) % 95) / 100 * h;
+    const alpha = 0.4 + 0.45 * Math.sin(meteorTime * 2.5 + i);
+    mCtx.fillStyle = `rgba(255,248,225,${alpha.toFixed(2)})`;
+    mCtx.beginPath(); mCtx.arc(sx, sy, 1.2 + (i % 2) * 1.0, 0, Math.PI * 2); mCtx.fill();
+  }
+
+  // Shield arc above rocket (turns glowing red on impact!)
+  const shieldStroke = meteorShieldFlash > 0
+    ? `rgba(217, 100, 88, ${(0.45 + meteorShieldFlash * 0.5).toFixed(2)})`
+    : 'rgba(124, 196, 224, 0.45)';
+  mCtx.strokeStyle = shieldStroke;
+  mCtx.lineWidth = meteorShieldFlash > 0 ? 6 : 3.5;
+  mCtx.beginPath();
+  mCtx.arc(w * 0.5, h * 0.87, w * 0.28, Math.PI * 1.10, Math.PI * 1.90);
+  mCtx.stroke();
+
+  // Update & draw meteors ONLY while playing!
+  if (meteorGameState === 'playing' && meteorEntities.length > 0) {
+    let breachedObj = null;
+    for (const m of meteorEntities) {
+      m.y += m.vy * dt;
+      m.spin += dt * 0.5;
+      if (m.wobble > 0) m.wobble = Math.max(0, m.wobble - dt * 3);
+      if (m.y >= 0.72) { breachedObj = m; break; }
+    }
+    if (breachedObj) {
+      handleMeteorShieldBreach(breachedObj);
+    } else {
+      meteorEntities.forEach(m => {
+        const cx = m.x * w + Math.sin(m.wobble * 22) * 7;
+        const cy = m.y * h;
+        const rad = m.r * h;
+
+        mCtx.save();
+        // Warm glowing comet tail
+        mCtx.fillStyle = 'rgba(224, 159, 90, 0.34)';
+        mCtx.beginPath(); mCtx.moveTo(cx - rad * 0.72, cy); mCtx.lineTo(cx, cy - rad * 1.8); mCtx.lineTo(cx + rad * 0.72, cy); mCtx.closePath(); mCtx.fill();
+
+        // Asteroid rock body + craters
+        mCtx.fillStyle = '#9C7E68'; mCtx.strokeStyle = '#F5EFE2'; mCtx.lineWidth = 3;
+        mCtx.beginPath(); mCtx.arc(cx, cy, rad, 0, Math.PI * 2); mCtx.fill(); mCtx.stroke();
+        mCtx.fillStyle = 'rgba(72, 54, 42, 0.25)';
+        mCtx.beginPath(); mCtx.arc(cx - rad * 0.38, cy - rad * 0.28, rad * 0.18, 0, Math.PI * 2); mCtx.fill();
+        mCtx.beginPath(); mCtx.arc(cx + rad * 0.36, cy + rad * 0.32, rad * 0.14, 0, Math.PI * 2); mCtx.fill();
+
+        // Crisp Fredoka label
+        mCtx.fillStyle = '#FFFFFF';
+        mCtx.font = `700 ${Math.round(rad * 0.86)}px Fredoka, ui-rounded, sans-serif`;
+        mCtx.textAlign = 'center'; mCtx.textBaseline = 'middle';
+        mCtx.fillText(m.label, cx, cy + 1);
+        mCtx.restore();
+      });
+    }
+  }
+
+  // Lasers
+  meteorLasers = meteorLasers.filter(l => l.life > 0);
+  meteorLasers.forEach(l => {
+    l.life -= dt * 3.8;
+    mCtx.save();
+    mCtx.globalAlpha = Math.max(0, l.life);
+    mCtx.strokeStyle = l.color; mCtx.lineWidth = 7; mCtx.lineCap = 'round';
+    mCtx.beginPath(); mCtx.moveTo(l.x1 * w, l.y1 * h); mCtx.lineTo(l.x2 * w, l.y2 * h); mCtx.stroke();
+    mCtx.restore();
+  });
+
+  // Star explosion particles
+  meteorParticles = meteorParticles.filter(p => p.life > 0);
+  meteorParticles.forEach(p => {
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.8;
+    mCtx.save();
+    mCtx.globalAlpha = Math.max(0, p.life);
+    mCtx.fillStyle = p.color;
+    mCtx.beginPath(); mCtx.arc(p.x * w, p.y * h, 5, 0, Math.PI * 2); mCtx.fill();
+    mCtx.restore();
+  });
+
+  // Child's custom upgraded rocket guarding at bottom center!
+  drawCustomRocket(mCtx, w * 0.5, h * 0.86 + Math.sin(meteorTime * 3) * 2.5, Math.min(1.0, w / 480), 0.50, meteorTime);
+  mCtx.restore();
+}
+
+document.querySelectorAll('.mmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMeteorMode(b.dataset.mmode); }));
+document.getElementById('meteor-speak-btn').addEventListener('click', () => {
+  if (meteorGameState !== 'playing') { sfx.pop(); return; }
+  if (meteorMode === 'syl') playSyllable(meteorTargetAnswer);
+  else speak(meteorPromptSpoken);
+});
+document.getElementById('meteor-start-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
+document.getElementById('meteor-retry-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
+document.getElementById('meteor-restart-btn').addEventListener('click', () => {
+  sfx.pop();
+  if (meteorGameState === 'playing') spawnMeteorWave(true);
+  else startMeteorGame();
+});
+document.getElementById('meteor-next-wave-btn').addEventListener('click', () => {
+  sfx.pop();
+  meteorWaveHits = 0;
+  meteorLives = Math.min(3, meteorLives + 1); // Bonus +1 heart for clearing a wave!
+  meteorGameState = 'playing';
+  syncMeteorOverlays();
+  spawnMeteorWave(true);
+});

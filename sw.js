@@ -1,7 +1,16 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v11';
+const CACHE_NAME = 'misi-antariksa-pwa-v12';
 const ASSETS = [
   './',
   './index.html',
+  './js/core.js',
+  './js/peta.js',
+  './js/tulis.js',
+  './js/warnai.js',
+  './js/meteor.js',
+  './js/hitung.js',
+  './js/galaksi.js',
+  './js/garasi.js',
+  './js/init.js',
   './styles.css',
   './fonts/fredoka-latin.woff2',
   './manifest.webmanifest',
