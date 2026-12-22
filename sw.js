@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v10';
+const CACHE_NAME = 'misi-antariksa-pwa-v11';
 const ASSETS = [
   './',
   './index.html',
@@ -7,7 +7,40 @@ const ASSETS = [
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/icon.svg'
+  './icons/icon.svg',
+  './audio/syl/a.mp3',
+  './audio/syl/ba.mp3',
+  './audio/syl/be.mp3',
+  './audio/syl/bi.mp3',
+  './audio/syl/bo.mp3',
+  './audio/syl/bu.mp3',
+  './audio/syl/da.mp3',
+  './audio/syl/du.mp3',
+  './audio/syl/ju.mp3',
+  './audio/syl/ka.mp3',
+  './audio/syl/ki.mp3',
+  './audio/syl/ku.mp3',
+  './audio/syl/la.mp3',
+  './audio/syl/li.mp3',
+  './audio/syl/lu.mp3',
+  './audio/syl/ma.mp3',
+  './audio/syl/mi.mp3',
+  './audio/syl/mu.mp3',
+  './audio/syl/pa.mp3',
+  './audio/syl/pi.mp3',
+  './audio/syl/pu.mp3',
+  './audio/syl/ra.mp3',
+  './audio/syl/ri.mp3',
+  './audio/syl/ro.mp3',
+  './audio/syl/ru.mp3',
+  './audio/syl/sa.mp3',
+  './audio/syl/si.mp3',
+  './audio/syl/su.mp3',
+  './audio/syl/ta.mp3',
+  './audio/syl/te.mp3',
+  './audio/syl/ti.mp3',
+  './audio/syl/to.mp3',
+  './audio/syl/tu.mp3'
 ];
 
 self.addEventListener('install', event => {
