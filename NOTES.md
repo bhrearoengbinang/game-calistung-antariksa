@@ -10,8 +10,8 @@ Live: https://bhrearoengbinang.github.io/game-calistung-antariksa/ (GitHub Pages
   - `warnai.js` Baca & Warnai (8 kertas, kuas, tulis suku kata) · `meteor.js` Tangkis Meteor
   - `hitung.js` Hitung Roket + loop animasi · `galaksi.js` · `garasi.js` · `init.js` Pojok Orangtua, PWA, init
 - `styles.css` (sudah dikompilasi), `fonts/fredoka-latin.woff2`, `audio/syl/*.mp3` (67 suku kata), `audio/num/1-10.mp3` (suara hitung)
-  - Dibuat offline via `tools/gen_audio.py` (`id-ID-GadisNeural`, edge-tts + ffmpeg, loudnorm −16 LUFS, suku kata: lambat −25% + jeda depan 220 ms; angka: jeda depan 60 ms agar responsif). Jangan dipotong rapat lagi.
-- `sw.js` — cache offline. **Setiap rilis: naikkan `CACHE_NAME` (sekarang v15) & tambah file baru ke `ASSETS`.**
+  - Dibuat offline via `tools/gen_audio.py` (`id-ID-GadisNeural`, edge-tts + ffmpeg, loudnorm −16 LUFS, suku kata: kata pembawa CV+ta/ka dipotong sebelum jeda konsonan ke-2 (anti ejaan singkatan K-A/P-U/"wai") + fade-out 55 ms + jeda depan 180 ms; angka: jeda depan 60 ms agar responsif). Jangan dipotong rapat lagi.
+- `sw.js` — cache offline. **Setiap rilis: naikkan `CACHE_NAME` (sekarang v16) & tambah file baru ke `ASSETS`.**
 
 ## Aturan (dari user, wajib)
 - 100% offline, tanpa CDN/request eksternal. Tanggal dd/mm/yyyy. Palet pastel krem, font Fredoka.
