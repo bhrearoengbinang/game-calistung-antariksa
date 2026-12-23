@@ -342,52 +342,14 @@ const sfx = {
   sparkle()    { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }
 };
 
-// Verified pure Indonesian single-syllable audio clips (zero English "bi/ti", zero acronym spelling, zero trailing "h")
-// Must match audio/syl/*.mp3 (tools/gen_audio.py).
 const BASIC_SYLS = 'BCDGHJKLMNPRSTWY'.split('').flatMap(c => ['A', 'I', 'U', 'O'].map(v => c + v));
-const SYL_AUDIO_SET = new Set(['a', 'be', 'te', ...BASIC_SYLS.map(s => s.toLowerCase())]);
-const sylAudioCache = {};
-let activeSylAudio = null;
-
-function stopSyllableAudio() {
-  if (activeSylAudio) {
-    try { activeSylAudio.pause(); activeSylAudio.currentTime = 0; } catch (_) {}
-    activeSylAudio = null;
-  }
-}
 
 function playSyllable(raw) {
-  if (!state.voiceEnabled) return;
-  const key = String(raw || '').trim().toLowerCase();
-  if (!SYL_AUDIO_SET.has(key)) {
-    speak(key);
-    return;
-  }
-  playClip(`./audio/syl/${key}.mp3`);
+  speak(String(raw || '').trim().toLowerCase(), { rate: 0.85 });
 }
 
-// Counting 1–10 uses pre-recorded clips: Web Speech has a noticeable start-up lag.
 function playCount(n) {
-  if (!state.voiceEnabled) return;
-  if (n >= 1 && n <= 10) playClip(`./audio/num/${n}.mp3`);
-  else speak(String(n));
-}
-
-function playClip(url) {
-  try {
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    stopSyllableAudio();
-    let audio = sylAudioCache[url];
-    if (!audio) {
-      audio = new Audio(url);
-      audio.preload = 'auto';
-      sylAudioCache[url] = audio;
-    }
-    audio.currentTime = 0;
-    activeSylAudio = audio;
-    const p = audio.play();
-    if (p && typeof p.catch === 'function') p.catch(() => {});
-  } catch (_) {}
+  speak(String(n), { rate: 1.0 });
 }
 
 function speakLetterName(ch) {
@@ -405,13 +367,12 @@ function normalizeIndonesianSpeech(text) {
 function speak(text, opts = {}) {
   if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
   try {
-    stopSyllableAudio();
     window.speechSynthesis.cancel();
     const cleaned = normalizeIndonesianSpeech(text);
     const isCelebration = Boolean(opts.excited) || /\b(hor[eé]+|hebat|selamat|keren|yey)\b/i.test(cleaned);
     const utter = new SpeechSynthesisUtterance(cleaned);
     utter.lang = 'id-ID';
-    utter.rate = isCelebration ? 0.96 : 0.89;
+    utter.rate = typeof opts.rate === 'number' ? opts.rate : (isCelebration ? 0.96 : 0.89);
     utter.pitch = isCelebration ? 1.24 : 1.08;
     const voices = window.speechSynthesis.getVoices();
     const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));

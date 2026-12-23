@@ -9,14 +9,13 @@ Live: https://bhrearoengbinang.github.io/game-calistung-antariksa/ (GitHub Pages
   - `peta.js` tab Peta + gambar roket bersama · `tulis.js` tracer & validasi huruf
   - `warnai.js` Baca & Warnai (8 kertas, kuas, tulis suku kata) · `meteor.js` Tangkis Meteor
   - `hitung.js` Hitung Roket + loop animasi · `galaksi.js` · `garasi.js` · `init.js` Pojok Orangtua, PWA, init
-- `styles.css` (sudah dikompilasi), `fonts/fredoka-latin.woff2`, `audio/syl/*.mp3` (67 suku kata), `audio/num/1-10.mp3` (suara hitung)
-  - Dibuat offline via `tools/gen_audio.py` (`id-ID-GadisNeural`, edge-tts + ffmpeg, loudnorm −16 LUFS, suku kata: kata pembawa CV+ta/ka dipotong sebelum jeda konsonan ke-2 (anti ejaan singkatan K-A/P-U/"wai") + fade-out cosine 95 ms + atempo 0.84 + jeda depan 160 ms; angka: jeda depan 60 ms agar responsif). Jangan dipotong rapat lagi.
-- `sw.js` — cache offline. **Setiap rilis: naikkan `CACHE_NAME` (sekarang v17) & tambah file baru ke `ASSETS`.**
+- `styles.css` (sudah dikompilasi), `fonts/fredoka-latin.woff2`
+- `sw.js` — cache offline. **Setiap rilis: naikkan `CACHE_NAME` (sekarang v18) & tambah file baru ke `ASSETS`.**
 
 ## Aturan (dari user, wajib)
 - 100% offline, tanpa CDN/request eksternal. Tanggal dd/mm/yyyy. Palet pastel krem, font Fredoka.
 - Tampilan visual/animasi, sedikit tulisan (anak belum lancar baca).
-- Suara: kalimat pakai Web Speech API browser (`speak`). Suku kata tunggal WAJIB `playSyllable()` (mp3), jangan pernah trik teks (`tah/bih`, `taa`). Jangan ElevenLabs. Jangan sebut nama anak. "cat" diucap "cet".
+- Suara: **semua** (kalimat, suku kata, hitung) pakai Web Speech API bawaan browser (`speak` / `playSyllable` / `playCount`), **tanpa file `.mp3`**, supaya seragam dengan suara perangkat (mis. suara natural di HP Samsung). Jangan ElevenLabs. Jangan sebut nama anak. Jangan pakai trik ejaan teks (`tah/bih`, `taa`). "cat" diucap "cet".
 - Salah jawab: jangan beri tahu jawabannya. Hitung salah → "Kurang tepat, coba dihitung ulang".
 - Hitung Roket: benar → "Benar sekali!" saja (tanpa poin/koin); jawaban ke-5 → tanpa suara, langsung luncur + dapat bintang & koin, lalu "Selamat, kamu berhasil mendarat di Planet …!". Planet tidak bisa dipilih manual.
 - Tangkis Meteor: 3 nyawa, harus tekan MULAI, prompt super pendek, benar/salah tanpa suara (SFX saja). Salah tembak → semua meteor meledak, pesawat terluka (nyawa −1), soal baru.
