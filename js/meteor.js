@@ -9,6 +9,7 @@ let meteorGameState = 'ready'; // 'ready' | 'playing' | 'wave_clear' | 'gameover
 let meteorLives = 3, meteorWaveHits = 0, meteorCombo = 0;
 let meteorRunHits = 0, meteorRunBestCombo = 0;
 let meteorTargetAnswer = '', meteorLastTarget = '', meteorPromptSpoken = '';
+let meteorTargetParts = [], meteorPartIdx = 0;
 let meteorEntities = [], meteorLasers = [], meteorParticles = [], meteorTime = 0;
 let meteorShieldFlash = 0, meteorSpawnTimer = null;
 
@@ -79,20 +80,32 @@ function setMeteorMode(m) {
   }
 }
 
+function updateMeteorWordBanner() {
+  if (meteorMode !== 'syl' || !meteorTargetParts.length) return;
+  document.getElementById('meteor-target-text').textContent = meteorTargetParts
+    .map((p, i) => (i < meteorPartIdx ? `${p}✓` : p))
+    .join(' — ');
+}
+
 function spawnMeteorWave(shouldSpeak = false) {
   if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
   let options = [];
   if (meteorMode === 'syl') {
-    const candidates = BASIC_SYLS.filter(s => s !== meteorLastTarget);
-    const target = candidates[Math.floor(Math.random() * candidates.length)] || BASIC_SYLS[0];
-    const others = shuffle(BASIC_SYLS.filter(s => s !== target)).slice(0, 3);
-    meteorTargetAnswer = target;
-    meteorLastTarget = target;
-    options = shuffle([target, ...others]);
-    document.getElementById('meteor-target-icon').textContent = '🔤';
-    document.getElementById('meteor-target-text').textContent = target;
-    meteorPromptSpoken = target;
+    const candidates = WRITE_WORDS.filter(w => w.spoken !== meteorLastTarget);
+    const word = candidates[Math.floor(Math.random() * candidates.length)] || WRITE_WORDS[0];
+    meteorTargetParts = word.parts.slice();
+    meteorPartIdx = 0;
+    meteorTargetAnswer = meteorTargetParts[0];
+    meteorLastTarget = word.spoken;
+    const partSet = new Set(meteorTargetParts);
+    const others = shuffle(BASIC_SYLS.filter(s => !partSet.has(s))).slice(0, 2);
+    options = shuffle([...meteorTargetParts, ...others]);
+    document.getElementById('meteor-target-icon').textContent = word.emoji;
+    updateMeteorWordBanner();
+    meteorPromptSpoken = word.spoken;
   } else {
+    meteorTargetParts = [];
+    meteorPartIdx = 0;
     let a = 1 + Math.floor(Math.random() * 5);
     let b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
     if (String(a + b) === meteorLastTarget) {
@@ -109,21 +122,20 @@ function spawnMeteorWave(shouldSpeak = false) {
   }
 
   const lanes = [0.18, 0.39, 0.61, 0.82];
+  // Slower descent in syl mode because kids must shoot 2 syllable meteors per word.
+  const baseVy = meteorMode === 'syl' ? 0.028 : 0.036;
   meteorEntities = options.map((lbl, idx) => ({
     label: lbl,
     isTarget: lbl === meteorTargetAnswer,
     x: lanes[idx] + (Math.random() * 0.04 - 0.02),
     y: 0.13 + (idx % 2) * 0.08 + Math.random() * 0.04,
-    vy: 0.044 + Math.random() * 0.015, // gentle readable descent speed
+    vy: baseVy + Math.random() * 0.008,
     r: 0.078,
     wobble: 0,
     spin: Math.random() * 6.28
   }));
   updateMeteorStatsUI();
-  if (shouldSpeak) {
-    if (meteorMode === 'syl') playSyllable(meteorTargetAnswer);
-    else speak(meteorPromptSpoken);
-  }
+  if (shouldSpeak) speak(meteorPromptSpoken);
 }
 
 function burstMeteorParticles(nx, ny, color) {
@@ -177,6 +189,19 @@ meteorCanvas.addEventListener('pointerdown', e => {
   if (hitObj.isTarget) {
     sfx.laser();
     burstMeteorParticles(hitObj.x, hitObj.y, '#7CC4E0');
+
+    // In word mode, hitting the first syllable keeps the remaining meteors falling
+    // and advances the target to the second syllable (no speech on hit).
+    if (meteorMode === 'syl' && meteorPartIdx + 1 < meteorTargetParts.length) {
+      meteorPartIdx += 1;
+      meteorTargetAnswer = meteorTargetParts[meteorPartIdx];
+      meteorEntities = meteorEntities.filter(m => m !== hitObj);
+      meteorEntities.forEach(m => { m.isTarget = (m.label === meteorTargetAnswer); });
+      updateMeteorWordBanner();
+      document.getElementById('meteor-feedback').textContent = `💥 Lanjut suku kata ke-2!`;
+      return;
+    }
+
     meteorCombo += 1;
     meteorWaveHits += 1;
     meteorRunHits += 1;
@@ -315,8 +340,7 @@ function drawMeteorScene(dt) {
 document.querySelectorAll('.mmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMeteorMode(b.dataset.mmode); }));
 document.getElementById('meteor-speak-btn').addEventListener('click', () => {
   if (meteorGameState !== 'playing') { sfx.pop(); return; }
-  if (meteorMode === 'syl') playSyllable(meteorTargetAnswer);
-  else speak(meteorPromptSpoken);
+  speak(meteorPromptSpoken);
 });
 document.getElementById('meteor-start-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
 document.getElementById('meteor-retry-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
