@@ -100,6 +100,19 @@
     .color-region:hover { filter: brightness(1.03); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Mobile Hitung: show compact rocket scene above the question in one viewport */
+    @media (max-width: 1023px) {
+      #tab-hitung .hitung-rocket-card { order: -1; padding: 10px 12px; gap: 8px; }
+      #tab-hitung .hitung-planet-wrap { aspect-ratio: auto; height: 140px; max-height: 140px; }
+      #tab-hitung .hitung-question-card { padding: 10px 12px; gap: 8px; }
+      #tab-hitung #math-story { font-size: 1.125rem; }
+      #tab-hitung .hitung-story-box { padding: 8px 12px; }
+      #tab-hitung #math-visual-stage { min-height: 112px; padding: 10px; gap: 8px; }
+      #tab-hitung #math-visual-stage button { width: 44px; height: 44px; font-size: 1.35rem; }
+      #tab-hitung #math-choices button { padding-top: 10px; padding-bottom: 10px; font-size: 1.35rem; }
+      #tab-hitung #planet-pills { display: none; }
+      #tab-hitung #math-new-btn { display: none; }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
@@ -457,18 +470,18 @@
             </div>
 
             <div class="rounded-xl border border-[var(--border)] px-3 py-2 flex items-center justify-between gap-2 text-xs">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 min-w-0">
                 <span id="baca-reward-swatch" class="w-5 h-5 rounded-full border border-[var(--border)] shrink-0"></span>
                 <span id="baca-reward-text" class="font-semibold">Tulis suku kata untuk membuka cat baru!</span>
               </div>
-              <span class="font-bold text-[var(--muted-foreground)]">+1 ⭐ +2 🪙</span>
+              <span class="font-bold text-[var(--muted-foreground)] whitespace-nowrap shrink-0">+1 ⭐ +2 🪙</span>
             </div>
 
             <!-- START OVERLAY (Must press Mulai before object & writing appear!) -->
-            <div id="baca-start-overlay" class="flex-1 min-h-[260px] rounded-2xl border-2 border-[var(--border)] px-6 py-8 flex flex-col items-center justify-center gap-4 text-center" style="background: rgba(111, 163, 199, 0.08);">
+            <div id="baca-start-overlay" class="flex-1 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center gap-4 text-center" style="background: rgba(111, 163, 199, 0.08); padding: 36px 24px; min-height: 260px;">
               <div class="text-5xl leading-none anim-float">✍️🎨</div>
               <div class="text-lg font-extrabold">Tulis Suku Kata</div>
-              <button id="baca-start-btn" type="button" class="game-btn px-8 py-2.5 rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567;">
+              <button id="baca-start-btn" type="button" class="game-btn rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567; padding: 12px 32px;">
                 ▶️ MULAI!
               </button>
             </div>
@@ -644,7 +657,7 @@
          ========================================================= -->
     <section id="tab-hitung" class="tab-panel hidden space-y-3">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-7 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-5 flex flex-col gap-3.5">
+        <div class="hitung-question-card lg:col-span-7 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-5 flex flex-col gap-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
               <button data-mathmode="count" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap">⭐ Hitung</button>
@@ -655,7 +668,7 @@
           </div>
 
           <!-- Big Visual Equation Banner -->
-          <div class="rounded-2xl border-2 border-[var(--border)] px-4 py-3 text-center flex items-center justify-center gap-2" style="background: rgba(155, 137, 179, 0.14);">
+          <div class="hitung-story-box rounded-2xl border-2 border-[var(--border)] px-4 py-3 text-center flex items-center justify-center gap-2" style="background: rgba(155, 137, 179, 0.14);">
             <div id="math-story" class="text-xl sm:text-2xl font-bold leading-snug">🔍 Berapa ⭐ ?</div>
           </div>
 
@@ -672,7 +685,7 @@
           <p id="math-feedback" class="text-sm sm:text-base font-bold text-center min-h-[24px] text-[var(--muted-foreground)]"></p>
         </div>
 
-        <div class="lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">
+        <div class="hitung-rocket-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">
           <div class="text-center">
             <div class="flex items-center justify-center gap-2">
               <span id="planet-badge-icon" class="text-2xl">🌿</span>
@@ -681,7 +694,7 @@
             <span id="planet-desc" class="hidden"></span>
           </div>
 
-          <div class="relative w-full aspect-[4/4.6] max-h-[340px] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
+          <div class="hitung-planet-wrap relative w-full aspect-[4/4.6] max-h-[340px] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
             <canvas id="planet-launch-canvas" class="w-full h-full block"></canvas>
           </div>
 

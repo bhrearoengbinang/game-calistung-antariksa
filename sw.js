@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v21';
+const CACHE_NAME = 'misi-antariksa-pwa-v22';
 const ASSETS = [
   './',
   './index.html',
@@ -47,9 +47,10 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then(cached => {
-      const networkFetch = fetch(event.request)
+  const isCode = event.request.mode === 'navigate' || /\.(html|js|css)(\?|$)/.test(event.request.url);
+  if (isCode) {
+    event.respondWith(
+      fetch(event.request)
         .then(res => {
           if (res && res.status === 200 && res.type === 'basic') {
             const copy = res.clone();
@@ -57,8 +58,17 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => cached);
-      return cached || networkFetch;
-    })
+        .catch(() => caches.match(event.request))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request).then(cached => cached || fetch(event.request).then(res => {
+      if (res && res.status === 200 && res.type === 'basic') {
+        const copy = res.clone();
+        caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+      }
+      return res;
+    }))
   );
 });

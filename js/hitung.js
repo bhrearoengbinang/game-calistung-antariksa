@@ -125,7 +125,7 @@ function drawPlanetScene(dt) {
   } else {
     ry += Math.sin(t * (2.5 + fuel)) * (1.2 + fuel * 0.6);
   }
-  drawCustomRocket(pCtx, rx, ry, Math.min(1.05, w / 260), flame, t);
+  drawCustomRocket(pCtx, rx, ry, Math.min(1.05, w / 260, h / 210), flame, t);
 }
 
 // Unified 60fps loop (runs only for active animated tab!)
