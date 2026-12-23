@@ -8,8 +8,9 @@ Cloud TTS engines treat bare 2-letter strings like "ka", "pu", "ri", "wi", "co" 
 acronyms ("K.A." -> "ka a", "P.U." -> "pe u") or English words ("wi" -> "wai").
 Synthesizing a 4-letter CV + voiceless-stop carrier (e.g. "kata", "puka", "wita",
 "rita") forces pure Indonesian phonetics and creates a clean silence gap right
-before the second consonant (t/k). We back off 10 ms before the closure drop and
-apply a 55 ms fade-out so there is no phantom -t/-k ending.
+before the second consonant (t/k). We stop at the end of the open vowel right
+before closure drop and apply a smooth 90 ms cosine fade-out + gentle 0.84x
+stretch so each syllable sounds relaxed and natural, never chopped or spelled.
 """
 import asyncio, os, subprocess, sys, tempfile, wave
 import numpy as np
@@ -41,7 +42,7 @@ def slice_first_cv(x):
     win = int(0.01 * SR)
     env = np.convolve(np.abs(x), np.ones(win) / win, mode='same')
     mx = float(env.max())
-    idx = np.where(env > mx * 0.06)[0]
+    idx = np.where(env > mx * 0.05)[0]
     if not len(idx):
         return x
     s0, s1 = int(idx[0]), int(idx[-1])
@@ -50,26 +51,28 @@ def slice_first_cv(x):
     valley = lo + int(np.argmin(env[lo:hi]))
     pk = float(env[s0:valley].max()) if valley > s0 else mx
     cut = valley
-    # Walk back out of the stop-closure transition so the vowel stays open.
-    while cut > s0 + int(0.14 * SR) and env[cut] < pk * 0.18:
+    # Keep the full open vowel right up to where it drops into the stop closure.
+    while cut > s0 + int(0.16 * SR) and env[cut] < pk * 0.10:
         cut -= 1
-    cut = max(s0 + int(0.16 * SR), cut - int(0.010 * SR))
-    pad_s = max(0, s0 - int(0.030 * SR))
+    cut = max(s0 + int(0.18 * SR), cut)
+    pad_s = max(0, s0 - int(0.035 * SR))
     clip = x[pad_s:cut].copy()
-    fi = min(len(clip), int(0.010 * SR))
-    fo = min(len(clip), int(0.055 * SR))
-    clip[:fi] *= np.linspace(0.0, 1.0, fi)
-    clip[-fo:] *= np.linspace(1.0, 0.0, fo) ** 1.3
+    fi = min(len(clip), int(0.012 * SR))
+    fo = min(len(clip), int(0.095 * SR))
+    clip[:fi] *= 0.5 * (1.0 - np.cos(np.linspace(0.0, np.pi, fi)))
+    clip[-fo:] *= 0.5 * (1.0 + np.cos(np.linspace(0.0, np.pi, fo)))
     peak = float(np.max(np.abs(clip)))
     if peak > 1e-4:
         clip = clip / peak * 0.88
     return clip
 
-def encode_mp3(src, dst, lead_ms, tail_s, trim_silence=False):
+def encode_mp3(src, dst, lead_ms, tail_s, trim_silence=False, tempo=1.0):
     parts = []
     if trim_silence:
         parts.append('silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.03,areverse,'
                      'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.06,areverse')
+    if tempo != 1.0:
+        parts.append(f'atempo={tempo:.2f}')
     parts.append('afade=t=in:d=0.012,highpass=f=70,loudnorm=I=-16:TP=-1.5:LRA=7,'
                  f'adelay={lead_ms}:all=1,apad=pad_dur={tail_s}')
     subprocess.run(
@@ -89,15 +92,15 @@ async def main(kind, voice):
                 raw = f'{tmp}/{s}_raw.mp3'
                 dst = f'{ROOT}/audio/syl/{s}.mp3'
                 if s == 'a':
-                    await tts('a', voice, '-20%', raw)
-                    encode_mp3(raw, dst, lead_ms=180, tail_s=0.22, trim_silence=True)
+                    await tts('a', voice, '-25%', raw)
+                    encode_mp3(raw, dst, lead_ms=160, tail_s=0.25, trim_silence=True)
                 else:
                     word = carrier_for(s)
-                    await tts(word, voice, '-22%', raw)
+                    await tts(word, voice, '-30%', raw)
                     clip = slice_first_cv(load_pcm(raw))
                     wav_p = f'{tmp}/{s}.wav'
                     save_wav(wav_p, clip)
-                    encode_mp3(wav_p, dst, lead_ms=180, tail_s=0.22, trim_silence=False)
+                    encode_mp3(wav_p, dst, lead_ms=160, tail_s=0.25, trim_silence=False, tempo=0.84)
                 print('syl', s, flush=True)
         else:
             for i, n in enumerate(NUMS):
