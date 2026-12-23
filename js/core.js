@@ -348,8 +348,33 @@ function playSyllable(raw) {
   speak(String(raw || '').trim().toLowerCase(), { rate: 0.85 });
 }
 
+const numAudioCache = {};
+let activeNumAudio = null;
+
+function stopNumAudio() {
+  if (activeNumAudio) {
+    try { activeNumAudio.pause(); activeNumAudio.currentTime = 0; } catch (_) {}
+    activeNumAudio = null;
+  }
+}
+
 function playCount(n) {
-  speak(String(n), { rate: 1.0 });
+  if (!state.voiceEnabled) return;
+  if (!(n >= 1 && n <= 10)) { speak(String(n), { rate: 1.0 }); return; }
+  try {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopNumAudio();
+    let audio = numAudioCache[n];
+    if (!audio) {
+      audio = new Audio(`./audio/num/${n}.mp3`);
+      audio.preload = 'auto';
+      numAudioCache[n] = audio;
+    }
+    audio.currentTime = 0;
+    activeNumAudio = audio;
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+  } catch (_) {}
 }
 
 function speakLetterName(ch) {
@@ -367,6 +392,7 @@ function normalizeIndonesianSpeech(text) {
 function speak(text, opts = {}) {
   if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
   try {
+    stopNumAudio();
     window.speechSynthesis.cancel();
     const cleaned = normalizeIndonesianSpeech(text);
     const isCelebration = Boolean(opts.excited) || /\b(hor[eé]+|hebat|selamat|keren|yey)\b/i.test(cleaned);

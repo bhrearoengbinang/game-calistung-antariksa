@@ -464,6 +464,16 @@
               <span class="font-bold text-[var(--muted-foreground)]">+1 ⭐ +2 🪙</span>
             </div>
 
+            <!-- START OVERLAY (Must press Mulai before object & writing appear!) -->
+            <div id="baca-start-overlay" class="rounded-2xl border-2 border-[var(--border)] p-6 flex flex-col items-center justify-center gap-3 text-center" style="background: rgba(111, 163, 199, 0.08);">
+              <div class="text-5xl anim-float">✍️🎨</div>
+              <div class="text-lg font-extrabold">Tulis Suku Kata</div>
+              <button id="baca-start-btn" type="button" class="game-btn mt-1 px-8 py-2.5 rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567;">
+                ▶️ MULAI!
+              </button>
+            </div>
+
+            <div id="baca-write-body" class="hidden space-y-2.5">
             <div class="rounded-2xl border border-[var(--border)] p-3 flex flex-col items-center text-center gap-2" style="background: rgba(111, 163, 199, 0.08);">
               <div class="flex items-center justify-center gap-3">
                 <span id="read-emoji" class="text-4xl leading-none anim-float select-none">🐴</span>
@@ -507,11 +517,12 @@
               <p class="text-xs text-center text-[var(--muted-foreground)]">Ketik hurufnya sendiri lewat keyboard atau tombol A–Z:</p>
               <div id="baca-az-keyboard" class="grid grid-cols-7 gap-1"></div>
             </div>
-          </div>
 
           <div class="space-y-2 pt-2 border-t border-[var(--border)]">
             <p id="read-feedback" class="text-xs sm:text-sm font-semibold min-h-[20px] text-center text-[var(--muted-foreground)]">Ikuti titik ① sampai ★ untuk menulis hurufnya!</p>
             <button id="read-next-btn" type="button" class="w-full py-2 rounded-xl border border-[var(--border)] text-xs font-bold transition" style="background: rgba(111, 163, 199, 0.18);">Ganti Kata Lain ↻</button>
+          </div>
+            </div>
           </div>
         </div>
       </div>

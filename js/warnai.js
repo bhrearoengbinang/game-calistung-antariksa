@@ -404,11 +404,17 @@ function setReadCase(cm) {
     renderWriteLetterSlots(); loadCurrentMissionLetter();
   }
 }
+let readStarted = false;
+function syncBacaStartUI() {
+  document.getElementById('baca-start-overlay').classList.toggle('hidden', readStarted);
+  document.getElementById('baca-write-body').classList.toggle('hidden', !readStarted);
+}
 function setReadMode(m) {
   readMode = m;
   document.getElementById('read-level-word').style.background = m === 'word' ? 'rgba(111, 163, 199, 0.24)' : '';
   document.getElementById('read-level-syl').style.background = m === 'syl' ? 'rgba(111, 163, 199, 0.24)' : '';
-  loadWriteSyllableMission(false);
+  syncBacaStartUI();
+  if (readStarted) loadWriteSyllableMission(true);
 }
 function setBacaWriteInputMode(m) {
   bacaWriteInputMode = m;
@@ -435,9 +441,9 @@ function loadWriteSyllableMission(shouldSpeak = false) {
   document.getElementById('read-word-preview').textContent = currentReadMission.parts.join(' — ');
   document.getElementById('read-feedback').textContent = 'Tulis huruf yang ditandai di kotak bawah ya!';
   renderWriteLetterSlots(); loadCurrentMissionLetter();
-  if (shouldSpeak) {
-    if (currentReadMission.sylKey) playSyllable(currentReadMission.sylKey);
-    else speak(`Ayo tulis kata ${currentReadMission.spoken}`);
+  // Never speak bare syllables via Web Speech API (avoids awkward acronym/English readings).
+  if (shouldSpeak && !currentReadMission.sylKey) {
+    speak(`Ayo tulis kata ${currentReadMission.spoken}`);
   }
 }
 function renderWriteLetterSlots() {
@@ -465,7 +471,6 @@ function advanceWrittenLetter() {
   if (currentReadMission.parts.length === 2 && currentLetterIdx === currentReadMission.parts[0].length) {
     const p1 = currentReadMission.parts[0];
     document.getElementById('read-feedback').textContent = `Hebat! Suku kata "${p1}" selesai! Sekarang tulis "${currentReadMission.parts[1]}"!`;
-    playSyllable(currentReadMission.parts[1]);
   } else if (currentLetterIdx < currentReadMission.letters.length) {
     document.getElementById('read-feedback').textContent = `Bagus! Huruf ${fin} benar. Lanjut huruf ${currentReadMission.letters[currentLetterIdx]}!`;
   }
@@ -490,10 +495,9 @@ function completeWriteSyllableMission() {
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;
   setTimeout(() => {
-    if (doneSyl) playSyllable(doneSyl);
-    else speak(`Hebat! ${doneWord}!`);
+    speak(doneSyl ? 'Hebat!' : `Hebat! ${doneWord}!`, { excited: true });
   }, 250);
-  setTimeout(() => loadWriteSyllableMission(false), 1850);
+  setTimeout(() => loadWriteSyllableMission(true), 1850);
 }
 function buildAZKeyboard() {
   const wrap = document.getElementById('baca-az-keyboard'); wrap.innerHTML = '';
@@ -549,11 +553,17 @@ document.getElementById('baca-freehand-done').addEventListener('click', () => {
     speak(`Bentuk huruf ${speakLetterName(tc)} belum pas. Coba hapus dan tulis lagi pelan-pelan ya!`);
   }
 });
+document.getElementById('baca-start-btn').addEventListener('click', () => {
+  sfx.pop();
+  readStarted = true;
+  syncBacaStartUI();
+  loadWriteSyllableMission(true);
+  if (bacaWriteInputMode === 'hand') requestAnimationFrame(() => bacaTracer.resize());
+});
 document.getElementById('baca-trace-demo').addEventListener('click', () => { sfx.pop(); bacaTracer.playDemo(); });
 document.getElementById('baca-trace-clear').addEventListener('click', () => { sfx.pop(); bacaTracer.clear(); });
 document.getElementById('read-next-btn').addEventListener('click', () => { sfx.pop(); loadWriteSyllableMission(true); });
 document.getElementById('read-speak-btn').addEventListener('click', () => {
-  if (!currentReadMission) return;
-  if (currentReadMission.sylKey) playSyllable(currentReadMission.sylKey);
-  else speak(currentReadMission.spoken);
+  if (!currentReadMission || currentReadMission.sylKey) { sfx.pop(); return; }
+  speak(currentReadMission.spoken);
 });

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v19';
+const CACHE_NAME = 'misi-antariksa-pwa-v20';
 const ASSETS = [
   './',
   './index.html',
@@ -17,6 +17,16 @@ const ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon.svg',
+  './audio/num/1.mp3',
+  './audio/num/2.mp3',
+  './audio/num/3.mp3',
+  './audio/num/4.mp3',
+  './audio/num/5.mp3',
+  './audio/num/6.mp3',
+  './audio/num/7.mp3',
+  './audio/num/8.mp3',
+  './audio/num/9.mp3',
+  './audio/num/10.mp3',
 ];
 
 self.addEventListener('install', event => {
