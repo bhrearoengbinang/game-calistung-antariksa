@@ -80,19 +80,31 @@ function setMeteorMode(m) {
   }
 }
 
+let meteorWordQueue = [];
+function pickNextMeteorWord() {
+  if (!meteorWordQueue.length) {
+    meteorWordQueue = shuffle(WRITE_WORDS);
+    if (meteorWordQueue.length > 1 && meteorWordQueue[0].spoken === meteorLastTarget) {
+      meteorWordQueue.push(meteorWordQueue.shift());
+    }
+  }
+  return meteorWordQueue.shift();
+}
+
 function updateMeteorWordBanner() {
   if (meteorMode !== 'syl' || !meteorTargetParts.length) return;
-  document.getElementById('meteor-target-text').textContent = meteorTargetParts
-    .map((p, i) => (i < meteorPartIdx ? `${p}✓` : p))
-    .join(' — ');
+  document.getElementById('meteor-target-text').innerHTML = meteorTargetParts
+    .map((p, i) => (i < meteorPartIdx
+      ? `<span class="inline-flex items-center gap-1" style="color:#1B5E20;">${p}<span style="display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;border-radius:999px;background:#2E7D32;color:#FFFFFF;font-size:0.68em;font-weight:900;line-height:1;">✓</span></span>`
+      : `<span>${p}</span>`))
+    .join('<span class="mx-2 opacity-60">—</span>');
 }
 
 function spawnMeteorWave(shouldSpeak = false) {
   if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
   let options = [];
   if (meteorMode === 'syl') {
-    const candidates = WRITE_WORDS.filter(w => w.spoken !== meteorLastTarget);
-    const word = candidates[Math.floor(Math.random() * candidates.length)] || WRITE_WORDS[0];
+    const word = pickNextMeteorWord();
     meteorTargetParts = word.parts.slice();
     meteorPartIdx = 0;
     meteorTargetAnswer = meteorTargetParts[0];
@@ -202,6 +214,11 @@ meteorCanvas.addEventListener('pointerdown', e => {
       return;
     }
 
+    // Mark the final syllable checked too so both green ✓ show before next word/overlay.
+    if (meteorMode === 'syl' && meteorTargetParts.length) {
+      meteorPartIdx = meteorTargetParts.length;
+      updateMeteorWordBanner();
+    }
     meteorCombo += 1;
     meteorWaveHits += 1;
     meteorRunHits += 1;

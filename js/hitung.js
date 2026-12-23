@@ -165,9 +165,11 @@ function updatePlanetUI() {
 const MATH_OBJECTS = [
   { emoji: '⭐', name: 'bintang' }, { emoji: '🪐', name: 'planet' },
   { emoji: '🚀', name: 'roket mini' }, { emoji: '🌙', name: 'bulan' },
-  { emoji: '☄️', name: 'komet' }, { emoji: '🛸', name: 'UFO' }
+  { emoji: '☄️', name: 'komet' }, { emoji: '🛸', name: 'UFO' },
+  { emoji: '👽', name: 'alien' }, { emoji: '🛰️', name: 'satelit' },
+  { emoji: '🔭', name: 'teleskop' }, { emoji: '💎', name: 'kristal' }
 ];
-let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false;
+let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false, lastMathKey = '';
 
 function setMathMode(m) {
   mathMode = m;
@@ -182,17 +184,27 @@ function newMathProblem(shouldSpeak = false) {
   document.getElementById('math-tapped-readout').textContent = '0';
   document.getElementById('math-feedback').textContent = '';
   const obj = MATH_OBJECTS[Math.floor(Math.random() * MATH_OBJECTS.length)];
-  const obj2 = MATH_OBJECTS.find(o => o.emoji !== obj.emoji) || MATH_OBJECTS[0];
-  if (mathMode === 'count') {
-    const ans = 2 + Math.floor(Math.random() * 9);
-    mathProblem = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `🔍 Berapa ${obj.emoji} ?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
-  } else if (mathMode === 'add') {
-    const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
-    mathProblem = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.emoji}  +  ${b} ${obj2.emoji}  =  ?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
-  } else {
-    const a = 3 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * (a - 1));
-    mathProblem = { type: 'sub', answer: a - b, a, b, obj, story: `${a} ${obj.emoji}  −  ${b} ${obj.emoji}  =  ?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
+  const otherObjs = MATH_OBJECTS.filter(o => o.emoji !== obj.emoji);
+  const obj2 = otherObjs[Math.floor(Math.random() * otherObjs.length)] || MATH_OBJECTS[0];
+  let prob = null, key = '';
+  for (let tries = 0; tries < 6; tries++) {
+    if (mathMode === 'count') {
+      const ans = 2 + Math.floor(Math.random() * 9);
+      key = `c:${ans}`;
+      prob = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `🔍 Berapa ${obj.emoji} ?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
+    } else if (mathMode === 'add') {
+      const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
+      key = `a:${a}+${b}`;
+      prob = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.emoji}  +  ${b} ${obj2.emoji}  =  ?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
+    } else {
+      const a = 3 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * (a - 1));
+      key = `s:${a}-${b}`;
+      prob = { type: 'sub', answer: a - b, a, b, obj, story: `${a} ${obj.emoji}  −  ${b} ${obj.emoji}  =  ?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
+    }
+    if (key !== lastMathKey) break;
   }
+  lastMathKey = key;
+  mathProblem = prob;
   document.getElementById('math-story').textContent = mathProblem.story;
   renderMathVisuals(); renderMathChoices();
   if (shouldSpeak) speak(mathProblem.spoken);

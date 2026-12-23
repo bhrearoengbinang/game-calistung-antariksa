@@ -62,7 +62,29 @@ const WRITE_WORDS = [
   { emoji: '🐄', parts: ['SA', 'PI'], spoken: 'Sapi' },
   { emoji: '🛞', parts: ['RO', 'DA'], spoken: 'Roda' },
   { emoji: '💙', parts: ['BI', 'RU'], spoken: 'Biru' },
-  { emoji: '👀', parts: ['MA', 'TA'], spoken: 'Mata' }
+  { emoji: '👀', parts: ['MA', 'TA'], spoken: 'Mata' },
+  { emoji: '🦷', parts: ['GI', 'GI'], spoken: 'Gigi' },
+  { emoji: '🦶', parts: ['KA', 'KI'], spoken: 'Kaki' },
+  { emoji: '👆', parts: ['JA', 'RI'], spoken: 'Jari' },
+  { emoji: '🪢', parts: ['TA', 'LI'], spoken: 'Tali' },
+  { emoji: '🪞', parts: ['KA', 'CA'], spoken: 'Kaca' },
+  { emoji: '🪑', parts: ['ME', 'JA'], spoken: 'Meja' },
+  { emoji: '🍞', parts: ['RO', 'TI'], spoken: 'Roti' },
+  { emoji: '🥛', parts: ['SU', 'SU'], spoken: 'Susu' },
+  { emoji: '☕', parts: ['KO', 'PI'], spoken: 'Kopi' },
+  { emoji: '🍬', parts: ['GU', 'LA'], spoken: 'Gula' },
+  { emoji: '🎃', parts: ['LA', 'BU'], spoken: 'Labu' },
+  { emoji: '🍢', parts: ['SA', 'TE'], spoken: 'Sate' },
+  { emoji: '🌶️', parts: ['CA', 'BE'], spoken: 'Cabe' },
+  { emoji: '🦌', parts: ['RU', 'SA'], spoken: 'Rusa' },
+  { emoji: '🐟', parts: ['LE', 'LE'], spoken: 'Lele' },
+  { emoji: '🐉', parts: ['NA', 'GA'], spoken: 'Naga' },
+  { emoji: '🔨', parts: ['PA', 'LU'], spoken: 'Palu' },
+  { emoji: '🔩', parts: ['PA', 'KU'], spoken: 'Paku' },
+  { emoji: '🧹', parts: ['SA', 'PU'], spoken: 'Sapu' },
+  { emoji: '🪵', parts: ['KA', 'YU'], spoken: 'Kayu' },
+  { emoji: '👔', parts: ['DA', 'SI'], spoken: 'Dasi' },
+  { emoji: '🧻', parts: ['TI', 'SU'], spoken: 'Tisu' }
 ];
 const RAINBOW_PASTELS = ['#D97766', '#E09F5A', '#E6C567', '#7EA886', '#6FA3C7', '#9B89B3', '#D995A5'];
 
@@ -425,10 +447,26 @@ function setBacaWriteInputMode(m) {
   document.getElementById('baca-type-panel').classList.toggle('hidden', m !== 'type');
   if (m === 'hand') requestAnimationFrame(() => bacaTracer.resize());
 }
+let readWordQueue = [], lastReadWord = '';
+function pickNextWriteWord() {
+  if (!readWordQueue.length) {
+    readWordQueue = WRITE_WORDS.slice();
+    for (let i = readWordQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [readWordQueue[i], readWordQueue[j]] = [readWordQueue[j], readWordQueue[i]];
+    }
+    if (readWordQueue.length > 1 && readWordQueue[0].spoken === lastReadWord) {
+      readWordQueue.push(readWordQueue.shift());
+    }
+  }
+  const w = readWordQueue.shift();
+  lastReadWord = w.spoken;
+  return w;
+}
 function loadWriteSyllableMission(shouldSpeak = false) {
   currentLetterIdx = 0;
   if (readMode === 'word') {
-    const w = WRITE_WORDS[readWordCounter++ % WRITE_WORDS.length];
+    const w = pickNextWriteWord();
     const parts = w.parts.map(applyReadCase);
     currentReadMission = { emoji: w.emoji, parts, letters: parts.join('').split(''), spoken: w.spoken, sylKey: null };
     document.getElementById('read-instruction').textContent = 'Ayo tulis 2 suku kata ini:';
