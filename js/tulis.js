@@ -209,20 +209,20 @@ function createSequentialTracer(canvas, opts) {
     const cps = strokeCheckpoints[activeStrokeIdx];
     if (!cps || !cps.length) return;
     const isTinyDot = cps.length <= 3 && Math.hypot(cps[cps.length - 1].x - cps[0].x, cps[cps.length - 1].y - cps[0].y) < 7;
-    const hitRadius = isTinyDot ? 12 : 8.5;
+    const hitRadius = isTinyDot ? 14 : 11.5;
     let maxHitIdx = -1;
     for (let i = 0; i < cps.length; i++) if (cps[i].hit) maxHitIdx = i;
     let changed = false;
-    for (let i = 0; i <= Math.min(cps.length - 1, maxHitIdx + 5); i++) {
+    for (let i = 0; i <= Math.min(cps.length - 1, maxHitIdx + 7); i++) {
       if (!cps[i].hit && Math.hypot(cps[i].x - pt.x, cps[i].y - pt.y) <= hitRadius) { cps[i].hit = true; changed = true; }
     }
     if (isTinyDot && Math.hypot(cps[0].x - pt.x, cps[0].y - pt.y) <= hitRadius) { cps.forEach(c => c.hit = true); changed = true; }
     if (!changed) return;
     const hitCount = cps.filter(c => c.hit).length;
     const lastPt = cps[cps.length - 1];
-    // Wajib benar-benar menyentuh ujung terakhir (bintang), bukan sekadar lewat dekatnya
-    const reachedEnd = isTinyDot ? lastPt.hit : (lastPt.hit && Math.hypot(lastPt.x - pt.x, lastPt.y - pt.y) <= hitRadius * 0.95);
-    if (hitCount / cps.length >= 0.92 && reachedEnd) {
+    // Pastikan anak menarik garis dari awal sampai menyentuh bintang (tanpa gagal karena kursor terlewat sedikit di ujung)
+    const reachedEnd = isTinyDot ? lastPt.hit : (lastPt.hit || Math.hypot(lastPt.x - pt.x, lastPt.y - pt.y) <= hitRadius * 1.1);
+    if (hitCount / cps.length >= 0.85 && reachedEnd) {
       completedUserStrokes.push({ color: brushColor, pts: strokes[activeStrokeIdx].map(p => ({ x: p[0], y: p[1] })) });
       activeDraftStrokes = []; currentStrokePts = []; isDrawing = false; activeStrokeIdx += 1;
       if (activeStrokeIdx >= strokes.length) { isComplete = true; notifyProgress(); draw(); if (opts.onComplete) opts.onComplete(charKey); }

@@ -219,18 +219,22 @@ function newMathProblem(shouldSpeak = true) {
   document.getElementById('math-feedback').textContent = '';
 
   let prob = null, key = '';
-  for (let tries = 0; tries < 20; tries++) {
-    const layers = Math.random() < 0.5 ? 3 : 4;
+  for (let tries = 0; tries < 30; tries++) {
+    // Acak jumlah bilangan: 2, 3, atau 4 angka (tidak melulu 3-4 dan tidak selalu dekat 12)
+    const layersRoll = Math.random();
+    const layers = layersRoll < 0.30 ? 2 : (layersRoll < 0.70 ? 3 : 4);
     if (mathMode === 'add') {
+      const targetMax = [6, 8, 10, 12][Math.floor(Math.random() * 4)];
       const nums = [];
       let sum = 0;
       for (let i = 0; i < layers; i++) {
-        const remainMax = Math.min(5, 12 - sum - (layers - 1 - i));
+        const left = layers - 1 - i;
+        const remainMax = Math.min(6, targetMax - sum - left);
         const n = 1 + Math.floor(Math.random() * Math.max(1, remainMax));
         nums.push(n);
         sum += n;
       }
-      if (sum > 12 || sum < 3) continue;
+      if (sum > 12 || sum < layers) continue;
       key = `a:${nums.join('+')}`;
       prob = {
         type: 'add',

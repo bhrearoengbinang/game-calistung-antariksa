@@ -100,6 +100,14 @@
     .color-region:hover { filter: brightness(1.03); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Mobile Galaksi: canvas & stiker berdampingan atas-bawah, cerita ditaruh paling bawah */
+    @media (max-width: 1023px) {
+      #tab-galaksi .gal-layout-grid { display: flex; flex-direction: column; }
+      #tab-galaksi .gal-canvas-col { display: contents; }
+      #tab-galaksi .gal-stage-card { order: 1; }
+      #tab-galaksi .gal-sticker-card { order: 2; }
+      #tab-galaksi .gal-story-card { order: 3; }
+    }
     /* Mobile Hitung: show compact rocket scene above the question in one viewport */
     @media (max-width: 1023px) {
       #tab-hitung .hitung-rocket-card { order: -1; padding: 10px 12px; gap: 8px; }
@@ -741,8 +749,8 @@
         <button id="gal-idea-btn" type="button" class="px-2.5 py-1 rounded-xl border border-[var(--border)] font-bold shrink-0" style="background: rgba(230, 197, 103, 0.2);">💡 Ide Cerita</button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+      <div class="gal-layout-grid grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <div class="gal-canvas-col lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
               <button id="gal-tool-draw" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold">🖌️ Gambar</button>
@@ -761,11 +769,11 @@
             <div id="gal-colors" class="flex items-center gap-1.5"></div>
           </div>
 
-          <div class="relative w-full aspect-[4/3] rounded-2xl border border-[var(--border)] overflow-hidden">
+          <div class="gal-stage-card relative w-full aspect-[4/3] rounded-2xl border border-[var(--border)] overflow-hidden">
             <canvas id="galaxy-canvas" class="canvas-touch w-full h-full block"></canvas>
           </div>
 
-          <div class="rounded-2xl border border-[var(--border)] p-3 space-y-2" style="background: rgba(230, 197, 103, 0.1);">
+          <div class="gal-story-card rounded-2xl border border-[var(--border)] p-3 space-y-2" style="background: rgba(230, 197, 103, 0.1);">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <span class="text-xs font-bold">📖 Cerita untuk Gambarku:</span>
               <button id="story-speak-btn" type="button" class="px-3 py-1 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold">🔊 Bacakan Ceritaku</button>
@@ -788,7 +796,7 @@
           </div>
         </div>
 
-        <div class="lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
+        <div class="gal-sticker-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold">✨ Stiker (32)</h2>
             <span class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);">🔒 = 2 🪙</span>

@@ -358,7 +358,10 @@ function getNormPt(canvas, e) {
 
 bacaCanvas.addEventListener('pointerdown', e => {
   if (bacaTool !== 'brush' && bacaTool !== 'eraser') return;
-  if (bacaTool === 'brush' && !consumePaintTank(6)) return;
+  if (bacaTool === 'brush' && !state.unlockAll && getPaintTank() <= 0) {
+    consumePaintTank(1);
+    return;
+  }
   ensureCanvasSize(bacaCanvas, bacaCtx);
   try { bacaCanvas.setPointerCapture(e.pointerId); } catch (_) {}
   bacaDrawing = true;
@@ -369,10 +372,31 @@ bacaCanvas.addEventListener('pointerdown', e => {
 });
 bacaCanvas.addEventListener('pointermove', e => {
   if (!bacaDrawing || !bacaCurrentStroke) return;
-  bacaCurrentStroke.pts.push(getNormPt(bacaCanvas, e));
+  const pt = getNormPt(bacaCanvas, e);
+  const last = bacaCurrentStroke.pts[bacaCurrentStroke.pts.length - 1];
+  const dist = last ? Math.hypot(pt.x - last.x, pt.y - last.y) : 0;
+  if (bacaTool === 'brush' && dist > 0.002) {
+    if (!state.unlockAll) {
+      const cur = getPaintTank();
+      if (cur <= 0) {
+        bacaDrawing = false;
+        bacaCurrentStroke = null;
+        sfx.softNo();
+        const need = Math.max(1, 3 - (state.paintRefillProgress || 0));
+        showToast(`🧪 Tangki cat habis! Selesaikan menulis ${need} kata dulu untuk mengisi ulang.`);
+        speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
+        renderPaintTankUI();
+        return;
+      }
+      // Kurangi cat secara realtime sebanding dengan panjang geseran kuas
+      state.paintTank = Math.max(0, cur - dist * 18);
+      renderPaintTankUI();
+    }
+  }
+  bacaCurrentStroke.pts.push(pt);
   redrawBacaBrush();
 });
-bacaCanvas.addEventListener('pointerup', () => { bacaDrawing = false; bacaCurrentStroke = null; });
+bacaCanvas.addEventListener('pointerup', () => { if (bacaDrawing) { bacaDrawing = false; bacaCurrentStroke = null; saveState(); } });
 bacaCanvas.addEventListener('pointercancel', () => { bacaDrawing = false; bacaCurrentStroke = null; });
 
 function syncBrushPreview() {
