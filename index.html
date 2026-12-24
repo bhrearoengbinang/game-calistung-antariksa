@@ -689,6 +689,16 @@
             <button id="math-speak-btn" type="button" class="game-btn px-3.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold bg-[var(--background)]">🔊 Soal</button>
           </div>
 
+          <!-- START OVERLAY (Harus tekan Mulai dulu sebelum soal kode peluncuran muncul) -->
+          <div id="math-start-overlay" class="flex-1 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center gap-4 text-center" style="background: rgba(155, 137, 179, 0.10); padding: 36px 24px; min-height: 260px;">
+            <div class="text-5xl leading-none anim-float">🚀🔐</div>
+            <div id="math-start-title" class="text-lg font-extrabold">Kode Peluncuran Roket</div>
+            <button id="math-start-btn" type="button" class="game-btn rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567; padding: 12px 32px;">
+              ▶️ MULAI!
+            </button>
+          </div>
+
+          <div id="math-play-body" class="hidden flex flex-col gap-3.5">
           <!-- Big Visual Equation Banner -->
           <div class="hitung-story-box rounded-2xl border-2 border-[var(--border)] px-4 py-3 text-center flex items-center justify-center gap-2" style="background: rgba(155, 137, 179, 0.14);">
             <div id="math-story" class="text-xl sm:text-2xl font-bold leading-snug">🔍 Berapa ⭐ ?</div>
@@ -705,6 +715,7 @@
           <div id="math-choices" class="grid grid-cols-4 gap-2.5 max-w-md mx-auto w-full"></div>
 
           <p id="math-feedback" class="text-sm sm:text-base font-bold text-center min-h-[24px] text-[var(--muted-foreground)]"></p>
+          </div>
         </div>
 
         <div class="hitung-rocket-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col justify-between gap-3">

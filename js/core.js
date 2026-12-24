@@ -671,7 +671,7 @@ function switchTab(tab) {
     if (tab === 'peta') renderPetaMisi();
     if (tab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
     if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
-    if (tab === 'hitung') { resizePlanetCanvas(); if (mathProblem) speak(mathProblem.spoken); }
+    if (tab === 'hitung') { resizePlanetCanvas(); if (typeof syncMathStartUI === 'function') syncMathStartUI(); if (typeof mathStarted !== 'undefined' && mathStarted && mathProblem) speak(mathProblem.spoken, { rate: 0.78 }); }
     if (tab === 'galaksi') resizeGalaxyCanvas();
     if (tab === 'main') { if (typeof renderArcadeHub === 'function') renderArcadeHub(); }
     if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }

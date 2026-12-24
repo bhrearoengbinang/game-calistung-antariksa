@@ -148,6 +148,8 @@ function drawPlanetScene(dt) {
       checkAchievements(); saveState(); updatePlanetUI(); renderMagicSkillBar(); renderGalBgBar();
       spawnFloatingGain('btn-chest-hdr', '+1 🎁', '#B58414', 120);
       launchPhase = 'landing'; launchProgress = 0;
+      mathStarted = false;
+      syncMathStartUI();
       speak(PLANETS[state.planetIdx].arriveSpeech, { excited: true });
     }
   } else if (launchPhase === 'landing') {
@@ -202,7 +204,14 @@ const MATH_OBJECTS = [
   { emoji: '👽', name: 'alien' }, { emoji: '🛰️', name: 'satelit' },
   { emoji: '🔭', name: 'teleskop' }, { emoji: '💎', name: 'kristal' }
 ];
-let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false, lastMathKey = '';
+let mathMode = 'add', mathProblem = null, mathTappedCount = 0, mathSolved = false, lastMathKey = '';
+let mathStarted = false;
+function syncMathStartUI() {
+  const ov = document.getElementById('math-start-overlay');
+  const body = document.getElementById('math-play-body');
+  if (ov) ov.classList.toggle('hidden', mathStarted);
+  if (body) body.classList.toggle('hidden', !mathStarted);
+}
 
 function setMathMode(m) {
   mathMode = (m === 'sub') ? 'sub' : 'add';
@@ -210,7 +219,8 @@ function setMathMode(m) {
     const a = b.dataset.mathmode === mathMode;
     b.style.background = a ? 'rgba(155,137,179,0.24)' : ''; b.style.borderColor = a ? '#9B89B3' : '';
   });
-  newMathProblem(true);
+  syncMathStartUI();
+  if (mathStarted) newMathProblem(true);
 }
 function newMathProblem(shouldSpeak = true) {
   mathSolved = false; mathTappedCount = 0;
@@ -242,7 +252,7 @@ function newMathProblem(shouldSpeak = true) {
         nums,
         op: '+',
         story: `🔐 Kode Luncur:  ${nums.join('  +  ')}  =  ?`,
-        spoken: `Berapa kode peluncuran ${nums.join(' tambah ')}?`
+        spoken: `Berapa kode peluncuran... ${nums.join(', tambah, ')}?`
       };
     } else {
       const start = 6 + Math.floor(Math.random() * 7); // 6..12
@@ -263,7 +273,7 @@ function newMathProblem(shouldSpeak = true) {
         nums,
         op: '−',
         story: `🔐 Kode Luncur:  ${nums.join('  −  ')}  =  ?`,
-        spoken: `Berapa kode peluncuran ${nums.join(' kurang ')}?`
+        spoken: `Berapa kode peluncuran... ${nums.join(', kurang, ')}?`
       };
     }
     if (key !== lastMathKey) break;
@@ -272,7 +282,7 @@ function newMathProblem(shouldSpeak = true) {
   mathProblem = prob;
   document.getElementById('math-story').textContent = mathProblem.story;
   renderMathVisuals(); renderMathChoices();
-  if (shouldSpeak && activeTab === 'hitung') speak(mathProblem.spoken);
+  if (shouldSpeak && activeTab === 'hitung') speak(mathProblem.spoken, { rate: 0.78 });
 }
 function createCountableItem(emoji, faded = false) {
   const btn = document.createElement('button'); btn.type = 'button';
@@ -352,7 +362,7 @@ function handleMathAnswer(num, btn) {
       checkAchievements(); saveState();
     }
     updatePlanetUI();
-    setTimeout(() => newMathProblem(true), readyLaunch ? 2600 : 1650);
+    if (!readyLaunch) setTimeout(() => { if (mathStarted) newMathProblem(true); }, 1650);
   } else {
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
     fb.textContent = 'Kurang tepat, coba dihitung ulang ya! 🔢';
@@ -360,5 +370,15 @@ function handleMathAnswer(num, btn) {
   }
 }
 document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
-document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken); });
+document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken, { rate: 0.78 }); });
 document.getElementById('math-new-btn').addEventListener('click', () => { sfx.pop(); newMathProblem(true); });
+
+const mathStartBtn = document.getElementById('math-start-btn');
+if (mathStartBtn) {
+  mathStartBtn.addEventListener('click', () => {
+    sfx.pop();
+    mathStarted = true;
+    syncMathStartUI();
+    newMathProblem(true);
+  });
+}

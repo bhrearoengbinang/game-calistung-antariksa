@@ -260,7 +260,7 @@ function renderSheet(key) {
     if (fills[rid]) el.setAttribute('fill', fills[rid]);
     el.addEventListener('click', () => {
       if (bacaTool !== 'fill') return;
-      if (!consumePaintTank(8)) return;
+      if (!consumePaintTank(6)) return;
       el.setAttribute('fill', selectedPaintColor);
       fills[rid] = selectedPaintColor;
       sfx.paint(); updateColoredCount();
@@ -389,7 +389,7 @@ bacaCanvas.addEventListener('pointermove', e => {
         return;
       }
       // Kurangi cat secara realtime sebanding dengan panjang geseran kuas
-      state.paintTank = Math.max(0, cur - dist * 18);
+      state.paintTank = Math.max(0, cur - dist * 12.5);
       renderPaintTankUI();
     }
   }
