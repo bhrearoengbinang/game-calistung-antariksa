@@ -9,7 +9,9 @@ function renderPetaMisi() {
   const name = (state.childName || '').trim();
 
   document.getElementById('peta-pet-main').textContent = pet.emoji;
-  document.getElementById('peta-pet-acc').textContent = acc.emoji;
+  const petaAccEl = document.getElementById('peta-pet-acc');
+  petaAccEl.textContent = acc.emoji;
+  if (typeof applyPetAccessoryPosition === 'function') applyPetAccessoryPosition(petaAccEl, acc.id, pet.id, 'peta');
   document.getElementById('peta-captain-title').textContent = name ? `Kapten ${name}!` : 'Kapten Astronot!';
   document.getElementById('peta-rank-label').textContent = `Lv.${lvInfo.cur.lv} · ${lvInfo.cur.title}`;
 

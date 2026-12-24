@@ -414,7 +414,10 @@ function normalizeIndonesianSpeech(text) {
 }
 
 function speak(text, opts = {}) {
-  if (!state.voiceEnabled || !('speechSynthesis' in window)) return;
+  if (!state.voiceEnabled || !('speechSynthesis' in window)) {
+    if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 750);
+    return;
+  }
   try {
     stopNumAudio();
     window.speechSynthesis.cancel();
@@ -427,8 +430,17 @@ function speak(text, opts = {}) {
     const voices = window.speechSynthesis.getVoices();
     const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
     if (idVoice) utter.voice = idVoice;
+    if (typeof opts.onEnd === 'function') {
+      let called = false;
+      const done = () => { if (!called) { called = true; opts.onEnd(); } };
+      utter.onend = done;
+      utter.onerror = done;
+      setTimeout(done, 4500);
+    }
     window.speechSynthesis.speak(utter);
-  } catch (e) {}
+  } catch (e) {
+    if (typeof opts.onEnd === 'function') opts.onEnd();
+  }
 }
 
 // =========================================================================
@@ -691,4 +703,52 @@ function makeIconPips(filled, total, onIcon, offIcon = '○') {
   let s = '';
   for (let i = 0; i < total; i++) s += (i < filled ? onIcon : offIcon) + (i < total - 1 ? ' ' : '');
   return s;
+}
+
+function applyPetAccessoryPosition(accEl, accId, petId, scale = 'garasi') {
+  if (!accEl) return;
+  accEl.style.top = '';
+  accEl.style.left = '';
+  accEl.style.right = '';
+  accEl.style.transform = '';
+  accEl.style.fontSize = '';
+
+  const isPeta = scale === 'peta';
+  if (!accId || accId === 'none') {
+    accEl.textContent = '';
+    return;
+  }
+  if (accId === 'cap') {
+    // Topi di atas kepala
+    accEl.style.left = '50%';
+    accEl.style.top = isPeta ? '-14%' : '-38%';
+    accEl.style.transform = 'translateX(-50%) rotate(-8deg)';
+    accEl.style.fontSize = isPeta ? '2rem' : '2.1rem';
+  } else if (accId === 'crown') {
+    // Mahkota pas di atas kepala
+    accEl.style.left = '50%';
+    accEl.style.top = isPeta ? '-12%' : '-36%';
+    accEl.style.transform = 'translateX(-50%)';
+    accEl.style.fontSize = isPeta ? '1.85rem' : '1.95rem';
+  } else if (accId === 'helmet') {
+    // Helm di atas kepala
+    accEl.style.left = '50%';
+    accEl.style.top = isPeta ? '-14%' : '-36%';
+    accEl.style.transform = 'translateX(-50%)';
+    accEl.style.fontSize = isPeta ? '2rem' : '2.1rem';
+  } else if (accId === 'glasses') {
+    // Kacamata pas di posisi mata
+    accEl.style.left = '50%';
+    accEl.style.top = isPeta ? '36%' : '26%';
+    accEl.style.transform = 'translateX(-50%)';
+    accEl.style.fontSize = isPeta ? '1.8rem' : '1.9rem';
+  } else if (accId === 'star') {
+    // Bintang di pinggir kanan atas
+    accEl.style.right = isPeta ? '-4%' : '-14px';
+    accEl.style.top = isPeta ? '-4%' : '-12px';
+    accEl.style.fontSize = isPeta ? '1.5rem' : '1.5rem';
+  } else {
+    accEl.style.right = '-6px';
+    accEl.style.top = '-6px';
+  }
 }

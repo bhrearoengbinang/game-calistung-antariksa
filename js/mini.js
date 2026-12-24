@@ -158,10 +158,17 @@ function handleScalePick(side) {
     fbEl.style.color = '#5B8C68';
     state.stats.scaleWins = (state.stats.scaleWins || 0) + 1;
     awardMissionReward('Timbang Kargo', 1, 2);
-    // Tunggu sampai ucapan "Benar sekali!" benar-benar selesai sebelum ganti soal
+    // Tunggu ucapan "Benar sekali!" selesai, dengan fallback timer agar tidak pernah nyangkut
+    let scaleAdvanced = false;
+    const goNextScale = () => {
+      if (scaleAdvanced) return;
+      scaleAdvanced = true;
+      initTimbangGame();
+    };
+    const fallbackTimer = setTimeout(goNextScale, 2600);
     speak('Benar sekali!', {
       excited: true,
-      onEnd: () => { setTimeout(initTimbangGame, 450); }
+      onEnd: () => { clearTimeout(fallbackTimer); setTimeout(goNextScale, 350); }
     });
   } else {
     if (box) box.style.borderColor = '#C86455';
@@ -290,25 +297,29 @@ function renderPuzzleTray() {
 function attachPuzzleDrag(el, piece, tpl) {
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
-    const startRect = el.getBoundingClientRect();
-    const ghost = el.cloneNode(true);
+    const ghost = document.createElement('div');
+    ghost.innerHTML = SHAPE_SVGS[piece.shape](piece.color);
+    const svgEl = ghost.querySelector('svg');
+    if (svgEl) { svgEl.setAttribute('width', '68'); svgEl.setAttribute('height', '68'); }
     ghost.style.position = 'fixed';
-    ghost.style.left = `${startRect.left}px`;
-    ghost.style.top = `${startRect.top}px`;
-    ghost.style.width = `${startRect.width}px`;
-    ghost.style.height = `${startRect.height}px`;
+    ghost.style.left = `${e.clientX - 34}px`;
+    ghost.style.top = `${e.clientY - 34}px`;
+    ghost.style.width = '68px';
+    ghost.style.height = '68px';
+    ghost.style.display = 'flex';
+    ghost.style.alignItems = 'center';
+    ghost.style.justifyContent = 'center';
+    ghost.style.background = 'transparent';
+    ghost.style.border = 'none';
+    ghost.style.boxShadow = 'none';
     ghost.style.zIndex = '9999';
     ghost.style.pointerEvents = 'none';
-    ghost.style.opacity = '0.92';
-    ghost.style.transform = 'scale(1.08)';
+    ghost.style.filter = 'drop-shadow(0 6px 8px rgba(35,43,56,0.25))';
     document.body.appendChild(ghost);
 
-    const offX = e.clientX - startRect.left;
-    const offY = e.clientY - startRect.top;
-
     function onMove(ev) {
-      ghost.style.left = `${ev.clientX - offX}px`;
-      ghost.style.top = `${ev.clientY - offY}px`;
+      ghost.style.left = `${ev.clientX - 34}px`;
+      ghost.style.top = `${ev.clientY - 34}px`;
     }
 
     function onUp(ev) {
