@@ -1,3 +1,77 @@
+const JARIMATIKA_BANK = [
+  "5 + 1 + 1",
+  "5 + 2 + 1",
+  "5 + 2 - 1",
+  "5 + 3 + 1",
+  "5 + 1 + 2",
+  "4 + 5 - 2 - 2 + 3 - 2 + 3",
+  "3 + 1 + 5 - 4 + 3 - 5 + 1",
+  "2 + 5 + 2 - 4 + 3 - 2 + 1",
+  "1 + 5 + 2 + 1 - 5 - 2 - 1",
+  "4 - 2 - 2 + 5 + 2 + 2 - 2",
+  "3 + 1 - 2 - 1 - 1 + 5 + 1",
+  "5 - 5 + 5 - 5 + 2 + 2 + 5",
+  "4 - 4 + 3 + 1 + 5 - 3 - 1",
+  "3 + 1 + 5 - 4 + 4 - 4 + 4",
+  "2 + 2 - 3 + 5 - 1 + 3 + 1",
+  "6 + 1 + 1",
+  "6 + 2 + 1",
+  "6 + 2 - 1",
+  "6 + 3 - 1",
+  "6 + 3 - 2",
+  "6 + 3 - 3",
+  "6 + 3 - 4",
+  "6 + 3 - 5",
+  "6 - 6 + 1",
+  "6 - 6 + 2",
+  "6 + 1 - 1",
+  "6 + 2 - 2",
+  "6 + 3 - 3",
+  "6 + 3 - 5",
+  "6 + 3 - 4",
+  "6 + 3 - 4 + 2 + 2 - 2",
+  "6 + 2 - 1 + 2 - 3 - 1",
+  "6 + 3 - 4 - 5 + 6 + 2",
+  "6 + 1 + 2 - 5 - 2 + 5",
+  "6 - 6 + 6 - 5 + 3 + 5",
+  "2 + 2 + 5 - 5 - 4 + 6",
+  "3 + 5 - 2 - 6 + 6 + 2",
+  "1 + 5 + 3 - 4 - 5 + 6",
+  "6 - 1 - 5 + 6 + 2 + 1",
+  "1 + 5 + 3 - 5 - 4 + 6",
+  "6 + 2 + 1 - 6 + 5 + 1 - 5",
+  "6 + 3 - 6 + 6 - 2 - 2 + 1",
+  "6 + 1 - 6 + 5 - 6 + 3 + 1",
+  "6 - 6 + 6 + 3 - 2 - 2 + 1",
+  "3 + 6 - 4 + 3 - 6 + 1 + 1",
+  "1 + 6 - 5 + 2 + 5 - 6 + 5",
+  "4 - 2 + 6 - 6 + 5 - 6 + 5",
+  "2 + 6 + 1 - 6 + 5 - 6 + 5",
+  "5 + 4 - 6 + 5 - 6 + 5 - 6",
+  "5 + 3 - 6 + 5 - 6 + 5 - 6",
+  "7 + 1 + 1",
+  "7 + 2 - 1",
+  "7 + 2 - 2",
+  "7 + 2 - 3",
+  "7 + 2 - 5",
+  "7 + 1 - 1",
+  "7 + 1 - 2",
+  "7 + 1 - 3",
+  "7 + 1 - 5",
+  "7 + 1 - 8"
+];
+let jarimatikaQueue = [];
+function pickNextJarimatika() {
+  if (!jarimatikaQueue.length) {
+    jarimatikaQueue = JARIMATIKA_BANK.slice();
+    for (let i = jarimatikaQueue.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [jarimatikaQueue[i], jarimatikaQueue[j]] = [jarimatikaQueue[j], jarimatikaQueue[i]];
+    }
+  }
+  return jarimatikaQueue.shift();
+}
+
 'use strict';
 // =========================================================================
 // 12. TAB 4 — HITUNG ROKET (8 ANIMATED PLANETS + CUSTOM ROCKET!)
@@ -214,7 +288,7 @@ function syncMathStartUI() {
 }
 
 function setMathMode(m) {
-  mathMode = (m === 'sub') ? 'sub' : 'add';
+  mathMode = (m === 'sub' || m === 'jarimatika') ? m : 'add';
   document.querySelectorAll('.mathmode-btn').forEach(b => {
     const a = b.dataset.mathmode === mathMode;
     b.style.background = a ? 'rgba(155,137,179,0.24)' : ''; b.style.borderColor = a ? '#9B89B3' : '';
@@ -229,7 +303,32 @@ function newMathProblem(shouldSpeak = true) {
   document.getElementById('math-feedback').textContent = '';
 
   let prob = null, key = '';
-  for (let tries = 0; tries < 50; tries++) {
+  if (mathMode === 'jarimatika') {
+    const expr = pickNextJarimatika();
+    const toks = expr.split(' ');
+    const nums = [];
+    const ops = [];
+    let cur = parseInt(toks[0], 10);
+    nums.push(cur);
+    for (let i = 1; i < toks.length; i += 2) {
+      const opChar = toks[i] === '-' ? '−' : '+';
+      const n = parseInt(toks[i + 1], 10);
+      ops.push(opChar);
+      nums.push(n);
+      cur = opChar === '+' ? cur + n : cur - n;
+    }
+    const exprText = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1]}  ${n}`).join('  ');
+    const spokenParts = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1] === '+' ? 'tambah' : 'kurang'}, ${n}`).join(', ');
+    prob = {
+      type: 'jarimatika',
+      answer: cur,
+      nums,
+      ops,
+      story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
+      spoken: `Berapa kode peluncuran... ${spokenParts}?`
+    };
+    lastMathKey = `jbank:${expr}`;
+  } else for (let tries = 0; tries < 50; tries++) {
     // Jarimatika: hasil akhir & nilai berjalan selalu di antara 0..9 (cukup 1-2 tangan),
     // dengan rantai panjang 3..5 langkah supaya anak terbiasa buka-tutup jari!
     const layers = 3 + Math.floor(Math.random() * 3); // 3, 4, atau 5 angka
@@ -286,7 +385,7 @@ function newMathProblem(shouldSpeak = true) {
     }
     if (key !== lastMathKey) break;
   }
-  lastMathKey = key;
+  if (mathMode !== 'jarimatika') lastMathKey = key;
   mathProblem = prob;
   document.getElementById('math-story').textContent = mathProblem.story;
   renderMathVisuals(); renderMathChoices();
