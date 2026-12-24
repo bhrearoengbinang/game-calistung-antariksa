@@ -713,42 +713,83 @@ function applyPetAccessoryPosition(accEl, accId, petId, scale = 'garasi') {
   accEl.style.transform = '';
   accEl.style.fontSize = '';
 
-  const isPeta = scale === 'peta';
   if (!accId || accId === 'none') {
     accEl.textContent = '';
     return;
   }
-  if (accId === 'cap') {
-    // Topi di atas kepala
-    accEl.style.left = '50%';
-    accEl.style.top = isPeta ? '-14%' : '-38%';
-    accEl.style.transform = 'translateX(-50%) rotate(-8deg)';
-    accEl.style.fontSize = isPeta ? '2rem' : '2.1rem';
-  } else if (accId === 'crown') {
-    // Mahkota pas di atas kepala
-    accEl.style.left = '50%';
-    accEl.style.top = isPeta ? '-12%' : '-36%';
-    accEl.style.transform = 'translateX(-50%)';
-    accEl.style.fontSize = isPeta ? '1.85rem' : '1.95rem';
-  } else if (accId === 'helmet') {
-    // Helm di atas kepala
-    accEl.style.left = '50%';
-    accEl.style.top = isPeta ? '-14%' : '-36%';
-    accEl.style.transform = 'translateX(-50%)';
-    accEl.style.fontSize = isPeta ? '2rem' : '2.1rem';
-  } else if (accId === 'glasses') {
-    // Kacamata pas di posisi mata
-    accEl.style.left = '50%';
-    accEl.style.top = isPeta ? '36%' : '26%';
-    accEl.style.transform = 'translateX(-50%)';
-    accEl.style.fontSize = isPeta ? '1.8rem' : '1.9rem';
-  } else if (accId === 'star') {
-    // Bintang di pinggir kanan atas
-    accEl.style.right = isPeta ? '-4%' : '-14px';
-    accEl.style.top = isPeta ? '-4%' : '-12px';
-    accEl.style.fontSize = isPeta ? '1.5rem' : '1.5rem';
-  } else {
+
+  const isPeta = scale === 'peta';
+  const pid = (petId === 'robot' || petId === 'dragon') ? petId : 'cat';
+
+  // Koordinat presisi per spesies (cat / robot / dragon)
+  // Kontainer 'garasi' membungkus emoji text-5xl (48px) langsung;
+  // Kontainer 'peta' berupa kotak 96x96px dengan emoji di tengah.
+  const MAP = {
+    garasi: {
+      cap: {
+        cat:    { left: '50%', top: '-28%', size: '1.95rem', tr: 'translateX(-50%) rotate(-8deg)' },
+        robot:  { left: '50%', top: '-22%', size: '1.90rem', tr: 'translateX(-50%) rotate(-6deg)' },
+        dragon: { left: '34%', top: '-22%', size: '1.55rem', tr: 'translateX(-50%) rotate(-8deg)' }
+      },
+      crown: {
+        cat:    { left: '50%', top: '-26%', size: '1.75rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '-20%', size: '1.75rem', tr: 'translateX(-50%)' },
+        dragon: { left: '34%', top: '-20%', size: '1.40rem', tr: 'translateX(-50%)' }
+      },
+      helmet: {
+        cat:    { left: '50%', top: '-26%', size: '1.95rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '-20%', size: '1.90rem', tr: 'translateX(-50%)' },
+        dragon: { left: '34%', top: '-20%', size: '1.55rem', tr: 'translateX(-50%)' }
+      },
+      glasses: {
+        cat:    { left: '50%', top: '26%',  size: '1.75rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '20%',  size: '1.75rem', tr: 'translateX(-50%)' },
+        dragon: { left: '28%', top: '12%',  size: '1.05rem', tr: 'translateX(-50%)' }
+      },
+      star: {
+        cat:    { right: '-14px', top: '-12px', size: '1.45rem', tr: '' },
+        robot:  { right: '-14px', top: '-12px', size: '1.45rem', tr: '' },
+        dragon: { right: '-14px', top: '-12px', size: '1.45rem', tr: '' }
+      }
+    },
+    peta: {
+      cap: {
+        cat:    { left: '50%', top: '-4%',  size: '1.95rem', tr: 'translateX(-50%) rotate(-8deg)' },
+        robot:  { left: '50%', top: '0%',   size: '1.90rem', tr: 'translateX(-50%) rotate(-6deg)' },
+        dragon: { left: '41%', top: '2%',   size: '1.55rem', tr: 'translateX(-50%) rotate(-8deg)' }
+      },
+      crown: {
+        cat:    { left: '50%', top: '-2%',  size: '1.75rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '2%',   size: '1.75rem', tr: 'translateX(-50%)' },
+        dragon: { left: '41%', top: '4%',   size: '1.40rem', tr: 'translateX(-50%)' }
+      },
+      helmet: {
+        cat:    { left: '50%', top: '-2%',  size: '1.95rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '2%',   size: '1.90rem', tr: 'translateX(-50%)' },
+        dragon: { left: '41%', top: '4%',   size: '1.55rem', tr: 'translateX(-50%)' }
+      },
+      glasses: {
+        cat:    { left: '50%', top: '34%',  size: '1.75rem', tr: 'translateX(-50%)' },
+        robot:  { left: '50%', top: '30%',  size: '1.75rem', tr: 'translateX(-50%)' },
+        dragon: { left: '38%', top: '24%',  size: '1.05rem', tr: 'translateX(-50%)' }
+      },
+      star: {
+        cat:    { right: '-4%', top: '-4%', size: '1.45rem', tr: '' },
+        robot:  { right: '-4%', top: '-4%', size: '1.45rem', tr: '' },
+        dragon: { right: '-4%', top: '-4%', size: '1.45rem', tr: '' }
+      }
+    }
+  };
+
+  const cfg = (MAP[isPeta ? 'peta' : 'garasi'][accId] || {})[pid];
+  if (!cfg) {
     accEl.style.right = '-6px';
     accEl.style.top = '-6px';
+    return;
   }
+  if (cfg.left !== undefined) accEl.style.left = cfg.left;
+  if (cfg.right !== undefined) accEl.style.right = cfg.right;
+  if (cfg.top !== undefined) accEl.style.top = cfg.top;
+  if (cfg.size) accEl.style.fontSize = cfg.size;
+  if (cfg.tr) accEl.style.transform = cfg.tr;
 }
