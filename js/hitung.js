@@ -1,6 +1,6 @@
 'use strict';
 // =========================================================================
-// 12. TAB 4 — HITUNG ROKET (5 ANIMATED PLANETS + CUSTOM ROCKET!)
+// 12. TAB 4 — HITUNG ROKET (8 ANIMATED PLANETS + CUSTOM ROCKET!)
 // =========================================================================
 const planetCanvas = document.getElementById('planet-launch-canvas');
 const pCtx = planetCanvas.getContext('2d');
@@ -87,7 +87,7 @@ function drawPlanetScene(dt) {
     pCtx.strokeStyle = '#E07A68'; pCtx.lineWidth = 3; pCtx.beginPath(); pCtx.moveTo(l1, h * 0.25); pCtx.lineTo(l1 + 26, h * 0.29); pCtx.stroke();
     pCtx.strokeStyle = '#7CC4E0'; pCtx.beginPath(); pCtx.moveTo(l2, h * 0.36); pCtx.lineTo(l2 - 26, h * 0.32); pCtx.stroke();
     pCtx.fillStyle = '#4A4454'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.lineTo(w * 0.22, h * 0.75); pCtx.lineTo(w * 0.78, h * 0.76); pCtx.lineTo(w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-  } else {
+  } else if (planet.id === 'crystal') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#222B45'); sky.addColorStop(0.6, '#3C5473'); sky.addColorStop(1, '#585175');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
@@ -96,6 +96,39 @@ function drawPlanetScene(dt) {
       pCtx.beginPath(); for (let x = 0; x <= w; x += 14) { const y = h * (0.20 + a * 0.12) + Math.sin(x * 0.025 + t * 1.4 + a) * 14; if (x === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y); } pCtx.stroke();
     }
     pCtx.fillStyle = '#4B446B'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+  } else if (planet.id === 'candy') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#F4C2D0'); sky.addColorStop(0.6, '#FCE4EC'); sky.addColorStop(1, '#E89EB4');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = 'rgba(255,250,245,0.78)';
+    for (let i = 0; i < 3; i++) {
+      const cx = ((t * (10 + i * 4) + i * 110) % (w + 90)) - 45, cy = h * (0.18 + i * 0.10);
+      pCtx.beginPath(); pCtx.arc(cx, cy, 18, 0, Math.PI * 2); pCtx.arc(cx + 16, cy - 5, 22, 0, Math.PI * 2); pCtx.arc(cx + 34, cy, 15, 0, Math.PI * 2); pCtx.fill();
+    }
+    pCtx.fillStyle = '#D995A5';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.28, h * 0.68, w * 0.55, h * 0.78); pCtx.quadraticCurveTo(w * 0.80, h * 0.66, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+  } else if (planet.id === 'ice') {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#4E7A9B'); sky.addColorStop(0.6, '#A8D2EB'); sky.addColorStop(1, '#DCEEF8');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = '#99CBE8';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.78); pCtx.lineTo(w * 0.22, h * 0.56); pCtx.lineTo(w * 0.42, h * 0.78); pCtx.lineTo(w * 0.68, h * 0.52); pCtx.lineTo(w * 0.88, h * 0.78); pCtx.lineTo(w, h * 0.74); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = '#F7FBFE';
+    for (let i = 0; i < 14; i++) {
+      const sx = ((i * 39 + t * 18) % (w + 20)) - 10, sy = ((i * 51 + t * (28 + (i % 3) * 8)) % (h * 0.85));
+      pCtx.beginPath(); pCtx.arc(sx, sy, 2.2 + (i % 2), 0, Math.PI * 2); pCtx.fill();
+    }
+  } else {
+    const sky = pCtx.createLinearGradient(0, 0, 0, h);
+    sky.addColorStop(0, '#8BA9D0'); sky.addColorStop(0.6, '#EFEAE1'); sky.addColorStop(1, '#E6D6E8');
+    pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
+    const cols = ['#D97766', '#E6C567', '#7EA886', '#6FA3C7', '#9B89B3'];
+    cols.forEach((c, ci) => {
+      pCtx.strokeStyle = c; pCtx.lineWidth = 7; pCtx.lineCap = 'round';
+      pCtx.beginPath(); pCtx.arc(w * 0.5, h * 0.82, h * (0.48 - ci * 0.045), Math.PI, 0); pCtx.stroke();
+    });
+    pCtx.fillStyle = 'rgba(255,254,250,0.9)';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.25, h * 0.72, w * 0.5, h * 0.80); pCtx.quadraticCurveTo(w * 0.75, h * 0.72, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
   }
 
   const fuel = Math.min(5, state.mathFuel);

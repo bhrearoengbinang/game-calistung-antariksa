@@ -160,7 +160,7 @@
     </header>
 
     <!-- Main 6-Tab Navigation (Big Icon-First Tactile Tabs) -->
-    <nav class="grid grid-cols-3 sm:grid-cols-6 gap-2" aria-label="Pilih Permainan">
+    <nav class="grid grid-cols-3 sm:grid-cols-7 gap-2" aria-label="Pilih Permainan">
       <button data-tab="peta" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
         <span class="text-2xl leading-none">🗺️</span><span>Peta</span>
       </button>
@@ -175,6 +175,9 @@
       </button>
       <button data-tab="galaksi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
         <span class="text-2xl leading-none">🌌</span><span>Galaksi</span>
+      </button>
+      <button data-tab="main" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
+        <span class="text-2xl leading-none">🎮</span><span>Main</span>
       </button>
       <button data-tab="garasi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] px-2 py-2 sm:py-2.5 flex flex-col items-center justify-center gap-0.5 text-xs font-bold">
         <span class="text-2xl leading-none">🏆</span><span>Garasi</span>
@@ -239,10 +242,10 @@
       <!-- 5-Planet Illustrated World Map -->
       <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2">
-          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">🪐 <span>Peta 5 Planet</span></h3>
-          <span id="peta-planet-progress" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)]" style="background: rgba(111, 163, 199, 0.18);">Planet 1 / 5</span>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">🪐 <span>Peta 8 Planet</span></h3>
+          <span id="peta-planet-progress" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)]" style="background: rgba(111, 163, 199, 0.18);">Planet 1 / 8</span>
         </div>
-        <div id="world-map-grid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        <div id="world-map-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
 
       <!-- Visual-First Main Quest Board (3 Big Illustrated Quests!) -->
@@ -865,6 +868,41 @@
     </section>
 
     <!-- =========================================================
+         TAB 7: ARENA MINI-GAME (JEMBATAN, TIMBANG, PUZZLE)
+         ========================================================= -->
+    <section id="tab-main" class="tab-panel hidden space-y-3">
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2">
+        <button data-mini="jembatan" type="button" class="mini-tab-btn game-btn px-3.5 py-2 rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold">🌉 Jembatan Bintang</button>
+        <button data-mini="timbang" type="button" class="mini-tab-btn game-btn px-3.5 py-2 rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold">⚖️ Timbang Kargo</button>
+        <button data-mini="puzzle" type="button" class="mini-tab-btn game-btn px-3.5 py-2 rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold">🧩 Puzzle Roket</button>
+      </div>
+
+      <div id="mini-jembatan" class="mini-panel game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-4 text-center">
+        <h2 class="text-lg sm:text-xl font-bold">🌉 Sambung Pola Jembatan Bintang</h2>
+        <div id="bridge-pattern-row" class="flex flex-wrap items-center justify-center gap-2.5"></div>
+        <div id="bridge-choices" class="flex flex-wrap items-center justify-center gap-3 pt-2"></div>
+        <p id="bridge-feedback" class="text-sm font-bold min-h-[24px] text-[var(--muted-foreground)]"></p>
+      </div>
+
+      <div id="mini-timbang" class="mini-panel hidden game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-4 text-center">
+        <h2 id="scale-prompt" class="text-lg sm:text-xl font-bold">Mana yang lebih BANYAK?</h2>
+        <div class="grid grid-cols-2 gap-3 w-full max-w-lg">
+          <button id="scale-box-left" type="button" class="game-btn min-h-[140px] rounded-2xl border-2 border-[var(--border)] p-4 flex items-center justify-center bg-[var(--background)]"></button>
+          <button id="scale-box-right" type="button" class="game-btn min-h-[140px] rounded-2xl border-2 border-[var(--border)] p-4 flex items-center justify-center bg-[var(--background)]"></button>
+        </div>
+        <p id="scale-feedback" class="text-sm font-bold min-h-[24px] text-[var(--muted-foreground)]"></p>
+      </div>
+
+      <div id="mini-puzzle" class="mini-panel hidden game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-6 flex flex-col items-center gap-4 text-center">
+        <h2 class="text-lg sm:text-xl font-bold">🧩 Rakit Bentuk Geometri Roket</h2>
+        <div id="puzzle-svg-wrap" class="rounded-2xl border-2 border-[var(--border)] p-3 bg-[var(--background)]"></div>
+        <div id="puzzle-tray" class="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full max-w-xl"></div>
+        <p id="puzzle-feedback" class="text-sm font-bold min-h-[24px] text-[var(--muted-foreground)]"></p>
+        <button id="puzzle-reset-btn" type="button" class="game-btn px-4 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">↺ Ulang Puzzle</button>
+      </div>
+    </section>
+
+    <!-- =========================================================
          TREASURE CHEST REWARD MODAL (SOLID OPAQUE)
          ========================================================= -->
     <div id="chest-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
@@ -957,6 +995,7 @@
   <script src="./js/hitung.js"></script>
   <script src="./js/galaksi.js"></script>
   <script src="./js/garasi.js"></script>
+  <script src="./js/mini.js"></script>
   <script src="./js/init.js"></script>
 </body>
 </html>

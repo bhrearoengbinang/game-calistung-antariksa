@@ -123,4 +123,5 @@ setGalTool('draw');
 renderStory();
 renderGarasi();
 renderAchievements();
+if (typeof renderArcadeHub === 'function') renderArcadeHub();
 switchTab('peta');

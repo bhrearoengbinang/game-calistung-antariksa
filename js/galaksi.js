@@ -19,6 +19,9 @@ const GALAXY_BGS = [
   { id: 'ocean',    label: 'Danau',  reqPlanet: 1, top: '#5D84A3', bottom: '#2B536E', star: 'rgba(220,242,255,0.45)', ground: '#376787' },
   { id: 'mars',     label: 'Mars',   reqPlanet: 2, top: '#784E4E', bottom: '#C6745D', star: 'rgba(255,235,215,0.45)', ground: '#A85745' },
   { id: 'twilight', label: 'Nebula', reqPlanet: 3, top: '#43506C', bottom: '#8E7B9C', star: 'rgba(255,248,225,0.65)' },
+  { id: 'candy',    label: 'Permen', reqPlanet: 5, top: '#F4C2D0', bottom: '#E89EB4', star: 'rgba(255,250,245,0.75)', ground: '#D995A5' },
+  { id: 'ice',      label: 'Salju',  reqPlanet: 6, top: '#4E7A9B', bottom: '#A8D2EB', star: 'rgba(255,255,255,0.85)', ground: '#DCEEF8' },
+  { id: 'rainbow',  label: 'Istana', reqPlanet: 7, top: '#8BA9D0', bottom: '#EFEAE1', star: 'rgba(230,197,103,0.75)', ground: '#E6D6E8' },
   { id: 'paper',    label: 'Kertas', reqPlanet: 0, top: '#F7F3EA', bottom: '#EFE9DC', star: 'rgba(111,163,199,0.32)' }
 ];
 const BG_STARS = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 37 + 13) % 97) / 100, y: ((i * 53 + 7) % 68) / 100, r: 1.2 + (i % 3) * 0.9 }));
@@ -207,7 +210,7 @@ document.getElementById('gal-save-btn').addEventListener('click', () => {
 });
 
 const STORY_WHO = [{ label: '🧑‍🚀 As-tro-not', plain: 'Astronot' }, { label: '🐱 Ku-cing As-tro-not', plain: 'Kucing Astronot' }, { label: '🤖 Ro-bot Mi-ni', plain: 'Robot Mini' }, { label: '👾 A-li-en Ra-mah', plain: 'Alien Ramah' }, { label: '🐉 Na-ga Ang-ka-sa', plain: 'Naga Angkasa' }];
-const STORY_WHERE = [{ label: '🌿 Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' }, { label: '🌊 Da-nau Mon-ster', plain: 'Danau Monster Laut' }, { label: '🔴 Pla-net Mars', plain: 'Planet Mars' }, { label: '🪐 Pla-net Cin-cin', plain: 'Planet Cincin' }, { label: '💎 Pla-net Kris-tal', plain: 'Planet Kristal' }];
+const STORY_WHERE = [{ label: '🌿 Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' }, { label: '🌊 Da-nau Mon-ster', plain: 'Danau Monster Laut' }, { label: '🔴 Pla-net Mars', plain: 'Planet Mars' }, { label: '🪐 Pla-net Cin-cin', plain: 'Planet Cincin' }, { label: '💎 Pla-net Kris-tal', plain: 'Planet Kristal' }, { label: '🍭 Pu-lau Per-men', plain: 'Pulau Awan Permen' }, { label: '❄️ Ku-tub Es', plain: 'Kutub Es Bintang' }, { label: '🌈 Is-ta-na Pe-la-ngi', plain: 'Istana Awan Pelangi' }];
 const STORY_DO = [{ label: '☄️ me-nge-jar ko-met', plain: 'mengejar komet' }, { label: '🎨 me-war-nai bin-tang', plain: 'mewarnai bintang' }, { label: '🚀 ka-bur da-ri la-ser', plain: 'kabur dari sinar laser' }, { label: '🐙 ber-te-man gu-ri-ta', plain: 'berteman dengan gurita planet' }];
 let storyIdx = { who: 0, where: 0, do: 0 };
 const getStorySpoken = () => `${STORY_WHO[storyIdx.who].plain} pergi ke ${STORY_WHERE[storyIdx.where].plain} untuk ${STORY_DO[storyIdx.do].plain}.`;

@@ -72,30 +72,36 @@ const PET_SPECIES = [
 ];
 
 const PET_ACCESSORIES = [
-  { id: 'none',   emoji: '',   name: 'Polos',    cost: 0 },
-  { id: 'cap',    emoji: '🧢', name: 'Topi',     cost: 3 },
-  { id: 'star',   emoji: '🌟', name: 'Bintang',  cost: 6 },
-  { id: 'crown',  emoji: '👑', name: 'Mahkota',  cost: 10 }
+  { id: 'none',    emoji: '',   name: 'Polos',       cost: 0 },
+  { id: 'cap',     emoji: '🧢', name: 'Topi',        cost: 3 },
+  { id: 'glasses', emoji: '🕶️', name: 'Kacamata',    cost: 4 },
+  { id: 'star',    emoji: '🌟', name: 'Bintang',     cost: 6 },
+  { id: 'crown',   emoji: '👑', name: 'Mahkota',     cost: 10 },
+  { id: 'helmet',  emoji: '🪖', name: 'Helm Kosmik', cost: 12 }
 ];
 
 const ROCKET_BODIES = [
-  { id: 'cream',  name: 'Krem',   hex: '#F5F1E8', nose: '#D97766', cost: 0 },
-  { id: 'sky',    name: 'Biru',   hex: '#DCEAF4', nose: '#5D90B5', cost: 3 },
-  { id: 'mars',   name: 'Mars',   hex: '#F4DFD8', nose: '#C96352', cost: 6 },
-  { id: 'nebula', name: 'Nebula', hex: '#E9E2F2', nose: '#8772A3', cost: 9 },
-  { id: 'gold',   name: 'Emas',   hex: '#F7EBC6', nose: '#D1A447', cost: 14 }
+  { id: 'cream',    name: 'Krem',   hex: '#F5F1E8', nose: '#D97766', cost: 0 },
+  { id: 'sky',      name: 'Biru',   hex: '#DCEAF4', nose: '#5D90B5', cost: 3 },
+  { id: 'mint',     name: 'Mint',   hex: '#DCEFE3', nose: '#5B8C68', cost: 5 },
+  { id: 'mars',     name: 'Mars',   hex: '#F4DFD8', nose: '#C96352', cost: 6 },
+  { id: 'nebula',   name: 'Nebula', hex: '#E9E2F2', nose: '#8772A3', cost: 9 },
+  { id: 'gold',     name: 'Emas',   hex: '#F7EBC6', nose: '#D1A447', cost: 14 },
+  { id: 'obsidian', name: 'Komet',  hex: '#CFD6E0', nose: '#4A5C7A', cost: 16 }
 ];
 
 const ROCKET_WINGS = [
-  { id: 'classic', name: 'Sayap Biasa', icon: '🪽', cost: 0 },
-  { id: 'turbo',   name: 'Sayap Turbo', icon: '⚡', cost: 5 },
-  { id: 'star',    name: 'Sayap Bintang', icon: '🌟', cost: 10 }
+  { id: 'classic', name: 'Sayap Biasa',   icon: '🪽', cost: 0 },
+  { id: 'turbo',   name: 'Sayap Turbo',   icon: '⚡', cost: 5 },
+  { id: 'star',    name: 'Sayap Bintang', icon: '🌟', cost: 10 },
+  { id: 'crystal', name: 'Sayap Kristal', icon: '💎', cost: 13 }
 ];
 
 const ROCKET_FLAMES = [
   { id: 'orange',  name: 'Api Oranye',  icon: '🔥', cost: 0 },
   { id: 'blue',    name: 'Api Plasma',  icon: '💠', cost: 4 },
-  { id: 'rainbow', name: 'Api Pelangi', icon: '🌈', cost: 8 }
+  { id: 'rainbow', name: 'Api Pelangi', icon: '🌈', cost: 8 },
+  { id: 'galaxy',  name: 'Api Galaksi', icon: '✨', cost: 12 }
 ];
 
 const LEVELS = [
@@ -103,7 +109,9 @@ const LEVELS = [
   { lv: 2, minStars: 5,  title: 'Penjelajah Muda' },
   { lv: 3, minStars: 12, title: 'Kapten Roket' },
   { lv: 4, minStars: 22, title: 'Pahlawan Galaksi' },
-  { lv: 5, minStars: 35, title: 'Legenda Antariksa' }
+  { lv: 5, minStars: 35, title: 'Legenda Antariksa' },
+  { lv: 6, minStars: 50, title: 'Master Kosmos' },
+  { lv: 7, minStars: 70, title: 'Raja Galaksi' }
 ];
 
 const ACHIEVEMENTS = [
@@ -118,7 +126,11 @@ const ACHIEVEMENTS = [
   { id: 'math_5',       icon: '🔢', title: 'Ahli Berhitung',    desc: 'Jawab 5 soal Hitung Roket',           check: s => s.stats.mathCount >= 5 },
   { id: 'planet_ocean', icon: '🌊', title: 'Penjelajah Danau',  desc: 'Mendarat di Planet Danau Monster',    check: s => s.maxPlanetReached >= 1 },
   { id: 'planet_war',   icon: '⚡', title: 'Pahlawan Galaksi',  desc: 'Mendarat di Zona Perang Galaksi',     check: s => s.maxPlanetReached >= 3 },
-  { id: 'planet_crys',  icon: '💎', title: 'Legenda Kristal',   desc: 'Mendarat di Planet Kristal Aurora',   check: s => s.maxPlanetReached >= 4 }
+  { id: 'planet_crys',  icon: '💎', title: 'Legenda Kristal',   desc: 'Mendarat di Planet Kristal Aurora',   check: s => s.maxPlanetReached >= 4 },
+  { id: 'bridge_5',     icon: '🌉', title: 'Arsitek Bintang',   desc: 'Sambung 5 Jembatan Bintang',          check: s => (s.stats.bridgeWins || 0) >= 5 },
+  { id: 'scale_5',      icon: '⚖️', title: 'Penimbang Ulung',   desc: 'Benar 5× di Timbang Kargo',           check: s => (s.stats.scaleWins || 0) >= 5 },
+  { id: 'puzzle_3',     icon: '🧩', title: 'Montir Roket',      desc: 'Susun 3 Puzzle Roket lengkap',        check: s => (s.stats.puzzleWins || 0) >= 3 },
+  { id: 'planet_nebula',icon: '👑', title: 'Penakluk 8 Planet', desc: 'Tiba di Planet Istana Awan Pelangi',  check: s => s.maxPlanetReached >= 7 }
 ];
 
 const PLANETS = [
@@ -141,7 +153,19 @@ const PLANETS = [
   { id: 'crystal', icon: '💎', short: 'Kristal', title: 'Planet 5: Planet Kristal Aurora',
     rewardText: 'Hadiah Peti Harta Karun Emas!',
     desc: 'Hore! Kita selamat tiba di Planet Kristal yang indah dengan cahaya aurora!',
-    arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kristal Aurora!' }
+    arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kristal Aurora!' },
+  { id: 'candy', icon: '🍭', short: 'Permen', title: 'Planet 6: Pulau Awan Permen',
+    rewardText: 'Bonus +3 🪙 Koin Bintang!',
+    desc: 'Awan lembut berwarna merah muda dan gunung permen raksasa!',
+    arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Pulau Awan Permen!' },
+  { id: 'ice', icon: '❄️', short: 'Salju', title: 'Planet 7: Kutub Es Bintang',
+    rewardText: 'Hadiah Peti Kristal Dingin!',
+    desc: 'Salju berkilau dan danau es yang bisa dipantuli cahaya bintang!',
+    arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kutub Es Bintang!' },
+  { id: 'rainbow', icon: '🌈', short: 'Istana', title: 'Planet 8: Istana Awan Pelangi',
+    rewardText: 'Mahkota Penakluk 8 Planet!',
+    desc: 'Puncak petualangan! Istana megah di atas jembatan pelangi!',
+    arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Istana Awan Pelangi!' }
 ];
 
 function makeStickerSVG(body) {
@@ -218,7 +242,7 @@ const DEFAULT_STATE = {
   rocketFlame: 'orange',
   ownedFlames: ['orange'],
   // Stats & Planet Progression
-  stats: { readCount: 0, mathCount: 0, meteorHits: 0, bestCombo: 0 },
+  stats: { readCount: 0, mathCount: 0, meteorHits: 0, bestCombo: 0, bridgeWins: 0, scaleWins: 0, puzzleWins: 0 },
   mathFuel: 0,
   planetIdx: 0,
   maxPlanetReached: 0
@@ -635,6 +659,7 @@ function switchTab(tab) {
     if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
     if (tab === 'hitung') resizePlanetCanvas();
     if (tab === 'galaksi') resizeGalaxyCanvas();
+    if (tab === 'main') { if (typeof renderArcadeHub === 'function') renderArcadeHub(); }
     if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }
   });
 }
@@ -652,9 +677,15 @@ const PLANET_SVGS = [
   // 3: Zona Perang Galaksi
   `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#465578" stroke="#333B48" stroke-width="2.8"/><path d="M16 26 L48 42" stroke="#E6C567" stroke-width="3.2" stroke-linecap="round"/><path d="M20 44 L44 22" stroke="#7CC4E0" stroke-width="2.6" stroke-linecap="round"/><polygon points="32,18 35,26 43,27 37,32 39,40 32,36 25,40 27,32 21,27 29,26" fill="#E6C567" stroke="#333B48" stroke-width="1.6"/></svg>`,
   // 4: Planet Kristal Aurora
-  `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#9B89B3" stroke="#333B48" stroke-width="2.8"/><polygon points="32,12 40,28 32,46 24,28" fill="#A5C9E1" stroke="#333B48" stroke-width="2.2" stroke-linejoin="round"/><polygon points="20,26 26,34 21,46 16,36" fill="#E6C567" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/><polygon points="44,26 48,36 43,46 38,34" fill="#7EA886" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+  `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#9B89B3" stroke="#333B48" stroke-width="2.8"/><polygon points="32,12 40,28 32,46 24,28" fill="#A5C9E1" stroke="#333B48" stroke-width="2.2" stroke-linejoin="round"/><polygon points="20,26 26,34 21,46 16,36" fill="#E6C567" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/><polygon points="44,26 48,36 43,46 38,34" fill="#7EA886" stroke="#333B48" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  // 5: Pulau Awan Permen
+  `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#F0B6C5" stroke="#333B48" stroke-width="2.8"/><path d="M13 38 Q22 28 32 36 Q42 26 52 38 A21 21 0 0 1 13 38 Z" fill="#D995A5"/><circle cx="24" cy="24" r="4" fill="#FFFEFA" stroke="#333B48" stroke-width="2"/><circle cx="40" cy="22" r="3" fill="#E6C567"/></svg>`,
+  // 6: Kutub Es Bintang
+  `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#CFE8F5" stroke="#333B48" stroke-width="2.8"/><polygon points="20,44 30,22 38,44" fill="#99CBE8" stroke="#333B48" stroke-width="2" stroke-linejoin="round"/><polygon points="32,44 42,18 50,44" fill="#FFFEFA" stroke="#333B48" stroke-width="2" stroke-linejoin="round"/><circle cx="22" cy="20" r="2.5" fill="#FFFEFA"/></svg>`,
+  // 7: Istana Awan Pelangi
+  `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#EFEAE1" stroke="#333B48" stroke-width="2.8"/><path d="M16 42 A16 16 0 0 1 48 42" fill="none" stroke="#D97766" stroke-width="3.5" stroke-linecap="round"/><path d="M21 42 A11 11 0 0 1 43 42" fill="none" stroke="#E6C567" stroke-width="3.5" stroke-linecap="round"/><path d="M26 42 A6 6 0 0 1 38 42" fill="none" stroke="#6FA3C7" stroke-width="3.5" stroke-linecap="round"/><polygon points="32,12 34,17 39,18 35,21 36,26 32,23 28,26 29,21 25,18 30,17" fill="#E6C567"/></svg>`
 ];
-const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁'];
+const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁', '🪙', '❄️', '👑'];
 
 function makeIconPips(filled, total, onIcon, offIcon = '○') {
   let s = '';

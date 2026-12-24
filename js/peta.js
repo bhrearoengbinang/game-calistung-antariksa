@@ -135,6 +135,14 @@ function drawCustomRocket(ctx, x, y, scale, flameIntensity, animTime = 0, tilt =
         ctx.quadraticCurveTo(0, 22 + fl - ci * 5, 11 - ci * 2, 22);
         ctx.fillStyle = c; ctx.fill();
       });
+    } else if (state.rocketFlame === 'galaxy') {
+      const cols = ['#9B89B3', '#6FA3C7', '#E6C567'];
+      cols.forEach((c, ci) => {
+        ctx.beginPath();
+        ctx.moveTo(-10 + ci * 2, 22);
+        ctx.quadraticCurveTo(0, 22 + fl - ci * 4, 10 - ci * 2, 22);
+        ctx.fillStyle = c; ctx.fill();
+      });
     } else {
       const outer = state.rocketFlame === 'blue' ? '#5D90B5' : '#E09F5A';
       const inner = state.rocketFlame === 'blue' ? '#B8E0F5' : '#F7E08B';
