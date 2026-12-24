@@ -229,51 +229,59 @@ function newMathProblem(shouldSpeak = true) {
   document.getElementById('math-feedback').textContent = '';
 
   let prob = null, key = '';
-  for (let tries = 0; tries < 30; tries++) {
-    // Acak jumlah bilangan: 2, 3, atau 4 angka (tidak melulu 3-4 dan tidak selalu dekat 12)
-    const layersRoll = Math.random();
-    const layers = layersRoll < 0.30 ? 2 : (layersRoll < 0.70 ? 3 : 4);
+  for (let tries = 0; tries < 50; tries++) {
+    // Jarimatika: hasil akhir & nilai berjalan selalu di antara 0..9 (cukup 1-2 tangan),
+    // dengan rantai panjang 3..5 langkah supaya anak terbiasa buka-tutup jari!
+    const layers = 3 + Math.floor(Math.random() * 3); // 3, 4, atau 5 angka
     if (mathMode === 'add') {
-      const targetMax = [6, 8, 10, 12][Math.floor(Math.random() * 4)];
-      const nums = [];
-      let sum = 0;
-      for (let i = 0; i < layers; i++) {
-        const left = layers - 1 - i;
-        const remainMax = Math.min(6, targetMax - sum - left);
-        const n = 1 + Math.floor(Math.random() * Math.max(1, remainMax));
-        nums.push(n);
-        sum += n;
+      const ops = [];
+      const nums = [1 + Math.floor(Math.random() * 5)]; // mulai 1..5
+      let cur = nums[0];
+      for (let i = 1; i < layers; i++) {
+        const canAdd = cur < 9;
+        const canSub = cur > 1;
+        const doAdd = (canAdd && canSub) ? (Math.random() < 0.6) : canAdd;
+        if (doAdd) {
+          const n = 1 + Math.floor(Math.random() * Math.min(4, 9 - cur));
+          ops.push('+'); nums.push(n); cur += n;
+        } else {
+          const n = 1 + Math.floor(Math.random() * Math.min(4, cur));
+          ops.push('−'); nums.push(n); cur -= n;
+        }
       }
-      if (sum > 12 || sum < layers) continue;
-      key = `a:${nums.join('+')}`;
+      const exprText = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1]}  ${n}`).join('  ');
+      const spokenParts = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1] === '+' ? 'tambah' : 'kurang'}, ${n}`).join(', ');
+      key = `j:${exprText}`;
       prob = {
         type: 'add',
-        answer: sum,
+        answer: cur,
         nums,
-        op: '+',
-        story: `🔐 Kode Luncur:  ${nums.join('  +  ')}  =  ?`,
-        spoken: `Berapa kode peluncuran... ${nums.join(', tambah, ')}?`
+        ops,
+        story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
+        spoken: `Berapa kode peluncuran... ${spokenParts}?`
       };
     } else {
-      const start = 6 + Math.floor(Math.random() * 7); // 6..12
+      const start = 5 + Math.floor(Math.random() * 5); // 5..9
       const nums = [start];
+      const ops = [];
       let cur = start;
       for (let i = 1; i < layers; i++) {
-        const maxSub = Math.min(4, cur);
+        const maxSub = Math.min(3, cur);
         if (maxSub <= 0) break;
         const n = 1 + Math.floor(Math.random() * maxSub);
-        nums.push(n);
-        cur -= n;
+        ops.push('−'); nums.push(n); cur -= n;
       }
       if (nums.length < 3 || cur < 0) continue;
-      key = `s:${nums.join('-')}`;
+      const exprText = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1]}  ${n}`).join('  ');
+      const spokenParts = nums.map((n, i) => i === 0 ? `${n}` : `kurang, ${n}`).join(', ');
+      key = `s:${exprText}`;
       prob = {
         type: 'sub',
         answer: cur,
         nums,
-        op: '−',
-        story: `🔐 Kode Luncur:  ${nums.join('  −  ')}  =  ?`,
-        spoken: `Berapa kode peluncuran... ${nums.join(', kurang, ')}?`
+        ops,
+        story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
+        spoken: `Berapa kode peluncuran... ${spokenParts}?`
       };
     }
     if (key !== lastMathKey) break;
@@ -312,7 +320,7 @@ function renderMathVisuals() {
   mathProblem.nums.forEach((num, idx) => {
     if (idx > 0) {
       const opEl = document.createElement('span');
-      opEl.textContent = mathProblem.op;
+      opEl.textContent = (mathProblem.ops && mathProblem.ops[idx - 1]) ? mathProblem.ops[idx - 1] : mathProblem.op;
       opEl.style.color = '#E6C567';
       panel.appendChild(opEl);
     }
@@ -338,7 +346,7 @@ function renderMathVisuals() {
 function renderMathChoices() {
   const ans = mathProblem.answer;
   const wrap = document.getElementById('math-choices'); wrap.innerHTML = '';
-  pickMathChoices(ans, 0, 12, 4).forEach(num => {
+  pickMathChoices(ans, 0, 9, 4).forEach(num => {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'game-btn py-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] text-2xl sm:text-3xl font-bold tabular-nums hover:opacity-90';
     b.textContent = String(num); b.addEventListener('click', () => handleMathAnswer(num, b)); wrap.appendChild(b);
