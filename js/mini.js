@@ -203,7 +203,7 @@ function handleScalePick(side) {
     scaleLocked = true;
     if (box) box.style.borderColor = '#5B8C68';
     sfx.success();
-    fbEl.textContent = '✅ Benar sekali!';
+    fbEl.textContent = '✅ Hebat!';
     fbEl.style.color = '#5B8C68';
     state.stats.scaleWins = (state.stats.scaleWins || 0) + 1;
     awardMissionReward('Timbang Kargo', 1, 2);
@@ -216,7 +216,7 @@ function handleScalePick(side) {
       if (activeMiniGame === 'timbang') initTimbangGame();
     };
     scaleTimer = setTimeout(goNextScale, 1150);
-    speak('Benar sekali!', {
+    speak('Hebat!', {
       excited: true,
       onEnd: () => {
         if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
