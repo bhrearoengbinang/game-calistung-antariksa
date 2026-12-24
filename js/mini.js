@@ -3,12 +3,22 @@
 // 15. TAB 7 — ARENA MINI-GAME (JEMBATAN BINTANG, TIMBANG KARGO, PUZZLE)
 // =========================================================================
 let activeMiniGame = 'jembatan';
+let bridgeTimer = null;
+let scaleTimer = null;
+let puzzleTimer = null;
+
+function clearMiniTimers() {
+  if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+  if (scaleTimer)  { clearTimeout(scaleTimer);  scaleTimer = null; }
+  if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
+}
 
 function renderArcadeHub() {
   switchMiniGame(activeMiniGame);
 }
 
 function switchMiniGame(name) {
+  clearMiniTimers();
   activeMiniGame = name;
   document.querySelectorAll('.mini-panel').forEach(p => p.classList.add('hidden'));
   const target = document.getElementById(`mini-${name}`);
@@ -22,22 +32,34 @@ function switchMiniGame(name) {
 
   if (name === 'jembatan') initJembatanGame();
   if (name === 'timbang') initTimbangGame();
-  if (name === 'puzzle') initPuzzleGame();
+  if (name === 'puzzle') initPuzzleGame(true);
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 1: RAKIT JEMBATAN BINTANG (POLA WARNA & BENTUK)
+// MINI-GAME 1: RAKIT JEMBATAN BINTANG (POLA VARIATIF: ABAB, AAB, ABB, ABC, AABB)
 // -------------------------------------------------------------------------
 const BRIDGE_ITEMS = [
   { id: 'star_y',   icon: '⭐', name: 'Bintang Kuning', bg: '#F7EBC6' },
   { id: 'moon_b',   icon: '🌙', name: 'Bulan Biru',     bg: '#DCEAF4' },
   { id: 'planet_r', icon: '🪐', name: 'Planet Cincin',  bg: '#F4DFD8' },
   { id: 'heart_p',  icon: '💜', name: 'Hati Ungu',      bg: '#E9E2F2' },
-  { id: 'leaf_g',   icon: '🍀', name: 'Daun Hijau',     bg: '#DCEFE3' }
+  { id: 'leaf_g',   icon: '🍀', name: 'Daun Hijau',     bg: '#DCEFE3' },
+  { id: 'gem_c',    icon: '💎', name: 'Kristal Biru',   bg: '#CFE8F5' }
+];
+const BRIDGE_PATTERNS = [
+  { id: 'abab', make: (a, b) => [a, b, a, b, a, b],            label: 'Selang-seling' },
+  { id: 'aab',  make: (a, b) => [a, a, b, a, a, b],            label: 'Dua–Satu' },
+  { id: 'abb',  make: (a, b) => [a, b, b, a, b, b],            label: 'Satu–Dua' },
+  { id: 'abc',  make: (a, b, c) => [a, b, c, a, b, c],         label: 'Tiga Berulang' },
+  { id: 'aabb', make: (a, b) => [a, a, b, b, a, a],            label: 'Kembar Dua' }
 ];
 let bridgeAnswer = null;
+let bridgeLocked = false;
+let lastBridgePatternId = '';
 
 function initJembatanGame() {
+  if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+  bridgeLocked = false;
   const rowEl = document.getElementById('bridge-pattern-row');
   const choicesEl = document.getElementById('bridge-choices');
   const fbEl = document.getElementById('bridge-feedback');
@@ -45,30 +67,39 @@ function initJembatanGame() {
 
   const pool = [...BRIDGE_ITEMS].sort(() => Math.random() - 0.5);
   const a = pool[0], b = pool[1], c = pool[2];
-  const isABC = Math.random() < 0.35;
-  const seq = isABC ? [a, b, c, a, b] : [a, b, a, b, a];
-  bridgeAnswer = isABC ? c : b;
+
+  // Pick a pattern different from the previous round
+  const patPool = BRIDGE_PATTERNS.filter(p => p.id !== lastBridgePatternId);
+  const pat = patPool[Math.floor(Math.random() * patPool.length)];
+  lastBridgePatternId = pat.id;
+
+  const fullSeq = pat.make(a, b, c);
+  // Vary the missing slot position: end (index 5), index 4, or middle (index 3)
+  const possibleMissing = [fullSeq.length - 1, fullSeq.length - 2, 3];
+  const missIdx = possibleMissing[Math.floor(Math.random() * possibleMissing.length)];
+  bridgeAnswer = fullSeq[missIdx];
 
   rowEl.innerHTML = '';
-  seq.forEach(item => {
+  fullSeq.forEach((item, idx) => {
     const slot = document.createElement('div');
-    slot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-[var(--border)] flex items-center justify-center text-3xl shadow-sm';
-    slot.style.background = item.bg;
-    slot.textContent = item.icon;
+    if (idx === missIdx) {
+      slot.id = 'bridge-missing-slot';
+      slot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center text-2xl font-extrabold anim-float';
+      slot.style.borderColor = '#5D90B5';
+      slot.style.background = 'rgba(111, 163, 199, 0.12)';
+      slot.textContent = '❓';
+    } else {
+      slot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-[var(--border)] flex items-center justify-center text-3xl shadow-sm';
+      slot.style.background = item.bg;
+      slot.textContent = item.icon;
+    }
     rowEl.appendChild(slot);
   });
 
-  const qSlot = document.createElement('div');
-  qSlot.id = 'bridge-missing-slot';
-  qSlot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center text-2xl font-extrabold anim-float';
-  qSlot.style.borderColor = '#5D90B5';
-  qSlot.style.background = 'rgba(111, 163, 199, 0.12)';
-  qSlot.textContent = '❓';
-  rowEl.appendChild(qSlot);
-
+  // 3 choices (1 correct + 2 distractors)
   const opts = [bridgeAnswer, ...pool.filter(x => x.id !== bridgeAnswer.id).slice(0, 2)].sort(() => Math.random() - 0.5);
   choicesEl.innerHTML = '';
-  fbEl.textContent = 'Pilih gambar untuk menyambung jembatan!';
+  fbEl.textContent = `Pola: ${pat.label} · Lengkapi kotak ❓ ya!`;
   fbEl.style.color = 'var(--muted-foreground)';
 
   opts.forEach(opt => {
@@ -78,7 +109,9 @@ function initJembatanGame() {
     btn.style.background = opt.bg;
     btn.textContent = opt.icon;
     btn.addEventListener('click', () => {
+      if (bridgeLocked) return;
       if (opt.id === bridgeAnswer.id) {
+        bridgeLocked = true;
         const miss = document.getElementById('bridge-missing-slot');
         if (miss) {
           miss.textContent = opt.icon;
@@ -91,7 +124,22 @@ function initJembatanGame() {
         fbEl.style.color = '#5B8C68';
         state.stats.bridgeWins = (state.stats.bridgeWins || 0) + 1;
         awardMissionReward('Jembatan Bintang', 1, 2);
-        speak('Hebat, jembatan tersambung!', { excited: true, onEnd: () => setTimeout(initJembatanGame, 400) });
+
+        let advanced = false;
+        const goNext = () => {
+          if (advanced) return;
+          advanced = true;
+          if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+          if (activeMiniGame === 'jembatan') initJembatanGame();
+        };
+        bridgeTimer = setTimeout(goNext, 1150);
+        speak('Hebat!', {
+          excited: true,
+          onEnd: () => {
+            if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+            bridgeTimer = setTimeout(goNext, 250);
+          }
+        });
       } else {
         sfx.softNo();
         fbEl.textContent = 'Coba lihat lagi polanya ya!';
@@ -104,12 +152,13 @@ function initJembatanGame() {
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 2: TIMBANG KARGO PLANET (SUARA TIDAK TERPOTONG!)
+// MINI-GAME 2: TIMBANG KARGO PLANET (TRANSISI CEPAT ~1 DETIK)
 // -------------------------------------------------------------------------
 let scaleCorrectSide = 'left';
 let scaleLocked = false;
 
 function initTimbangGame() {
+  if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
   scaleLocked = false;
   const promptEl = document.getElementById('scale-prompt');
   const leftEl = document.getElementById('scale-box-left');
@@ -158,17 +207,21 @@ function handleScalePick(side) {
     fbEl.style.color = '#5B8C68';
     state.stats.scaleWins = (state.stats.scaleWins || 0) + 1;
     awardMissionReward('Timbang Kargo', 1, 2);
-    // Tunggu ucapan "Benar sekali!" selesai, dengan fallback timer agar tidak pernah nyangkut
+
     let scaleAdvanced = false;
     const goNextScale = () => {
       if (scaleAdvanced) return;
       scaleAdvanced = true;
-      initTimbangGame();
+      if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
+      if (activeMiniGame === 'timbang') initTimbangGame();
     };
-    const fallbackTimer = setTimeout(goNextScale, 2600);
+    scaleTimer = setTimeout(goNextScale, 1150);
     speak('Benar sekali!', {
       excited: true,
-      onEnd: () => { clearTimeout(fallbackTimer); setTimeout(goNextScale, 350); }
+      onEnd: () => {
+        if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
+        scaleTimer = setTimeout(goNextScale, 250);
+      }
     });
   } else {
     if (box) box.style.borderColor = '#C86455';
@@ -180,18 +233,18 @@ function handleScalePick(side) {
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 3: PUZZLE ANTARIKSA (DRAG-AND-DROP + BENTUK PENGECUH + 3 TEMA!)
+// MINI-GAME 3: PUZZLE ANTARIKSA (RANDOM + DRAG-DROP ANTI-SCROLL HP!)
 // -------------------------------------------------------------------------
 const SHAPE_SVGS = {
-  triangle:  col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,8 56,52 8,52" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  rect:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><rect x="12" y="10" width="40" height="44" rx="5" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  circle:    col => `<svg viewBox="0 0 64 64" width="46" height="46"><circle cx="32" cy="32" r="22" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  fin:       col => `<svg viewBox="0 0 64 64" width="46" height="46"><path d="M18 14 L52 40 L52 54 L18 46 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  dome:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><path d="M10 44 A22 22 0 0 1 54 44 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  star:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 39,24 58,26 43,39 48,58 32,48 16,58 21,39 6,26 25,24" fill="${col}" stroke="#2B3240" stroke-width="3" stroke-linejoin="round"/></svg>`,
-  diamond:   col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 54,32 32,58 10,32" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`
+  triangle:  col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,8 56,52 8,52" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  rect:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="12" y="10" width="40" height="44" rx="5" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  circle:    col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><circle cx="32" cy="32" r="22" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  fin:       col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M18 14 L52 40 L52 54 L18 46 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  dome:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M10 44 A22 22 0 0 1 54 44 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  star:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 39,24 58,26 43,39 48,58 32,48 16,58 21,39 6,26 25,24" fill="${col}" stroke="#2B3240" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  diamond:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,32 32,58 10,32" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`
 };
 
 const PUZZLE_TEMPLATES = [
@@ -240,10 +293,21 @@ const PUZZLE_TEMPLATES = [
   }
 ];
 
-let puzzleTemplateIdx = 0;
+let puzzleTemplateIdx = Math.floor(Math.random() * PUZZLE_TEMPLATES.length);
 let puzzlePlaced = new Set();
 
-function initPuzzleGame() {
+function pickRandomPuzzleIdx(excludeIdx = -1) {
+  if (PUZZLE_TEMPLATES.length <= 1) return 0;
+  let next = Math.floor(Math.random() * PUZZLE_TEMPLATES.length);
+  while (next === excludeIdx) {
+    next = Math.floor(Math.random() * PUZZLE_TEMPLATES.length);
+  }
+  return next;
+}
+
+function initPuzzleGame(randomize = false) {
+  if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
+  if (randomize) puzzleTemplateIdx = pickRandomPuzzleIdx(puzzleTemplateIdx);
   puzzlePlaced = new Set();
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const titleEl = document.querySelector('#mini-puzzle h2');
@@ -279,15 +343,18 @@ function renderPuzzleTray() {
   ].sort((a, b) => a.label.localeCompare(b.label));
 
   tray.innerHTML = '';
+  tray.style.touchAction = 'none';
   pieces.forEach(piece => {
     const done = piece.isReal && puzzlePlaced.has(piece.id);
     const el = document.createElement('div');
-    el.className = 'game-btn py-2 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 select-none touch-none transition';
+    el.className = 'game-btn py-2 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 select-none transition';
     el.style.borderColor = done ? '#5B8C68' : 'var(--border)';
     el.style.background = done ? 'rgba(126, 168, 134, 0.22)' : 'var(--card)';
     el.style.opacity = done ? '0.45' : '1';
     el.style.cursor = done ? 'default' : 'grab';
-    el.innerHTML = `${done ? '<span class="text-2xl">✅</span>' : SHAPE_SVGS[piece.shape](piece.color)}<span>${piece.label}</span>`;
+    el.style.touchAction = 'none';
+    el.style.webkitUserSelect = 'none';
+    el.innerHTML = `${done ? '<span class="text-2xl">✅</span>' : SHAPE_SVGS[piece.shape](piece.color)}<span style="pointer-events:none">${piece.label}</span>`;
 
     if (!done) attachPuzzleDrag(el, piece, tpl);
     tray.appendChild(el);
@@ -297,6 +364,9 @@ function renderPuzzleTray() {
 function attachPuzzleDrag(el, piece, tpl) {
   el.addEventListener('pointerdown', e => {
     e.preventDefault();
+    e.stopPropagation();
+    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+
     const ghost = document.createElement('div');
     ghost.innerHTML = SHAPE_SVGS[piece.shape](piece.color);
     const svgEl = ghost.querySelector('svg');
@@ -314,19 +384,32 @@ function attachPuzzleDrag(el, piece, tpl) {
     ghost.style.boxShadow = 'none';
     ghost.style.zIndex = '9999';
     ghost.style.pointerEvents = 'none';
+    ghost.style.touchAction = 'none';
     ghost.style.filter = 'drop-shadow(0 6px 8px rgba(35,43,56,0.25))';
     document.body.appendChild(ghost);
 
+    // Block page scrolling on mobile while dragging
+    function preventTouchScroll(ev) { ev.preventDefault(); }
     function onMove(ev) {
+      ev.preventDefault();
       ghost.style.left = `${ev.clientX - 34}px`;
       ghost.style.top = `${ev.clientY - 34}px`;
     }
 
-    function onUp(ev) {
+    function cleanup() {
+      document.removeEventListener('touchmove', preventTouchScroll, { passive: false });
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
       ghost.remove();
+    }
 
+    function onCancel() {
+      cleanup();
+    }
+
+    function onUp(ev) {
+      cleanup();
       const dropWrap = document.getElementById('puzzle-svg-wrap');
       if (!dropWrap) return;
       const r = dropWrap.getBoundingClientRect();
@@ -344,10 +427,21 @@ function attachPuzzleDrag(el, piece, tpl) {
           sfx.launch();
           state.stats.puzzleWins = (state.stats.puzzleWins || 0) + 1;
           awardMissionReward('Puzzle Antariksa', 1, 2);
-          puzzleTemplateIdx = (puzzleTemplateIdx + 1) % PUZZLE_TEMPLATES.length;
+
+          let advanced = false;
+          const goNextPuzzle = () => {
+            if (advanced) return;
+            advanced = true;
+            if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
+            if (activeMiniGame === 'puzzle') initPuzzleGame(true);
+          };
+          puzzleTimer = setTimeout(goNextPuzzle, 1800);
           speak('Keren sekali, semua bentuk terpasang!', {
             excited: true,
-            onEnd: () => { setTimeout(initPuzzleGame, 700); }
+            onEnd: () => {
+              if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
+              puzzleTimer = setTimeout(goNextPuzzle, 350);
+            }
           });
         } else if (fbEl) {
           fbEl.textContent = `✅ Pas! ${piece.label} terpasang!`;
@@ -365,8 +459,10 @@ function attachPuzzleDrag(el, piece, tpl) {
       }
     }
 
-    document.addEventListener('pointermove', onMove);
+    document.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    document.addEventListener('pointermove', onMove, { passive: false });
     document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
   });
 }
 
@@ -379,5 +475,5 @@ document.addEventListener('DOMContentLoaded', () => {
   const retryBtn = document.getElementById('puzzle-reset-btn');
   if (leftBtn) leftBtn.addEventListener('click', () => handleScalePick('left'));
   if (rightBtn) rightBtn.addEventListener('click', () => handleScalePick('right'));
-  if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); puzzleTemplateIdx = (puzzleTemplateIdx + 1) % PUZZLE_TEMPLATES.length; initPuzzleGame(); });
+  if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); initPuzzleGame(true); });
 });
