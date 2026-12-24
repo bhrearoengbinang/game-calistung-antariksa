@@ -282,7 +282,7 @@ function newMathProblem(shouldSpeak = true) {
   mathProblem = prob;
   document.getElementById('math-story').textContent = mathProblem.story;
   renderMathVisuals(); renderMathChoices();
-  if (shouldSpeak && activeTab === 'hitung') speak(mathProblem.spoken, { rate: 0.78 });
+  if (shouldSpeak && activeTab === 'hitung') speak(mathProblem.spoken, { rate: 0.86 });
 }
 function createCountableItem(emoji, faded = false) {
   const btn = document.createElement('button'); btn.type = 'button';
@@ -370,7 +370,7 @@ function handleMathAnswer(num, btn) {
   }
 }
 document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
-document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken, { rate: 0.78 }); });
+document.getElementById('math-speak-btn').addEventListener('click', () => { if (mathProblem) speak(mathProblem.spoken, { rate: 0.86 }); });
 document.getElementById('math-new-btn').addEventListener('click', () => { sfx.pop(); newMathProblem(true); });
 
 const mathStartBtn = document.getElementById('math-start-btn');

@@ -226,6 +226,7 @@ const DEFAULT_STATE = {
   chestsReady: 0,
   chestStarCounter: 0,
   voiceEnabled: true,
+  voiceMode: 'tts',
   unlockAll: false,
   unlockedColors: ['sky', 'honey', 'coral'],
   unlockedStickers: INITIAL_STICKERS.slice(),
@@ -415,9 +416,52 @@ function normalizeIndonesianSpeech(text) {
   return out;
 }
 
+function playMp3Sequence(files, onEnd) {
+  stopNumAudio();
+  const list = files.filter(Boolean);
+  if (!list.length) { if (typeof onEnd === 'function') setTimeout(onEnd, 350); return; }
+  let i = 0;
+  function next() {
+    if (i >= list.length || !state.voiceEnabled) {
+      activeNumAudio = null;
+      if (typeof onEnd === 'function') onEnd();
+      return;
+    }
+    const src = list[i++];
+    const audio = new Audio(src);
+    activeNumAudio = audio;
+    audio.onended = () => setTimeout(next, 120);
+    audio.onerror = () => next();
+    const p = audio.play();
+    if (p && typeof p.catch === 'function') p.catch(() => next());
+  }
+  next();
+}
+
+function speakViaBundledMp3(text, opts = {}) {
+  const lower = String(text || '').toLowerCase();
+  const files = [];
+  // Extract numbers 1..10 present in text (e.g. "Berapa kode peluncuran... 2, tambah, 3?")
+  const nums = lower.match(/\b([1-9]|10)\b/g);
+  if (nums && nums.length > 0 && /kode peluncuran|tambah|kurang/.test(lower)) {
+    nums.forEach(n => files.push(`./audio/num/${n}.mp3`));
+    playMp3Sequence(files, opts.onEnd);
+    return;
+  }
+  // Fallback soft chime via Web Audio SFX so old tablets without TTS still give clear audio feedback
+  if (/\b(hor[eé]+|hebat|selamat|keren|benar|yey)\b/.test(lower)) sfx.success();
+  else if (/\b(kurang tepat|belum|coba|habis|salah)\b/.test(lower)) sfx.softNo();
+  else sfx.pop();
+  if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 650);
+}
+
 function speak(text, opts = {}) {
-  if (!state.voiceEnabled || !('speechSynthesis' in window)) {
-    if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 750);
+  if (!state.voiceEnabled) {
+    if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 450);
+    return;
+  }
+  if (state.voiceMode === 'mp3' || !('speechSynthesis' in window)) {
+    speakViaBundledMp3(text, opts);
     return;
   }
   try {
@@ -671,7 +715,7 @@ function switchTab(tab) {
     if (tab === 'peta') renderPetaMisi();
     if (tab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
     if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
-    if (tab === 'hitung') { resizePlanetCanvas(); if (typeof syncMathStartUI === 'function') syncMathStartUI(); if (typeof mathStarted !== 'undefined' && mathStarted && mathProblem) speak(mathProblem.spoken, { rate: 0.78 }); }
+    if (tab === 'hitung') { resizePlanetCanvas(); if (typeof syncMathStartUI === 'function') syncMathStartUI(); if (typeof mathStarted !== 'undefined' && mathStarted && mathProblem) speak(mathProblem.spoken, { rate: 0.86 }); }
     if (tab === 'galaksi') resizeGalaxyCanvas();
     if (tab === 'main') { if (typeof renderArcadeHub === 'function') renderArcadeHub(); }
     if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }

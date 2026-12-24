@@ -16,8 +16,8 @@ function renderPaintTankUI() {
   const prog = Math.max(0, state.paintRefillProgress || 0);
   if (ref) {
     ref.textContent = pct <= 0
-      ? `Habis! Tulis ${Math.max(1, 3 - prog)} kata lagi`
-      : `Isi ulang: ${prog} / 3 kata`;
+      ? `Habis! Tulis 1 kata untuk isi`
+      : `Isi ulang: 1 kata`;
   }
 }
 function consumePaintTank(amount) {
@@ -25,8 +25,8 @@ function consumePaintTank(amount) {
   const cur = getPaintTank();
   if (cur <= 0) {
     sfx.softNo();
-    const need = Math.max(1, 3 - (state.paintRefillProgress || 0));
-    showToast(`🧪 Tangki cat habis! Selesaikan menulis ${need} kata dulu untuk mengisi ulang.`);
+    const need = 1;
+    showToast(`🧪 Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
     speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
     renderPaintTankUI();
     return false;
@@ -382,8 +382,8 @@ bacaCanvas.addEventListener('pointermove', e => {
         bacaDrawing = false;
         bacaCurrentStroke = null;
         sfx.softNo();
-        const need = Math.max(1, 3 - (state.paintRefillProgress || 0));
-        showToast(`🧪 Tangki cat habis! Selesaikan menulis ${need} kata dulu untuk mengisi ulang.`);
+        const need = 1;
+        showToast(`🧪 Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
         speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
         renderPaintTankUI();
         return;
@@ -584,7 +584,7 @@ function completeWriteSyllableMission() {
   sfx.success(); state.stats.readCount += 1;
   state.paintRefillProgress = (state.paintRefillProgress || 0) + 1;
   let tankRefilled = false;
-  if (state.paintRefillProgress >= 3) {
+  if (state.paintRefillProgress >= 1) {
     state.paintTank = 100;
     state.paintRefillProgress = 0;
     tankRefilled = true;
@@ -603,7 +603,7 @@ function completeWriteSyllableMission() {
     ? `🧪 Tangki Cat PENUH 100%! "${lbl}" benar!`
     : colName
       ? `🎉 Hebat! "${lbl}" benar! Cat ${colName} terbuka!`
-      : `🎉 Hebat! "${lbl}" benar! (Tangki: ${state.paintRefillProgress}/3 kata)`;
+      : `🎉 Hebat! "${lbl}" benar!`;
   awardMissionReward(colName ? `Cat ${colName} terbuka!` : `Berhasil menulis ${lbl}!`, 1, 2);
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;

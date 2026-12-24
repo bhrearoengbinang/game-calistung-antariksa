@@ -1,3 +1,21 @@
+function syncVoiceModeUI() {
+  const isMp3 = state.voiceMode === 'mp3';
+  const bTts = document.getElementById('voice-mode-tts');
+  const bMp3 = document.getElementById('voice-mode-mp3');
+  if (bTts) {
+    bTts.style.background = !isMp3 ? 'rgba(93, 144, 181, 0.25)' : 'transparent';
+    bTts.style.color = !isMp3 ? '#294C66' : 'inherit';
+  }
+  if (bMp3) {
+    bMp3.style.background = isMp3 ? 'rgba(126, 168, 134, 0.28)' : 'transparent';
+    bMp3.style.color = isMp3 ? '#2E5438' : 'inherit';
+  }
+}
+const btnVoiceTts = document.getElementById('voice-mode-tts');
+const btnVoiceMp3 = document.getElementById('voice-mode-mp3');
+if (btnVoiceTts) btnVoiceTts.addEventListener('click', () => { state.voiceMode = 'tts'; saveState(); syncVoiceModeUI(); sfx.pop(); speak('Mode suara TTS aktif'); });
+if (btnVoiceMp3) btnVoiceMp3.addEventListener('click', () => { state.voiceMode = 'mp3'; saveState(); syncVoiceModeUI(); sfx.pop(); playCount(1); });
+
 'use strict';
 // =========================================================================
 // 15. PARENT CORNER MODAL & CERTIFICATE (dd/mm/yyyy)
@@ -13,6 +31,7 @@ function openParentModal(focusName = false) {
   document.getElementById('stat-math').textContent = String(state.stats.mathCount);
   document.getElementById('stat-badges').textContent = String(state.unlockedBadges.length);
   document.getElementById('parent-unlock-all').checked = Boolean(state.unlockAll);
+  syncVoiceModeUI();
   parentModal.classList.remove('hidden');
   if (focusName) setTimeout(() => document.getElementById('parent-child-name').focus(), 60);
 }
@@ -103,6 +122,7 @@ window.addEventListener('resize', () => {
 
 // Boot everything cleanly!
 syncOpaqueModalTheme();
+syncVoiceModeUI();
 updateHeader();
 renderPetaMisi();
 renderPaintPalette();
