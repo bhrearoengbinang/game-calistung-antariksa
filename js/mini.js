@@ -244,7 +244,15 @@ const SHAPE_SVGS = {
   oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
   star:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 39,24 58,26 43,39 48,58 32,48 16,58 21,39 6,26 25,24" fill="${col}" stroke="#2B3240" stroke-width="3" stroke-linejoin="round"/></svg>`,
   diamond:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,32 32,58 10,32" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`
+  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  ring:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-16 32 32)" fill="none" stroke="${col}" stroke-width="7"/></svg>`,
+  blade:     col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="25" y="8" width="14" height="48" rx="7" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  handle:    col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="24" y="10" width="16" height="44" rx="4" fill="${col}" stroke="#2B3240" stroke-width="3.5"/><line x1="24" y1="24" x2="40" y2="24" stroke="#2B3240" stroke-width="2.5"/><line x1="24" y1="38" x2="40" y2="38" stroke="#2B3240" stroke-width="2.5"/></svg>`,
+  tail:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="10,46 54,14 42,50" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  rock:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="18,16 40,10 54,28 46,50 22,52 10,34" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  wave:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M8 42 Q20 18 32 36 Q44 18 56 42 L56 50 L8 50 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  neck:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M22 54 Q20 22 36 14 Q46 12 44 26 Q36 30 38 54 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  panel:     col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="10" y="18" width="44" height="28" rx="4" fill="${col}" stroke="#2B3240" stroke-width="3.5"/><line x1="25" y1="18" x2="25" y2="46" stroke="#2B3240" stroke-width="2.5"/><line x1="39" y1="18" x2="39" y2="46" stroke="#2B3240" stroke-width="2.5"/></svg>`
 };
 
 const PUZZLE_TEMPLATES = [
@@ -290,6 +298,90 @@ const PUZZLE_TEMPLATES = [
       { id: 'd_fin', shape: 'fin', label: 'Sirip', color: '#5D90B5' }
     ],
     doneExtra: `<polygon points="74,152 126,152 146,204 54,204" fill="#E6C567" opacity="0.45"/>`
+  },
+  {
+    id: 'saturn',
+    title: '🪐 Rakit Planet Cincin',
+    slots: [
+      { id: 'planet', shape: 'circle', label: 'Planet', color: '#D995A5', svg: (ok, col) => `<circle class="pz-slot" data-slot="planet" cx="100" cy="112" r="46" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'ring',   shape: 'ring',   label: 'Cincin', color: '#E6C567', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="ring" cx="100" cy="116" rx="82" ry="24" transform="rotate(-14 100 116)" fill="none" stroke="${ok ? col : '#8B95A3'}" stroke-width="11" ${ok ? '' : 'stroke-dasharray="9 6"'}/>` },
+      { id: 'moon',   shape: 'star',   label: 'Bintang', color: '#E6C567', svg: (ok, col) => `<polygon class="pz-slot" data-slot="moon" points="160,36 165,48 178,49 168,57 171,70 160,63 149,70 152,57 142,49 155,48" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round"/>` }
+    ],
+    distractors: [
+      { id: 'd_rect', shape: 'rect', label: 'Persegi', color: '#6FA3C7' },
+      { id: 'd_tri',  shape: 'triangle', label: 'Segitiga', color: '#D97766' }
+    ],
+    doneExtra: `<circle cx="42" cy="54" r="7" fill="#A5C9E1" stroke="#2B3240" stroke-width="2.5"/>`
+  },
+  {
+    id: 'lightsaber',
+    title: '⚔️ Rakit Light Saber',
+    slots: [
+      { id: 'blade',  shape: 'blade',  label: 'Sinar Laser', color: '#7CC4E0', svg: (ok, col) => `<rect class="pz-slot" data-slot="blade" x="86" y="20" width="28" height="114" rx="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'guard',  shape: 'rect',   label: 'Pelindung',   color: '#E6C567', svg: (ok, col) => `<rect class="pz-slot" data-slot="guard" x="72" y="130" width="56" height="16" rx="5" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` },
+      { id: 'handle', shape: 'handle', label: 'Pegangan',    color: '#A6A6B0', svg: (ok, col) => `<rect class="pz-slot" data-slot="handle" x="84" y="146" width="32" height="54" rx="6" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
+    ],
+    distractors: [
+      { id: 'd_oval', shape: 'oval', label: 'Lonjong', color: '#9B89B3' },
+      { id: 'd_ring', shape: 'ring', label: 'Cincin', color: '#E6C567' }
+    ],
+    doneExtra: `<circle cx="100" cy="172" r="5" fill="#D97766"/>`
+  },
+  {
+    id: 'meteor',
+    title: '☄️ Rakit Meteor',
+    slots: [
+      { id: 'tail', shape: 'tail',   label: 'Ekor Api',    color: '#E09F5A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="tail" points="56,144 176,30 132,162" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'rock', shape: 'rock',   label: 'Batu Meteor', color: '#A6846A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="rock" points="32,130 62,102 104,108 118,144 96,184 52,188 26,158" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'core', shape: 'circle', label: 'Kawah',       color: '#7D614C', svg: (ok, col) => `<circle class="pz-slot" data-slot="core" cx="68" cy="144" r="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/>` }
+    ],
+    distractors: [
+      { id: 'd_hex',   shape: 'hexagon', label: 'Segi Enam', color: '#9B89B3' },
+      { id: 'd_panel', shape: 'panel',   label: 'Panel',     color: '#6FA3C7' }
+    ],
+    doneExtra: `<circle cx="92" cy="162" r="7" fill="#5D5148"/>`
+  },
+  {
+    id: 'seamonster',
+    title: '🐉 Rakit Monster Laut',
+    slots: [
+      { id: 'neck', shape: 'neck',   label: 'Leher & Kepala', color: '#5D928B', svg: (ok, col) => `<path class="pz-slot" data-slot="neck" d="M120 156 Q116 68 148 56 Q172 52 166 86 Q146 92 146 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'hump', shape: 'dome',   label: 'Punggung',       color: '#7EA886', svg: (ok, col) => `<path class="pz-slot" data-slot="hump" d="M40 156 A42 38 0 0 1 124 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'wave', shape: 'wave',   label: 'Ombak Laut',     color: '#6FA3C7', svg: (ok, col) => `<path class="pz-slot" data-slot="wave" d="M18 164 Q52 142 86 164 Q120 142 154 164 Q172 152 184 164 L184 196 L18 196 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/>` }
+    ],
+    distractors: [
+      { id: 'd_blade', shape: 'blade',   label: 'Laser',         color: '#7CC4E0' },
+      { id: 'd_dia',   shape: 'diamond', label: 'Belah Ketupat', color: '#9B89B3' }
+    ],
+    doneExtra: `<circle cx="152" cy="70" r="4.5" fill="#FFFFFF"/><circle cx="153" cy="70" r="2.2" fill="#2B3240"/>`
+  },
+  {
+    id: 'satellite',
+    title: '🛰️ Rakit Satelit',
+    slots: [
+      { id: 'body',   shape: 'rect',   label: 'Badan Satelit', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="74" y="78" width="52" height="70" rx="8" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'panelL', shape: 'panel',  label: 'Panel Surya',   color: '#6FA3C7', svg: (ok, col) => `<g class="pz-slot" data-slot="panelL"><rect x="16" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/><rect x="128" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/></g>` },
+      { id: 'dish',   shape: 'dome',   label: 'Antena',        color: '#E6C567', svg: (ok, col) => `<path class="pz-slot" data-slot="dish" d="M76 76 A24 24 0 0 1 124 76 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
+    ],
+    distractors: [
+      { id: 'd_rock', shape: 'rock', label: 'Batu',  color: '#A6846A' },
+      { id: 'd_tail', shape: 'tail', label: 'Ekor',  color: '#E09F5A' }
+    ],
+    doneExtra: `<circle cx="100" cy="40" r="7" fill="#D97766" stroke="#2B3240" stroke-width="2.5"/>`
+  },
+  {
+    id: 'robot',
+    title: '🤖 Rakit Robot Mini',
+    slots: [
+      { id: 'head',  shape: 'rect',   label: 'Kepala', color: '#B8C4D0', svg: (ok, col) => `<rect class="pz-slot" data-slot="head" x="62" y="42" width="76" height="56" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'torso', shape: 'panel',  label: 'Badan',  color: '#6FA3C7', svg: (ok, col) => `<rect class="pz-slot" data-slot="torso" x="56" y="106" width="88" height="78" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'eye',   shape: 'circle', label: 'Mata',   color: '#E6C567', svg: (ok, col) => `<g class="pz-slot" data-slot="eye"><circle cx="84" cy="70" r="9" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/><circle cx="116" cy="70" r="9" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/></g>` }
+    ],
+    distractors: [
+      { id: 'd_wave', shape: 'wave', label: 'Ombak',  color: '#5D928B' },
+      { id: 'd_star', shape: 'star', label: 'Bintang', color: '#E6C567' }
+    ],
+    doneExtra: `<line x1="100" y1="42" x2="100" y2="24" stroke="#2B3240" stroke-width="4"/><circle cx="100" cy="20" r="7" fill="#D97766" stroke="#2B3240" stroke-width="2.5"/>`
   }
 ];
 
