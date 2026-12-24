@@ -205,34 +205,62 @@ const MATH_OBJECTS = [
 let mathMode = 'count', mathProblem = null, mathTappedCount = 0, mathSolved = false, lastMathKey = '';
 
 function setMathMode(m) {
-  mathMode = m;
+  mathMode = (m === 'sub') ? 'sub' : 'add';
   document.querySelectorAll('.mathmode-btn').forEach(b => {
-    const a = b.dataset.mathmode === m;
+    const a = b.dataset.mathmode === mathMode;
     b.style.background = a ? 'rgba(155,137,179,0.24)' : ''; b.style.borderColor = a ? '#9B89B3' : '';
   });
-  newMathProblem(false);
+  newMathProblem(true);
 }
-function newMathProblem(shouldSpeak = false) {
+function newMathProblem(shouldSpeak = true) {
   mathSolved = false; mathTappedCount = 0;
-  document.getElementById('math-tapped-readout').textContent = '0';
+  const tapEl = document.getElementById('math-tapped-readout');
+  if (tapEl) tapEl.textContent = '0';
   document.getElementById('math-feedback').textContent = '';
-  const obj = MATH_OBJECTS[Math.floor(Math.random() * MATH_OBJECTS.length)];
-  const otherObjs = MATH_OBJECTS.filter(o => o.emoji !== obj.emoji);
-  const obj2 = otherObjs[Math.floor(Math.random() * otherObjs.length)] || MATH_OBJECTS[0];
+
   let prob = null, key = '';
-  for (let tries = 0; tries < 6; tries++) {
-    if (mathMode === 'count') {
-      const ans = 2 + Math.floor(Math.random() * 9);
-      key = `c:${ans}`;
-      prob = { type: 'count', answer: ans, a: ans, b: 0, obj, story: `🔍 Berapa ${obj.emoji} ?`, spoken: `Ayo hitung! Ada berapa ${obj.name} di layar?` };
-    } else if (mathMode === 'add') {
-      const a = 1 + Math.floor(Math.random() * 5), b = 1 + Math.floor(Math.random() * Math.min(5, 10 - a));
-      key = `a:${a}+${b}`;
-      prob = { type: 'add', answer: a + b, a, b, obj, obj2, story: `${a} ${obj.emoji}  +  ${b} ${obj2.emoji}  =  ?`, spoken: `${a} ${obj.name} ditambah ${b} ${obj2.name}. Semuanya jadi berapa ya?` };
+  for (let tries = 0; tries < 20; tries++) {
+    const layers = Math.random() < 0.5 ? 3 : 4;
+    if (mathMode === 'add') {
+      const nums = [];
+      let sum = 0;
+      for (let i = 0; i < layers; i++) {
+        const remainMax = Math.min(5, 12 - sum - (layers - 1 - i));
+        const n = 1 + Math.floor(Math.random() * Math.max(1, remainMax));
+        nums.push(n);
+        sum += n;
+      }
+      if (sum > 12 || sum < 3) continue;
+      key = `a:${nums.join('+')}`;
+      prob = {
+        type: 'add',
+        answer: sum,
+        nums,
+        op: '+',
+        story: `🔐 Kode Luncur:  ${nums.join('  +  ')}  =  ?`,
+        spoken: `Berapa kode peluncuran ${nums.join(' tambah ')}?`
+      };
     } else {
-      const a = 3 + Math.floor(Math.random() * 7), b = 1 + Math.floor(Math.random() * (a - 1));
-      key = `s:${a}-${b}`;
-      prob = { type: 'sub', answer: a - b, a, b, obj, story: `${a} ${obj.emoji}  −  ${b} ${obj.emoji}  =  ?`, spoken: `Ada ${a} ${obj.name}. Lalu ${b} dibawa pergi alien. Sisa berapa yang masih bersinar?` };
+      const start = 6 + Math.floor(Math.random() * 7); // 6..12
+      const nums = [start];
+      let cur = start;
+      for (let i = 1; i < layers; i++) {
+        const maxSub = Math.min(4, cur);
+        if (maxSub <= 0) break;
+        const n = 1 + Math.floor(Math.random() * maxSub);
+        nums.push(n);
+        cur -= n;
+      }
+      if (nums.length < 3 || cur < 0) continue;
+      key = `s:${nums.join('-')}`;
+      prob = {
+        type: 'sub',
+        answer: cur,
+        nums,
+        op: '−',
+        story: `🔐 Kode Luncur:  ${nums.join('  −  ')}  =  ?`,
+        spoken: `Berapa kode peluncuran ${nums.join(' kurang ')}?`
+      };
     }
     if (key !== lastMathKey) break;
   }
@@ -240,7 +268,7 @@ function newMathProblem(shouldSpeak = false) {
   mathProblem = prob;
   document.getElementById('math-story').textContent = mathProblem.story;
   renderMathVisuals(); renderMathChoices();
-  if (shouldSpeak) speak(mathProblem.spoken);
+  if (shouldSpeak && activeTab === 'hitung') speak(mathProblem.spoken);
 }
 function createCountableItem(emoji, faded = false) {
   const btn = document.createElement('button'); btn.type = 'button';
@@ -262,28 +290,41 @@ function createCountableItem(emoji, faded = false) {
 }
 function renderMathVisuals() {
   const st = document.getElementById('math-visual-stage'); st.innerHTML = '';
-  if (mathProblem.type === 'count') {
-    const g = document.createElement('div'); g.className = 'flex flex-wrap items-center justify-center gap-2.5 max-w-md';
-    for (let i = 0; i < mathProblem.a; i++) g.appendChild(createCountableItem(mathProblem.obj.emoji)); st.appendChild(g);
-  } else if (mathProblem.type === 'add') {
-    const row = document.createElement('div'); row.className = 'flex flex-wrap items-center justify-center gap-3 w-full';
-    const g1 = document.createElement('div'); g1.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
-    for (let i = 0; i < mathProblem.a; i++) g1.appendChild(createCountableItem(mathProblem.obj.emoji));
-    const pl = document.createElement('div'); pl.className = 'text-2xl font-bold px-1'; pl.textContent = '+';
-    const g2 = document.createElement('div'); g2.className = 'flex flex-wrap items-center justify-center gap-2 p-2.5 rounded-2xl border border-[var(--border)]';
-    for (let i = 0; i < mathProblem.b; i++) g2.appendChild(createCountableItem(mathProblem.obj2.emoji));
-    row.append(g1, pl, g2); st.appendChild(row);
-  } else {
-    const row = document.createElement('div'); row.className = 'flex flex-wrap items-center justify-center gap-2.5 max-w-md';
-    for (let i = 0; i < mathProblem.a - mathProblem.b; i++) row.appendChild(createCountableItem(mathProblem.obj.emoji, false));
-    for (let i = 0; i < mathProblem.b; i++) row.appendChild(createCountableItem(mathProblem.obj.emoji, true));
-    st.appendChild(row);
-  }
+  const panel = document.createElement('div');
+  panel.className = 'w-full max-w-md rounded-2xl border-2 border-[var(--border)] p-4 flex flex-wrap items-center justify-center gap-2.5 text-3xl sm:text-4xl font-extrabold tabular-nums';
+  panel.style.background = 'linear-gradient(180deg, #222B3E 0%, #344566 100%)';
+  panel.style.color = '#FAF8F3';
+
+  mathProblem.nums.forEach((num, idx) => {
+    if (idx > 0) {
+      const opEl = document.createElement('span');
+      opEl.textContent = mathProblem.op;
+      opEl.style.color = '#E6C567';
+      panel.appendChild(opEl);
+    }
+    const chip = document.createElement('span');
+    chip.className = 'px-3.5 py-2 rounded-xl border-2';
+    chip.style.background = 'rgba(255,255,255,0.12)';
+    chip.style.borderColor = 'rgba(230,197,103,0.55)';
+    chip.textContent = String(num);
+    panel.appendChild(chip);
+  });
+
+  const eq = document.createElement('span');
+  eq.textContent = '=';
+  eq.style.color = '#7CC4E0';
+  const q = document.createElement('span');
+  q.className = 'px-3.5 py-2 rounded-xl border-2 border-dashed';
+  q.style.borderColor = '#7CC4E0';
+  q.style.color = '#7CC4E0';
+  q.textContent = '?';
+  panel.append(eq, q);
+  st.appendChild(panel);
 }
 function renderMathChoices() {
   const ans = mathProblem.answer;
   const wrap = document.getElementById('math-choices'); wrap.innerHTML = '';
-  pickMathChoices(ans, 1, 10, 4).forEach(num => {
+  pickMathChoices(ans, 0, 12, 4).forEach(num => {
     const b = document.createElement('button'); b.type = 'button';
     b.className = 'game-btn py-3.5 rounded-2xl border-2 border-[var(--border)] bg-[var(--background)] text-2xl sm:text-3xl font-bold tabular-nums hover:opacity-90';
     b.textContent = String(num); b.addEventListener('click', () => handleMathAnswer(num, b)); wrap.appendChild(b);
@@ -307,7 +348,7 @@ function handleMathAnswer(num, btn) {
       checkAchievements(); saveState();
     }
     updatePlanetUI();
-    setTimeout(() => newMathProblem(false), readyLaunch ? 2600 : 1650);
+    setTimeout(() => newMathProblem(true), readyLaunch ? 2600 : 1650);
   } else {
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
     fb.textContent = 'Kurang tepat, coba dihitung ulang ya! 🔢';

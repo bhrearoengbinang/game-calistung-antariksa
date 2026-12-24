@@ -230,6 +230,8 @@ const DEFAULT_STATE = {
   unlockedColors: ['sky', 'honey', 'coral'],
   unlockedStickers: INITIAL_STICKERS.slice(),
   completedSheets: [],
+  paintTank: 100,
+  paintRefillProgress: 0,
   unlockedBadges: [],
   // Pet Companion & Rocket Garage
   petSpecies: 'cat',
@@ -669,7 +671,7 @@ function switchTab(tab) {
     if (tab === 'peta') renderPetaMisi();
     if (tab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
     if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
-    if (tab === 'hitung') resizePlanetCanvas();
+    if (tab === 'hitung') { resizePlanetCanvas(); if (mathProblem) speak(mathProblem.spoken); }
     if (tab === 'galaksi') resizeGalaxyCanvas();
     if (tab === 'main') { if (typeof renderArcadeHub === 'function') renderArcadeHub(); }
     if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }

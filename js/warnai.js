@@ -1,3 +1,42 @@
+
+function getPaintTank() {
+  if (typeof state.paintTank !== 'number' || isNaN(state.paintTank)) state.paintTank = 100;
+  return Math.max(0, Math.min(100, state.paintTank));
+}
+function renderPaintTankUI() {
+  const pct = Math.round(getPaintTank());
+  const txt = document.getElementById('paint-tank-text');
+  const bar = document.getElementById('paint-tank-bar');
+  const ref = document.getElementById('paint-refill-status');
+  if (txt) txt.textContent = `${pct}%`;
+  if (bar) {
+    bar.style.width = `${pct}%`;
+    bar.style.background = pct <= 0 ? '#C86455' : pct <= 25 ? '#D99B43' : 'linear-gradient(90deg, #5D90B5, #7EA886)';
+  }
+  const prog = Math.max(0, state.paintRefillProgress || 0);
+  if (ref) {
+    ref.textContent = pct <= 0
+      ? `Habis! Tulis ${Math.max(1, 3 - prog)} kata lagi`
+      : `Isi ulang: ${prog} / 3 kata`;
+  }
+}
+function consumePaintTank(amount) {
+  if (state.unlockAll) return true;
+  const cur = getPaintTank();
+  if (cur <= 0) {
+    sfx.softNo();
+    const need = Math.max(1, 3 - (state.paintRefillProgress || 0));
+    showToast(`🧪 Tangki cat habis! Selesaikan menulis ${need} kata dulu untuk mengisi ulang.`);
+    speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
+    renderPaintTankUI();
+    return false;
+  }
+  state.paintTank = Math.max(0, cur - amount);
+  saveState();
+  renderPaintTankUI();
+  return true;
+}
+
 'use strict';
 // =========================================================================
 // 10. TAB 2 — BACA & WARNAI (8 SHEETS + 4 MAGIC BRUSH SKILLS!)
@@ -221,6 +260,7 @@ function renderSheet(key) {
     if (fills[rid]) el.setAttribute('fill', fills[rid]);
     el.addEventListener('click', () => {
       if (bacaTool !== 'fill') return;
+      if (!consumePaintTank(8)) return;
       el.setAttribute('fill', selectedPaintColor);
       fills[rid] = selectedPaintColor;
       sfx.paint(); updateColoredCount();
@@ -318,6 +358,7 @@ function getNormPt(canvas, e) {
 
 bacaCanvas.addEventListener('pointerdown', e => {
   if (bacaTool !== 'brush' && bacaTool !== 'eraser') return;
+  if (bacaTool === 'brush' && !consumePaintTank(6)) return;
   ensureCanvasSize(bacaCanvas, bacaCtx);
   try { bacaCanvas.setPointerCapture(e.pointerId); } catch (_) {}
   bacaDrawing = true;
@@ -517,6 +558,14 @@ function advanceWrittenLetter() {
 }
 function completeWriteSyllableMission() {
   sfx.success(); state.stats.readCount += 1;
+  state.paintRefillProgress = (state.paintRefillProgress || 0) + 1;
+  let tankRefilled = false;
+  if (state.paintRefillProgress >= 3) {
+    state.paintTank = 100;
+    state.paintRefillProgress = 0;
+    tankRefilled = true;
+  }
+  renderPaintTankUI();
   let colName = null;
   const uid = targetUnlockColorId || pickNextLockedColor();
   if (uid && !state.unlockedColors.includes(uid)) {
@@ -526,9 +575,11 @@ function completeWriteSyllableMission() {
     renderPaintPalette(); syncBrushPreview();
   }
   const lbl = currentReadMission.parts.join('-');
-  document.getElementById('read-feedback').textContent = colName
-    ? `🎉 Hebat! "${lbl}" benar! Cat ${colName} terbuka!`
-    : `🎉 Hebat! "${lbl}" benar! +1 ⭐ +2 🪙!`;
+  document.getElementById('read-feedback').textContent = tankRefilled
+    ? `🧪 Tangki Cat PENUH 100%! "${lbl}" benar!`
+    : colName
+      ? `🎉 Hebat! "${lbl}" benar! Cat ${colName} terbuka!`
+      : `🎉 Hebat! "${lbl}" benar! (Tangki: ${state.paintRefillProgress}/3 kata)`;
   awardMissionReward(colName ? `Cat ${colName} terbuka!` : `Berhasil menulis ${lbl}!`, 1, 2);
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;
