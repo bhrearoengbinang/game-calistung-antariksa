@@ -705,91 +705,141 @@ function makeIconPips(filled, total, onIcon, offIcon = '○') {
   return s;
 }
 
-function applyPetAccessoryPosition(accEl, accId, petId, scale = 'garasi') {
-  if (!accEl) return;
-  accEl.style.top = '';
-  accEl.style.left = '';
-  accEl.style.right = '';
-  accEl.style.transform = '';
-  accEl.style.fontSize = '';
-
-  if (!accId || accId === 'none') {
-    accEl.textContent = '';
-    return;
-  }
-
-  const isPeta = scale === 'peta';
+function renderPetWithAccessorySVG(petId, accId, sizePx = 80) {
   const pid = (petId === 'robot' || petId === 'dragon') ? petId : 'cat';
 
-  // Koordinat presisi per spesies (cat / robot / dragon)
-  // Kontainer 'garasi' membungkus emoji text-5xl (48px) langsung;
-  // Kontainer 'peta' berupa kotak 96x96px dengan emoji di tengah.
-  const MAP = {
-    garasi: {
-      cap: {
-        cat:    { left: '50%', top: '-28%', size: '1.95rem', tr: 'translateX(-50%) rotate(-8deg)' },
-        robot:  { left: '50%', top: '-22%', size: '1.90rem', tr: 'translateX(-50%) rotate(-6deg)' },
-        dragon: { left: '34%', top: '-22%', size: '1.55rem', tr: 'translateX(-50%) rotate(-8deg)' }
-      },
-      crown: {
-        cat:    { left: '50%', top: '-26%', size: '1.75rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '-20%', size: '1.75rem', tr: 'translateX(-50%)' },
-        dragon: { left: '34%', top: '-20%', size: '1.40rem', tr: 'translateX(-50%)' }
-      },
-      helmet: {
-        cat:    { left: '50%', top: '-26%', size: '1.95rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '-20%', size: '1.90rem', tr: 'translateX(-50%)' },
-        dragon: { left: '34%', top: '-20%', size: '1.55rem', tr: 'translateX(-50%)' }
-      },
-      glasses: {
-        cat:    { left: '50%', top: '26%',  size: '1.75rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '20%',  size: '1.75rem', tr: 'translateX(-50%)' },
-        dragon: { left: '28%', top: '12%',  size: '1.05rem', tr: 'translateX(-50%)' }
-      },
-      star: {
-        cat:    { right: '-14px', top: '-12px', size: '1.45rem', tr: '' },
-        robot:  { right: '-14px', top: '-12px', size: '1.45rem', tr: '' },
-        dragon: { right: '-14px', top: '-12px', size: '1.45rem', tr: '' }
-      }
-    },
-    peta: {
-      cap: {
-        cat:    { left: '50%', top: '-4%',  size: '1.95rem', tr: 'translateX(-50%) rotate(-8deg)' },
-        robot:  { left: '50%', top: '0%',   size: '1.90rem', tr: 'translateX(-50%) rotate(-6deg)' },
-        dragon: { left: '41%', top: '2%',   size: '1.55rem', tr: 'translateX(-50%) rotate(-8deg)' }
-      },
-      crown: {
-        cat:    { left: '50%', top: '-2%',  size: '1.75rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '2%',   size: '1.75rem', tr: 'translateX(-50%)' },
-        dragon: { left: '41%', top: '4%',   size: '1.40rem', tr: 'translateX(-50%)' }
-      },
-      helmet: {
-        cat:    { left: '50%', top: '-2%',  size: '1.95rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '2%',   size: '1.90rem', tr: 'translateX(-50%)' },
-        dragon: { left: '41%', top: '4%',   size: '1.55rem', tr: 'translateX(-50%)' }
-      },
-      glasses: {
-        cat:    { left: '50%', top: '34%',  size: '1.75rem', tr: 'translateX(-50%)' },
-        robot:  { left: '50%', top: '30%',  size: '1.75rem', tr: 'translateX(-50%)' },
-        dragon: { left: '38%', top: '24%',  size: '1.05rem', tr: 'translateX(-50%)' }
-      },
-      star: {
-        cat:    { right: '-4%', top: '-4%', size: '1.45rem', tr: '' },
-        robot:  { right: '-4%', top: '-4%', size: '1.45rem', tr: '' },
-        dragon: { right: '-4%', top: '-4%', size: '1.45rem', tr: '' }
-      }
-    }
-  };
+  // Koordinat kepala & mata eksak di dalam viewBox 100x100
+  let petBody = '';
+  let headAnchor = { cx: 50, topY: 32, eyeY: 50, scale: 1 };
 
-  const cfg = (MAP[isPeta ? 'peta' : 'garasi'][accId] || {})[pid];
-  if (!cfg) {
-    accEl.style.right = '-6px';
-    accEl.style.top = '-6px';
-    return;
+  if (pid === 'cat') {
+    headAnchor = { cx: 50, topY: 30, eyeY: 52, scale: 1.0 };
+    petBody = `
+      <g>
+        <!-- Ears -->
+        <polygon points="24,42 22,16 44,32" fill="#F29F3D" stroke="#2F3746" stroke-width="3.2" stroke-linejoin="round"/>
+        <polygon points="76,42 78,16 56,32" fill="#F29F3D" stroke="#2F3746" stroke-width="3.2" stroke-linejoin="round"/>
+        <polygon points="27,36 26,22 38,31" fill="#F7C794"/>
+        <polygon points="73,36 74,22 62,31" fill="#F7C794"/>
+        <!-- Head -->
+        <rect x="20" y="30" width="60" height="52" rx="18" fill="#F6B253" stroke="#2F3746" stroke-width="3.2"/>
+        <!-- Cheeks -->
+        <ellipse cx="32" cy="61" rx="6" ry="3.5" fill="#E88073" opacity="0.55"/>
+        <ellipse cx="68" cy="61" rx="6" ry="3.5" fill="#E88073" opacity="0.55"/>
+        <!-- Eyes -->
+        <circle cx="38" cy="52" r="4.8" fill="#2F3746"/>
+        <circle cx="62" cy="52" r="4.8" fill="#2F3746"/>
+        <circle cx="39.5" cy="50.5" r="1.6" fill="#FFFFFF"/>
+        <circle cx="63.5" cy="50.5" r="1.6" fill="#FFFFFF"/>
+        <!-- Nose & Smile -->
+        <polygon points="46,59 54,59 50,64" fill="#D97766"/>
+        <path d="M41,66 Q45.5,71 50,65 Q54.5,71 59,66" fill="none" stroke="#2F3746" stroke-width="2.6" stroke-linecap="round"/>
+        <!-- Whiskers -->
+        <line x1="14" y1="57" x2="26" y2="59" stroke="#2F3746" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="14" y1="65" x2="26" y2="63" stroke="#2F3746" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="86" y1="57" x2="74" y2="59" stroke="#2F3746" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="86" y1="65" x2="74" y2="63" stroke="#2F3746" stroke-width="2.2" stroke-linecap="round"/>
+      </g>`;
+  } else if (pid === 'robot') {
+    headAnchor = { cx: 50, topY: 28, eyeY: 50, scale: 1.0 };
+    petBody = `
+      <g>
+        <!-- Side Antennas -->
+        <line x1="16" y1="48" x2="16" y2="28" stroke="#D97766" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="16" cy="25" r="4.5" fill="#D97766" stroke="#2F3746" stroke-width="2.2"/>
+        <line x1="84" y1="48" x2="84" y2="28" stroke="#D97766" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="84" cy="25" r="4.5" fill="#D97766" stroke="#2F3746" stroke-width="2.2"/>
+        <!-- Side Ears -->
+        <rect x="12" y="46" width="10" height="22" rx="4" fill="#D97766" stroke="#2F3746" stroke-width="2.5"/>
+        <rect x="78" y="46" width="10" height="22" rx="4" fill="#D97766" stroke="#2F3746" stroke-width="2.5"/>
+        <!-- Head -->
+        <rect x="22" y="28" width="56" height="54" rx="14" fill="#E6E2EC" stroke="#2F3746" stroke-width="3.2"/>
+        <!-- Top light -->
+        <rect x="40" y="22" width="20" height="7" rx="3.5" fill="#E6C567" stroke="#2F3746" stroke-width="2.2"/>
+        <!-- Screen Visor -->
+        <rect x="30" y="39" width="40" height="22" rx="8" fill="#2A3248"/>
+        <!-- Eyes -->
+        <rect x="36" y="44" width="7" height="12" rx="3.5" fill="#5D90B5"/>
+        <rect x="57" y="44" width="7" height="12" rx="3.5" fill="#5D90B5"/>
+        <circle cx="39" cy="47" r="1.6" fill="#FFFFFF"/>
+        <circle cx="60" cy="47" r="1.6" fill="#FFFFFF"/>
+        <!-- Mouth -->
+        <rect x="42" y="68" width="16" height="6" rx="3" fill="#2A3248"/>
+      </g>`;
+  } else {
+    // Dragon (cute front-facing green space dragon so hats & glasses sit naturally!)
+    headAnchor = { cx: 50, topY: 30, eyeY: 50, scale: 1.0 };
+    petBody = `
+      <g>
+        <!-- Little Wings / Spikes -->
+        <polygon points="22,58 8,44 16,66" fill="#9B89B3" stroke="#2F3746" stroke-width="2.5" stroke-linejoin="round"/>
+        <polygon points="78,58 92,44 84,66" fill="#9B89B3" stroke="#2F3746" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- Cute Horns -->
+        <polygon points="34,34 26,16 42,28" fill="#E6C567" stroke="#2F3746" stroke-width="2.6" stroke-linejoin="round"/>
+        <polygon points="66,34 74,16 58,28" fill="#E6C567" stroke="#2F3746" stroke-width="2.6" stroke-linejoin="round"/>
+        <!-- Head -->
+        <rect x="22" y="28" width="56" height="54" rx="22" fill="#6BB08C" stroke="#2F3746" stroke-width="3.2"/>
+        <!-- Belly / Snout Patch -->
+        <ellipse cx="50" cy="65" rx="18" ry="12" fill="#A6D9B9"/>
+        <!-- Eyes -->
+        <circle cx="37" cy="49" r="5" fill="#2F3746"/>
+        <circle cx="63" cy="49" r="5" fill="#2F3746"/>
+        <circle cx="38.5" cy="47.5" r="1.7" fill="#FFFFFF"/>
+        <circle cx="64.5" cy="47.5" r="1.7" fill="#FFFFFF"/>
+        <!-- Nostrils & Happy Smile -->
+        <circle cx="44" cy="61" r="2" fill="#2F3746"/>
+        <circle cx="56" cy="61" r="2" fill="#2F3746"/>
+        <path d="M40,68 Q50,74 60,68" fill="none" stroke="#2F3746" stroke-width="2.6" stroke-linecap="round"/>
+      </g>`;
   }
-  if (cfg.left !== undefined) accEl.style.left = cfg.left;
-  if (cfg.right !== undefined) accEl.style.right = cfg.right;
-  if (cfg.top !== undefined) accEl.style.top = cfg.top;
-  if (cfg.size) accEl.style.fontSize = cfg.size;
-  if (cfg.tr) accEl.style.transform = cfg.tr;
+
+  let accSvg = '';
+  const cx = headAnchor.cx;
+  const topY = headAnchor.topY;
+  const eyeY = headAnchor.eyeY;
+
+  if (accId === 'cap') {
+    accSvg = `
+      <g transform="translate(${cx}, ${topY - 2})">
+        <path d="M-24,4 A24,20 0 0 1 24,4 Z" fill="#5D90B5" stroke="#2F3746" stroke-width="2.8" stroke-linejoin="round"/>
+        <ellipse cx="14" cy="4" rx="18" ry="5.5" fill="#4A7A9E" stroke="#2F3746" stroke-width="2.6"/>
+        <circle cx="0" cy="-16" r="3.5" fill="#E6C567" stroke="#2F3746" stroke-width="2"/>
+      </g>`;
+  } else if (accId === 'crown') {
+    accSvg = `
+      <g transform="translate(${cx}, ${topY - 2})">
+        <polygon points="-20,4 -24,-18 -10,-6 0,-22 10,-6 24,-18 20,4" fill="#E6C567" stroke="#2F3746" stroke-width="2.8" stroke-linejoin="round"/>
+        <circle cx="0" cy="-6" r="3.2" fill="#D97766"/>
+        <circle cx="-11" cy="-2" r="2.2" fill="#6FA3C7"/>
+        <circle cx="11" cy="-2" r="2.2" fill="#6FA3C7"/>
+      </g>`;
+  } else if (accId === 'helmet') {
+    accSvg = `
+      <g transform="translate(${cx}, ${topY})">
+        <path d="M-28,6 C-28,-22 28,-22 28,6 Z" fill="#7EA886" stroke="#2F3746" stroke-width="2.8" stroke-linejoin="round"/>
+        <path d="M-30,6 Q0,11 30,6" fill="none" stroke="#2F3746" stroke-width="3.2" stroke-linecap="round"/>
+        <circle cx="0" cy="-8" r="4" fill="#E6C567" stroke="#2F3746" stroke-width="2"/>
+      </g>`;
+  } else if (accId === 'glasses') {
+    accSvg = `
+      <g transform="translate(${cx}, ${eyeY})">
+        <rect x="-24" y="-8" width="20" height="15" rx="6" fill="#2A3248" stroke="#2F3746" stroke-width="2.6"/>
+        <rect x="4" y="-8" width="20" height="15" rx="6" fill="#2A3248" stroke="#2F3746" stroke-width="2.6"/>
+        <line x1="-4" y1="-2" x2="4" y2="-2" stroke="#2F3746" stroke-width="3"/>
+        <line x1="-20" y1="-4" x2="-13" y2="-4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+        <line x1="8" y1="-4" x2="15" y2="-4" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+      </g>`;
+  } else if (accId === 'star') {
+    accSvg = `
+      <g transform="translate(82, 18)">
+        <polygon points="0,-13 3.8,-4.2 13,-3.2 6,3.2 8,12 0,7.2 -8,12 -6,3.2 -13,-3.2 -3.8,-4.2" fill="#E6C567" stroke="#2F3746" stroke-width="2.2" stroke-linejoin="round"/>
+      </g>`;
+  }
+
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="${sizePx}" height="${sizePx}" style="display:block;overflow:visible;">${petBody}${accSvg}</svg>`;
+}
+
+function applyPetAccessoryPosition(accEl, accId, petId, scale = 'garasi') {
+  // Dipertahankan kosong untuk kompatibilitas mundur — tampilan sekarang memakai renderPetWithAccessorySVG()
+  if (accEl) accEl.textContent = '';
 }

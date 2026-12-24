@@ -14,10 +14,10 @@ function renderGarasi() {
   document.getElementById('garasi-coins-label').textContent = String(state.coins);
   const pet = PET_SPECIES.find(p => p.id === state.petSpecies) || PET_SPECIES[0];
   const acc = PET_ACCESSORIES.find(a => a.id === state.petAccessory) || PET_ACCESSORIES[0];
-  document.getElementById('garasi-pet-preview').textContent = pet.emoji;
+  const garasiPetPrev = document.getElementById('garasi-pet-preview');
+  if (garasiPetPrev) garasiPetPrev.innerHTML = renderPetWithAccessorySVG(pet.id, acc.id, 84);
   const garasiAccEl = document.getElementById('garasi-pet-acc-preview');
-  garasiAccEl.textContent = acc.emoji;
-  if (typeof applyPetAccessoryPosition === 'function') applyPetAccessoryPosition(garasiAccEl, acc.id, pet.id, 'garasi');
+  if (garasiAccEl) garasiAccEl.textContent = '';
   document.getElementById('garasi-pet-name').textContent = pet.name;
 
   // Pet species picker (free switch anytime!)
