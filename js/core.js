@@ -438,21 +438,94 @@ function playMp3Sequence(files, onEnd) {
   next();
 }
 
+const MP3_WORDS = new Set([
+  'kuda','bola','buku','baju','topi','pita','dadu','batu','bumi',
+  'api','sapi','roda','biru','mata','gigi','kaki','jari','tali',
+  'kaca','meja','roti','susu','kopi','gula','labu','sate','cabe',
+  'rusa','lele','naga','palu','paku','sapu','kayu','dasi','tisu'
+]);
+
+const MP3_PLANET_MAP = [
+  ['hutan belantara', 'jungle'],
+  ['danau monster', 'ocean'],
+  ['planet mars', 'mars'],
+  ['perang antar galaksi', 'war'],
+  ['kristal aurora', 'crystal'],
+  ['awan permen', 'candy'],
+  ['kutub es', 'ice'],
+  ['istana awan pelangi', 'rainbow']
+];
+
 function speakViaBundledMp3(text, opts = {}) {
-  const lower = String(text || '').toLowerCase();
+  const lower = String(text || '').toLowerCase().trim();
   const files = [];
-  // Extract numbers 1..10 present in text (e.g. "Berapa kode peluncuran... 2, tambah, 3?")
-  const nums = lower.match(/\b([1-9]|10)\b/g);
-  if (nums && nums.length > 0 && /kode peluncuran|tambah|kurang/.test(lower)) {
-    nums.forEach(n => files.push(`./audio/num/${n}.mp3`));
-    playMp3Sequence(files, opts.onEnd);
+
+  // 1. Ucapan mendarat di planet
+  if (lower.includes('mendarat di')) {
+    const match = MP3_PLANET_MAP.find(([kw]) => lower.includes(kw));
+    if (match) {
+      playMp3Sequence([`./audio/planet/${match[1]}.mp3`], opts.onEnd);
+      return;
+    }
+  }
+
+  // 2. Soal hitungan (Hitung Roket & Tangkis Meteor mode matematika)
+  if (/kode peluncuran|tambah|kurang/.test(lower)) {
+    const tokens = lower.match(/\b(\d{1,2}|tambah|kurang)\b/g);
+    if (tokens && tokens.length > 0) {
+      if (lower.includes('kode peluncuran')) files.push('./audio/op/kode.mp3');
+      tokens.forEach(tok => {
+        if (tok === 'tambah') files.push('./audio/op/tambah.mp3');
+        else if (tok === 'kurang') files.push('./audio/op/kurang.mp3');
+        else {
+          const n = parseInt(tok, 10);
+          if (n >= 0 && n <= 12) files.push(`./audio/num/${n}.mp3`);
+        }
+      });
+      files.push('./audio/op/samadengan.mp3');
+      playMp3Sequence(files, opts.onEnd);
+      return;
+    }
+  }
+
+  // 3. Kata saat Belajar Nulis & Tangkis Meteor
+  const cleanWord = lower.replace(/[^a-z\s]/g, '').trim();
+  if (MP3_WORDS.has(cleanWord)) {
+    playMp3Sequence([`./audio/word/${cleanWord}.mp3`], opts.onEnd);
     return;
   }
-  // Fallback soft chime via Web Audio SFX so old tablets without TTS still give clear audio feedback
-  if (/\b(hor[eé]+|hebat|selamat|keren|benar|yey)\b/.test(lower)) sfx.success();
-  else if (/\b(kurang tepat|belum|coba|habis|salah)\b/.test(lower)) sfx.softNo();
-  else sfx.pop();
-  if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 650);
+  const writeMatch = lower.match(/ayo tulis kata\s+([a-z]+)/);
+  if (writeMatch && MP3_WORDS.has(writeMatch[1])) {
+    playMp3Sequence(['./audio/op/ayo_tulis.mp3', `./audio/word/${writeMatch[1]}.mp3`], opts.onEnd);
+    return;
+  }
+  const greatWordMatch = lower.match(/hebat!\s*([a-z]+)/);
+  if (greatWordMatch && MP3_WORDS.has(greatWordMatch[1])) {
+    playMp3Sequence(['./audio/fx/hebat.mp3', `./audio/word/${greatWordMatch[1]}.mp3`], opts.onEnd);
+    return;
+  }
+
+  // 4. Frasa & feedback umum
+  if (/tangki (cat|cet) (sudah )?habis/.test(lower)) return playMp3Sequence(['./audio/fx/tank_habis.mp3'], opts.onEnd);
+  if (/benar sekali/.test(lower)) return playMp3Sequence(['./audio/fx/benar.mp3'], opts.onEnd);
+  if (/semua bentuk terpasang/.test(lower)) return playMp3Sequence(['./audio/fx/keren_puzzle.mp3'], opts.onEnd);
+  if (/dihitung ulang/.test(lower)) return playMp3Sequence(['./audio/fx/salah_hitung.mp3'], opts.onEnd);
+  if (/lihat lagi polanya/.test(lower)) return playMp3Sequence(['./audio/fx/salah_pola.mp3'], opts.onEnd);
+  if (/bandingkan lagi/.test(lower)) return playMp3Sequence(['./audio/fx/salah_timbang.mp3'], opts.onEnd);
+  if (/bentuk yang lain/.test(lower)) return playMp3Sequence(['./audio/fx/salah_puzzle.mp3'], opts.onEnd);
+  if (/menangkis meteor/.test(lower)) return playMp3Sequence(['./audio/fx/mulai_meteor.mp3'], opts.onEnd);
+  if (/suara aktif/.test(lower)) return playMp3Sequence(['./audio/fx/suara_aktif.mp3'], opts.onEnd);
+  if (/lebih banyak/.test(lower)) return playMp3Sequence(['./audio/fx/tanya_banyak.mp3'], opts.onEnd);
+  if (/lebih sedikit/.test(lower)) return playMp3Sequence(['./audio/fx/tanya_sedikit.mp3'], opts.onEnd);
+  if (/lebih besar/.test(lower)) return playMp3Sequence(['./audio/fx/tanya_besar.mp3'], opts.onEnd);
+  if (/lebih kecil/.test(lower)) return playMp3Sequence(['./audio/fx/tanya_kecil.mp3'], opts.onEnd);
+  if (/rahasia sekarang/.test(lower)) return playMp3Sequence(['./audio/fx/kertas_rahasia.mp3'], opts.onEnd);
+  if (/mewarnaimu sudah selesai/.test(lower)) return playMp3Sequence(['./audio/fx/gambar_selesai.mp3'], opts.onEnd);
+  if (/\b(hor[eé]+|hebat|selamat|keren|yey)\b/.test(lower)) return playMp3Sequence(['./audio/fx/hebat.mp3'], opts.onEnd);
+
+  // Fallback SFX bila ada teks dinamis di luar daftar
+  sfx.pop();
+  if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 450);
 }
 
 function speak(text, opts = {}) {
