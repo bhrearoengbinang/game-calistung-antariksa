@@ -1,6 +1,6 @@
 'use strict';
 // =========================================================================
-// 15. TAB 7 — ARENA MINI-GAME (JEMBATAN BINTANG, TIMBANG KARGO, PUZZLE ROKET)
+// 15. TAB 7 — ARENA MINI-GAME (JEMBATAN BINTANG, TIMBANG KARGO, PUZZLE)
 // =========================================================================
 let activeMiniGame = 'jembatan';
 
@@ -29,11 +29,11 @@ function switchMiniGame(name) {
 // MINI-GAME 1: RAKIT JEMBATAN BINTANG (POLA WARNA & BENTUK)
 // -------------------------------------------------------------------------
 const BRIDGE_ITEMS = [
-  { id: 'star_y', icon: '⭐', name: 'Bintang Kuning', bg: '#F7EBC6' },
-  { id: 'moon_b', icon: '🌙', name: 'Bulan Biru',     bg: '#DCEAF4' },
-  { id: 'planet_r', icon: '🪐', name: 'Planet Cincin', bg: '#F4DFD8' },
-  { id: 'heart_p', icon: '💜', name: 'Hati Ungu',      bg: '#E9E2F2' },
-  { id: 'leaf_g', icon: '🍀', name: 'Daun Hijau',     bg: '#DCEFE3' }
+  { id: 'star_y',   icon: '⭐', name: 'Bintang Kuning', bg: '#F7EBC6' },
+  { id: 'moon_b',   icon: '🌙', name: 'Bulan Biru',     bg: '#DCEAF4' },
+  { id: 'planet_r', icon: '🪐', name: 'Planet Cincin',  bg: '#F4DFD8' },
+  { id: 'heart_p',  icon: '💜', name: 'Hati Ungu',      bg: '#E9E2F2' },
+  { id: 'leaf_g',   icon: '🍀', name: 'Daun Hijau',     bg: '#DCEFE3' }
 ];
 let bridgeAnswer = null;
 
@@ -91,8 +91,7 @@ function initJembatanGame() {
         fbEl.style.color = '#5B8C68';
         state.stats.bridgeWins = (state.stats.bridgeWins || 0) + 1;
         awardMissionReward('Jembatan Bintang', 1, 2);
-        speak('Hebat, jembatan tersambung!', { excited: true });
-        setTimeout(initJembatanGame, 1300);
+        speak('Hebat, jembatan tersambung!', { excited: true, onEnd: () => setTimeout(initJembatanGame, 400) });
       } else {
         sfx.softNo();
         fbEl.textContent = 'Coba lihat lagi polanya ya!';
@@ -105,11 +104,13 @@ function initJembatanGame() {
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 2: TIMBANG KARGO PLANET (PERBANDINGAN BANYAK/SEDIKIT & BESAR/KECIL)
+// MINI-GAME 2: TIMBANG KARGO PLANET (SUARA TIDAK TERPOTONG!)
 // -------------------------------------------------------------------------
 let scaleCorrectSide = 'left';
+let scaleLocked = false;
 
 function initTimbangGame() {
+  scaleLocked = false;
   const promptEl = document.getElementById('scale-prompt');
   const leftEl = document.getElementById('scale-box-left');
   const rightEl = document.getElementById('scale-box-right');
@@ -146,17 +147,22 @@ function initTimbangGame() {
 }
 
 function handleScalePick(side) {
+  if (scaleLocked) return;
   const fbEl = document.getElementById('scale-feedback');
   const box = document.getElementById(side === 'left' ? 'scale-box-left' : 'scale-box-right');
   if (side === scaleCorrectSide) {
+    scaleLocked = true;
     if (box) box.style.borderColor = '#5B8C68';
     sfx.success();
     fbEl.textContent = '✅ Benar sekali!';
     fbEl.style.color = '#5B8C68';
     state.stats.scaleWins = (state.stats.scaleWins || 0) + 1;
     awardMissionReward('Timbang Kargo', 1, 2);
-    speak('Benar sekali!', { excited: true });
-    setTimeout(initTimbangGame, 1200);
+    // Tunggu sampai ucapan "Benar sekali!" benar-benar selesai sebelum ganti soal
+    speak('Benar sekali!', {
+      excited: true,
+      onEnd: () => { setTimeout(initTimbangGame, 450); }
+    });
   } else {
     if (box) box.style.borderColor = '#C86455';
     sfx.softNo();
@@ -167,21 +173,77 @@ function handleScalePick(side) {
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 3: SUSUN PUZZLE ROKET (BENTUK GEOMETRI DASAR)
+// MINI-GAME 3: PUZZLE ANTARIKSA (DRAG-AND-DROP + BENTUK PENGECUH + 3 TEMA!)
 // -------------------------------------------------------------------------
-const PUZZLE_PARTS = [
-  { id: 'nose',   label: 'Segitiga (Moncong)', icon: '🔺' },
-  { id: 'window', label: 'Lingkaran (Jendela)', icon: '🔵' },
-  { id: 'body',   label: 'Persegi (Badan)',     icon: '🟨' },
-  { id: 'wings',  label: 'Sayap Roket',         icon: '🪽' }
+const SHAPE_SVGS = {
+  triangle:  col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,8 56,52 8,52" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  rect:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><rect x="12" y="10" width="40" height="44" rx="5" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  circle:    col => `<svg viewBox="0 0 64 64" width="46" height="46"><circle cx="32" cy="32" r="22" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  fin:       col => `<svg viewBox="0 0 64 64" width="46" height="46"><path d="M18 14 L52 40 L52 54 L18 46 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  dome:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><path d="M10 44 A22 22 0 0 1 54 44 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
+  star:      col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 39,24 58,26 43,39 48,58 32,48 16,58 21,39 6,26 25,24" fill="${col}" stroke="#2B3240" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  diamond:   col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 54,32 32,58 10,32" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`
+};
+
+const PUZZLE_TEMPLATES = [
+  {
+    id: 'rocket',
+    title: '🚀 Rakit Roket',
+    slots: [
+      { id: 'nose',   shape: 'triangle', label: 'Moncong', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="nose" points="100,18 66,80 134,80" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'body',   shape: 'rect',     label: 'Badan',   color: '#F5E199', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="66" y="80" width="68" height="90" rx="6" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'window', shape: 'circle',   label: 'Jendela', color: '#6FA3C7', svg: (ok, col) => `<circle class="pz-slot" data-slot="window" cx="100" cy="118" r="18" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` },
+      { id: 'fin',    shape: 'fin',      label: 'Sirip Roket', color: '#5D90B5', svg: (ok, col) => `<g class="pz-slot" data-slot="fin"><path d="M66 130 L38 156 L38 176 L66 168 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/><path d="M134 130 L162 156 L162 176 L134 168 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/></g>` }
+    ],
+    distractors: [
+      { id: 'd_star', shape: 'star', label: 'Bintang', color: '#E6C567' },
+      { id: 'd_hex',  shape: 'hexagon', label: 'Segi Enam', color: '#9B89B3' }
+    ],
+    doneExtra: `<path d="M84 172 Q100 214 116 172 Z" fill="#E09F5A"/>`
+  },
+  {
+    id: 'house',
+    title: '🏠 Rakit Rumah Bulan',
+    slots: [
+      { id: 'roof', shape: 'triangle', label: 'Atap', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="roof" points="100,32 42,96 158,96" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'wall', shape: 'rect',     label: 'Dinding', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="wall" x="56" y="96" width="88" height="82" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'win',  shape: 'circle',   label: 'Jendela Bulat', color: '#6FA3C7', svg: (ok, col) => `<circle class="pz-slot" data-slot="win" cx="100" cy="134" r="20" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
+    ],
+    distractors: [
+      { id: 'd_oval', shape: 'oval', label: 'Lonjong', color: '#7EA886' },
+      { id: 'd_dia',  shape: 'diamond', label: 'Belah Ketupat', color: '#9B89B3' }
+    ],
+    doneExtra: `<rect x="88" y="156" width="24" height="22" rx="3" fill="#A6846A"/>`
+  },
+  {
+    id: 'ufo',
+    title: '🛸 Rakit Pesawat UFO',
+    slots: [
+      { id: 'dome',   shape: 'dome',   label: 'Kubah Kaca', color: '#A5C9E1', svg: (ok, col) => `<path class="pz-slot" data-slot="dome" d="M56 112 A44 40 0 0 1 144 112 Z" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
+      { id: 'saucer', shape: 'oval',   label: 'Piring Terbang', color: '#9B89B3', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="saucer" cx="100" cy="126" rx="76" ry="26" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
+      { id: 'light',  shape: 'circle', label: 'Lampu Tengah', color: '#E6C567', svg: (ok, col) => `<circle class="pz-slot" data-slot="light" cx="100" cy="126" r="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
+    ],
+    distractors: [
+      { id: 'd_tri', shape: 'triangle', label: 'Segitiga', color: '#D97766' },
+      { id: 'd_fin', shape: 'fin', label: 'Sirip', color: '#5D90B5' }
+    ],
+    doneExtra: `<polygon points="74,152 126,152 146,204 54,204" fill="#E6C567" opacity="0.45"/>`
+  }
 ];
+
+let puzzleTemplateIdx = 0;
 let puzzlePlaced = new Set();
 
 function initPuzzleGame() {
   puzzlePlaced = new Set();
+  const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
+  const titleEl = document.querySelector('#mini-puzzle h2');
+  if (titleEl) titleEl.textContent = `🧩 ${tpl.title} — Seret Bentuk yang Pas!`;
   const fbEl = document.getElementById('puzzle-feedback');
   if (fbEl) {
-    fbEl.textContent = 'Ketuk semua kepingan untuk merakit roket!';
+    fbEl.textContent = 'Seret (drag) balok yang bentuknya pas ke gambar di atas!';
     fbEl.style.color = 'var(--muted-foreground)';
   }
   renderPuzzleSVG();
@@ -191,66 +253,109 @@ function initPuzzleGame() {
 function renderPuzzleSVG() {
   const wrap = document.getElementById('puzzle-svg-wrap');
   if (!wrap) return;
-  const nose = puzzlePlaced.has('nose');
-  const body = puzzlePlaced.has('body');
-  const win = puzzlePlaced.has('window');
-  const wings = puzzlePlaced.has('wings');
-
+  const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
+  const allDone = tpl.slots.every(s => puzzlePlaced.has(s.id));
   wrap.innerHTML = `
-    <svg width="200" height="220" viewBox="0 0 200 220" fill="none">
-      <path d="M62 128 L26 172 L62 166 Z M138 128 L174 172 L138 166 Z"
-        fill="${wings ? '#6FA3C7' : 'rgba(139,149,163,0.18)'}"
-        stroke="${wings ? '#2B3240' : '#8B95A3'}" stroke-width="3.5"
-        ${wings ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>
-      <rect x="62" y="84" width="76" height="86" rx="10"
-        fill="${body ? '#F5E199' : 'rgba(139,149,163,0.16)'}"
-        stroke="${body ? '#2B3240' : '#8B95A3'}" stroke-width="3.5"
-        ${body ? '' : 'stroke-dasharray="7 5"'}/>
-      <polygon points="100,20 62,84 138,84"
-        fill="${nose ? '#D97766' : 'rgba(139,149,163,0.16)'}"
-        stroke="${nose ? '#2B3240' : '#8B95A3'}" stroke-width="3.5"
-        ${nose ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>
-      <circle cx="100" cy="122" r="20"
-        fill="${win ? '#6FA3C7' : 'rgba(139,149,163,0.16)'}"
-        stroke="${win ? '#2B3240' : '#8B95A3'}" stroke-width="3.5"
-        ${win ? '' : 'stroke-dasharray="6 4"'}/>
-      ${puzzlePlaced.size === 4 ? '<path d="M84 174 Q100 214 116 174 Z" fill="#E09F5A"/>' : ''}
+    <svg id="puzzle-drop-svg" width="220" height="220" viewBox="0 0 200 220" fill="none">
+      ${tpl.slots.map(s => s.svg(puzzlePlaced.has(s.id), s.color)).join('\n')}
+      ${allDone ? tpl.doneExtra : ''}
     </svg>`;
 }
 
 function renderPuzzleTray() {
   const tray = document.getElementById('puzzle-tray');
   if (!tray) return;
+  const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
+  const pieces = [
+    ...tpl.slots.map(s => ({ id: s.id, shape: s.shape, label: s.label, color: s.color, isReal: true })),
+    ...tpl.distractors.map(d => ({ ...d, isReal: false }))
+  ].sort((a, b) => a.label.localeCompare(b.label));
+
   tray.innerHTML = '';
-  PUZZLE_PARTS.forEach(part => {
-    const done = puzzlePlaced.has(part.id);
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.disabled = done;
-    btn.className = 'game-btn py-2.5 px-3 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 transition';
-    btn.style.borderColor = done ? '#5B8C68' : 'var(--border)';
-    btn.style.background = done ? 'rgba(126, 168, 134, 0.22)' : 'var(--card)';
-    btn.style.opacity = done ? '0.6' : '1';
-    btn.innerHTML = `<span class="text-3xl leading-none">${done ? '✅' : part.icon}</span><span>${part.label}</span>`;
-    btn.addEventListener('click', () => {
-      puzzlePlaced.add(part.id);
-      sfx.pop();
-      renderPuzzleSVG();
-      renderPuzzleTray();
-      if (puzzlePlaced.size === 4) {
-        const fbEl = document.getElementById('puzzle-feedback');
-        if (fbEl) {
-          fbEl.textContent = '🚀 Roket siap meluncur! Keren!';
+  pieces.forEach(piece => {
+    const done = piece.isReal && puzzlePlaced.has(piece.id);
+    const el = document.createElement('div');
+    el.className = 'game-btn py-2 px-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 select-none touch-none transition';
+    el.style.borderColor = done ? '#5B8C68' : 'var(--border)';
+    el.style.background = done ? 'rgba(126, 168, 134, 0.22)' : 'var(--card)';
+    el.style.opacity = done ? '0.45' : '1';
+    el.style.cursor = done ? 'default' : 'grab';
+    el.innerHTML = `${done ? '<span class="text-2xl">✅</span>' : SHAPE_SVGS[piece.shape](piece.color)}<span>${piece.label}</span>`;
+
+    if (!done) attachPuzzleDrag(el, piece, tpl);
+    tray.appendChild(el);
+  });
+}
+
+function attachPuzzleDrag(el, piece, tpl) {
+  el.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const startRect = el.getBoundingClientRect();
+    const ghost = el.cloneNode(true);
+    ghost.style.position = 'fixed';
+    ghost.style.left = `${startRect.left}px`;
+    ghost.style.top = `${startRect.top}px`;
+    ghost.style.width = `${startRect.width}px`;
+    ghost.style.height = `${startRect.height}px`;
+    ghost.style.zIndex = '9999';
+    ghost.style.pointerEvents = 'none';
+    ghost.style.opacity = '0.92';
+    ghost.style.transform = 'scale(1.08)';
+    document.body.appendChild(ghost);
+
+    const offX = e.clientX - startRect.left;
+    const offY = e.clientY - startRect.top;
+
+    function onMove(ev) {
+      ghost.style.left = `${ev.clientX - offX}px`;
+      ghost.style.top = `${ev.clientY - offY}px`;
+    }
+
+    function onUp(ev) {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      ghost.remove();
+
+      const dropWrap = document.getElementById('puzzle-svg-wrap');
+      if (!dropWrap) return;
+      const r = dropWrap.getBoundingClientRect();
+      const inside = ev.clientX >= r.left - 18 && ev.clientX <= r.right + 18 && ev.clientY >= r.top - 18 && ev.clientY <= r.bottom + 18;
+      if (!inside) return;
+
+      const fbEl = document.getElementById('puzzle-feedback');
+      if (piece.isReal && !puzzlePlaced.has(piece.id)) {
+        puzzlePlaced.add(piece.id);
+        sfx.pop();
+        renderPuzzleSVG();
+        renderPuzzleTray();
+        if (tpl.slots.every(s => puzzlePlaced.has(s.id))) {
+          if (fbEl) { fbEl.textContent = `🎉 Hore! ${tpl.title.replace(/^[^\s]+\s/, '')} selesai!`; fbEl.style.color = '#5B8C68'; }
+          sfx.launch();
+          state.stats.puzzleWins = (state.stats.puzzleWins || 0) + 1;
+          awardMissionReward('Puzzle Antariksa', 1, 2);
+          puzzleTemplateIdx = (puzzleTemplateIdx + 1) % PUZZLE_TEMPLATES.length;
+          speak('Keren sekali, semua bentuk terpasang!', {
+            excited: true,
+            onEnd: () => { setTimeout(initPuzzleGame, 700); }
+          });
+        } else if (fbEl) {
+          fbEl.textContent = `✅ Pas! ${piece.label} terpasang!`;
           fbEl.style.color = '#5B8C68';
         }
-        sfx.launch();
-        state.stats.puzzleWins = (state.stats.puzzleWins || 0) + 1;
-        awardMissionReward('Puzzle Roket', 1, 2);
-        speak('Hore, roket siap meluncur!', { excited: true });
-        setTimeout(initPuzzleGame, 1700);
+      } else {
+        sfx.softNo();
+        if (fbEl) {
+          fbEl.textContent = `Kurang tepat! Bentuk ${piece.label} tidak cocok di sini.`;
+          fbEl.style.color = '#C86455';
+        }
+        el.classList.add('anim-wobble');
+        setTimeout(() => el.classList.remove('anim-wobble'), 380);
+        speak('Kurang tepat, coba bentuk yang lain');
       }
-    });
-    tray.appendChild(btn);
+    }
+
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
   });
 }
 
@@ -263,5 +368,5 @@ document.addEventListener('DOMContentLoaded', () => {
   const retryBtn = document.getElementById('puzzle-reset-btn');
   if (leftBtn) leftBtn.addEventListener('click', () => handleScalePick('left'));
   if (rightBtn) rightBtn.addEventListener('click', () => handleScalePick('right'));
-  if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); initPuzzleGame(); });
+  if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); puzzleTemplateIdx = (puzzleTemplateIdx + 1) % PUZZLE_TEMPLATES.length; initPuzzleGame(); });
 });
