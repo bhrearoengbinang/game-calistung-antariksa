@@ -146,14 +146,24 @@ function renderMagicSkillBar() {
     btn.className = 'px-1.5 py-1.5 rounded-xl border text-[11px] font-bold flex flex-col items-center justify-center leading-tight transition';
     btn.style.borderColor = active ? '#6FA3C7' : 'var(--border)';
     btn.style.background = active ? 'rgba(111, 163, 199, 0.24)' : '';
-    btn.style.opacity = unlocked ? '1' : '0.52';
+    btn.style.opacity = unlocked ? '1' : '0.78';
     btn.innerHTML = unlocked
       ? `<span>${sk.icon} ${sk.name}</span>`
-      : `<span>🔒 ${sk.name}</span><span class="text-[9px] text-[var(--muted-foreground)]">${sk.reqStars}⭐ / P${sk.reqPlanet + 1}</span>`;
+      : `<span>🔒 ${sk.name}</span><span class="text-[10px] font-extrabold inline-flex items-center gap-0.5">${sk.cost} ${coinSVG(11)}</span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
-        sfx.softNo();
-        showToast(`Kumpulkan ${sk.reqStars} ⭐ atau capai Planet ${sk.reqPlanet + 1} untuk membuka skill ${sk.name}!`);
+        if (state.coins >= sk.cost) {
+          state.coins -= sk.cost;
+          state.ownedBrushSkills = state.ownedBrushSkills || ['watercolor'];
+          if (!state.ownedBrushSkills.includes(sk.id)) state.ownedBrushSkills.push(sk.id);
+          activeBrushSkill = sk.id;
+          checkAchievements(); saveState(); sfx.chest();
+          renderMagicSkillBar(); syncBrushPreview(); setBacaTool('brush');
+          showToast(`✨ Kuas ${sk.name} berhasil dibeli (${sk.cost} Koin)!`);
+        } else {
+          sfx.softNo();
+          showToast(`Butuh ${sk.cost} Koin untuk membeli skill ${sk.name}!`);
+        }
         return;
       }
       activeBrushSkill = sk.id;
@@ -228,10 +238,17 @@ function renderPaintPalette() {
         selectedPaintColor = col.hex;
         if (bacaTool === 'eraser') setBacaTool('brush');
         sfx.pop(); renderPaintPalette(); syncBrushPreview();
+      } else if (state.coins >= COLOR_COST) {
+        state.coins -= COLOR_COST;
+        if (!state.unlockedColors.includes(col.id)) state.unlockedColors.push(col.id);
+        selectedPaintColor = col.hex;
+        if (bacaTool === 'eraser') setBacaTool('brush');
+        checkAchievements(); saveState(); sfx.chest();
+        renderPaintPalette(); syncBrushPreview();
+        showToast(`🎨 Warna ${col.name} berhasil dibeli (${COLOR_COST} Koin)!`);
       } else {
-        targetUnlockColorId = col.id; updateBacaTargetBanner(); sfx.pop();
-        speak(`Ayo tulis suku katanya dulu untuk membuka warna ${col.name}!`);
-        showToast(`Tulis suku kata di sebelah untuk membuka warna ${col.name}!`);
+        targetUnlockColorId = col.id; updateBacaTargetBanner(); sfx.softNo();
+        showToast(`Butuh ${COLOR_COST} Koin untuk membeli warna ${col.name}!`);
       }
     });
     wrap.appendChild(btn);
@@ -244,7 +261,7 @@ function updateBacaTargetBanner() {
   const sw = document.getElementById('baca-reward-swatch'), tx = document.getElementById('baca-reward-text');
   if (targetUnlockColorId) {
     const col = PALETTE.find(c => c.id === targetUnlockColorId);
-    sw.style.background = col.hex; tx.textContent = `Tulis suku kata untuk buka cat ${col.name}`;
+    sw.style.background = col.hex; tx.textContent = `Tulis kata untuk +3 Koin · Cat ${col.name} = ${COLOR_COST} Koin`;
   } else {
     sw.style.background = '#E6C567'; tx.textContent = 'Semua cat terbuka! Tulis untuk bintang & koin!';
   }
@@ -590,21 +607,11 @@ function completeWriteSyllableMission() {
     tankRefilled = true;
   }
   renderPaintTankUI();
-  let colName = null;
-  const uid = targetUnlockColorId || pickNextLockedColor();
-  if (uid && !state.unlockedColors.includes(uid)) {
-    state.unlockedColors.push(uid);
-    const c = PALETTE.find(x => x.id === uid);
-    if (c) { selectedPaintColor = c.hex; colName = c.name; }
-    renderPaintPalette(); syncBrushPreview();
-  }
   const lbl = currentReadMission.parts.join('-');
   document.getElementById('read-feedback').textContent = tankRefilled
-    ? `🧪 Tangki Cat PENUH 100%! "${lbl}" benar!`
-    : colName
-      ? `🎉 Hebat! "${lbl}" benar! Cat ${colName} terbuka!`
-      : `🎉 Hebat! "${lbl}" benar!`;
-  awardMissionReward(colName ? `Cat ${colName} terbuka!` : `Berhasil menulis ${lbl}!`, 1, 2);
+    ? `🧪 Tangki Cat PENUH 100%! "${lbl}" benar! (+3 Koin)`
+    : `🎉 Hebat! "${lbl}" benar! (+3 Koin)`;
+  awardMissionReward(`Berhasil menulis ${lbl}!`, 1, 3);
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;
   setTimeout(() => {

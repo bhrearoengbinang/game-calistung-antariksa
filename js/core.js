@@ -66,11 +66,14 @@ const PALETTE = [
   { id: 'slate',    name: 'Biru Malam',   hex: '#4A5C7A' }
 ];
 
+const COLOR_COST = 15;
+const STICKER_COST = 15;
+
 const BRUSH_SKILLS = [
-  { id: 'watercolor', icon: '🖌️', name: 'Cat Air',       reqStars: 0,  reqPlanet: 0, desc: 'Cat air lembut klasik' },
-  { id: 'glitter',    icon: '✨', name: 'Glitter',       reqStars: 4,  reqPlanet: 1, desc: 'Menabur kilau bintang!' },
-  { id: 'rainbow',    icon: '🌈', name: 'Pelangi',       reqStars: 8,  reqPlanet: 2, desc: 'Warna berganti pelangi!' },
-  { id: 'glow',       icon: '💫', name: 'Cahaya Nebula', reqStars: 12, reqPlanet: 3, desc: 'Goresan cahaya ajaib!' }
+  { id: 'watercolor', icon: '🖌️', name: 'Cat Air',       cost: 0,  desc: 'Cat air lembut klasik' },
+  { id: 'glitter',    icon: '✨', name: 'Glitter',       cost: 25, desc: 'Menabur kilau bintang!' },
+  { id: 'rainbow',    icon: '🌈', name: 'Pelangi',       cost: 45, desc: 'Warna berganti pelangi!' },
+  { id: 'glow',       icon: '💫', name: 'Cahaya Nebula', cost: 70, desc: 'Goresan cahaya ajaib!' }
 ];
 
 const PET_SPECIES = [
@@ -81,35 +84,35 @@ const PET_SPECIES = [
 
 const PET_ACCESSORIES = [
   { id: 'none',    emoji: '',   name: 'Polos',       cost: 0 },
-  { id: 'cap',     emoji: '🧢', name: 'Topi',        cost: 3 },
-  { id: 'glasses', emoji: '🕶️', name: 'Kacamata',    cost: 4 },
-  { id: 'star',    emoji: '🌟', name: 'Bintang',     cost: 6 },
-  { id: 'crown',   emoji: '👑', name: 'Mahkota',     cost: 10 },
-  { id: 'helmet',  emoji: '🪖', name: 'Helm Kosmik', cost: 12 }
+  { id: 'cap',     emoji: '🧢', name: 'Topi',        cost: 15 },
+  { id: 'glasses', emoji: '🕶️', name: 'Kacamata',    cost: 20 },
+  { id: 'star',    emoji: '🌟', name: 'Bintang',     cost: 30 },
+  { id: 'crown',   emoji: '👑', name: 'Mahkota',     cost: 50 },
+  { id: 'helmet',  emoji: '🪖', name: 'Helm Kosmik', cost: 65 }
 ];
 
 const ROCKET_BODIES = [
   { id: 'cream',    name: 'Krem',   hex: '#F5F1E8', nose: '#D97766', cost: 0 },
-  { id: 'sky',      name: 'Biru',   hex: '#DCEAF4', nose: '#5D90B5', cost: 3 },
-  { id: 'mint',     name: 'Mint',   hex: '#DCEFE3', nose: '#5B8C68', cost: 5 },
-  { id: 'mars',     name: 'Mars',   hex: '#F4DFD8', nose: '#C96352', cost: 6 },
-  { id: 'nebula',   name: 'Nebula', hex: '#E9E2F2', nose: '#8772A3', cost: 9 },
-  { id: 'gold',     name: 'Emas',   hex: '#F7EBC6', nose: '#D1A447', cost: 14 },
-  { id: 'obsidian', name: 'Komet',  hex: '#CFD6E0', nose: '#4A5C7A', cost: 16 }
+  { id: 'sky',      name: 'Biru',   hex: '#DCEAF4', nose: '#5D90B5', cost: 15 },
+  { id: 'mint',     name: 'Mint',   hex: '#DCEFE3', nose: '#5B8C68', cost: 25 },
+  { id: 'mars',     name: 'Mars',   hex: '#F4DFD8', nose: '#C96352', cost: 35 },
+  { id: 'nebula',   name: 'Nebula', hex: '#E9E2F2', nose: '#8772A3', cost: 50 },
+  { id: 'gold',     name: 'Emas',   hex: '#F7EBC6', nose: '#D1A447', cost: 70 },
+  { id: 'obsidian', name: 'Komet',  hex: '#CFD6E0', nose: '#4A5C7A', cost: 90 }
 ];
 
 const ROCKET_WINGS = [
   { id: 'classic', name: 'Sayap Biasa',   icon: '🪽', cost: 0 },
-  { id: 'turbo',   name: 'Sayap Turbo',   icon: '⚡', cost: 5 },
-  { id: 'star',    name: 'Sayap Bintang', icon: '🌟', cost: 10 },
-  { id: 'crystal', name: 'Sayap Kristal', icon: '💎', cost: 13 }
+  { id: 'turbo',   name: 'Sayap Turbo',   icon: '⚡', cost: 25 },
+  { id: 'star',    name: 'Sayap Bintang', icon: '🌟', cost: 45 },
+  { id: 'crystal', name: 'Sayap Kristal', icon: '💎', cost: 75 }
 ];
 
 const ROCKET_FLAMES = [
   { id: 'orange',  name: 'Api Oranye',  icon: '🔥', cost: 0 },
-  { id: 'blue',    name: 'Api Plasma',  icon: '💠', cost: 4 },
-  { id: 'rainbow', name: 'Api Pelangi', icon: '🌈', cost: 8 },
-  { id: 'galaxy',  name: 'Api Galaksi', icon: '✨', cost: 12 }
+  { id: 'blue',    name: 'Api Plasma',  icon: '💠', cost: 20 },
+  { id: 'rainbow', name: 'Api Pelangi', icon: '🌈', cost: 40 },
+  { id: 'galaxy',  name: 'Api Galaksi', icon: '✨', cost: 65 }
 ];
 
 const LEVELS = [
@@ -126,7 +129,7 @@ const ACHIEVEMENTS = [
   { id: 'first_paint',  icon: '🎨', title: 'Pelukis Cilik',     desc: 'Selesaikan 1 gambar mewarnai',        check: s => s.completedSheets.length >= 1 },
   { id: 'four_paint',   icon: '👑', title: 'Seniman Galaksi',   desc: 'Selesaikan 4 gambar Bab 1',           check: s => ['roket','planet','kucing','ufo'].every(k => s.completedSheets.includes(k)) },
   { id: 'color_col',    icon: '🌈', title: 'Kolektor Cat Air',  desc: 'Buka 6 warna cat air',                check: s => s.unlockedColors.length >= 6 },
-  { id: 'all_skills',   icon: '✨', title: 'Master Kuas Ajaib', desc: 'Buka semua 4 skill kuas',             check: s => s.stars >= 12 || s.maxPlanetReached >= 3 },
+  { id: 'all_skills',   icon: '✨', title: 'Master Kuas Ajaib', desc: 'Beli semua 4 skill kuas',             check: s => (s.ownedBrushSkills || []).length >= 4 },
   { id: 'writer_3',     icon: '✍️', title: 'Penulis Suku Kata', desc: 'Tulis 3 kata / suku kata',            check: s => s.stats.readCount >= 3 },
   { id: 'writer_10',    icon: '📖', title: 'Jagoan Membaca',    desc: 'Tulis 10 kata / suku kata',           check: s => s.stats.readCount >= 10 },
   { id: 'meteor_5',     icon: '☄️', title: 'Penjaga Roket',     desc: 'Tangkis 5 meteor antariksa',          check: s => s.stats.meteorHits >= 5 },
@@ -211,7 +214,24 @@ const STICKERS = [
   { id: 'crystal', cat: 'fx', label: 'KRIS-TAL', spoken: 'Kristal Bintang', svg: makeStickerSVG(`<polygon points="32,8 46,24 38,54 26,54 18,24" fill="#6FA3C7" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><polygon points="32,8 39,24 32,54 25,24" fill="#A5C9E1" opacity="0.7"/><polygon points="14,32 22,26 24,54 16,54" fill="#9B89B3" stroke="#333B48" stroke-width="2"/><polygon points="50,32 42,26 40,54 48,54" fill="#9B89B3" stroke="#333B48" stroke-width="2"/>`) },
   { id: 'flag', cat: 'fx', label: 'BEN-DE-RA', spoken: 'Bendera Bulan', svg: makeStickerSVG(`<line x1="20" y1="10" x2="20" y2="56" stroke="#333B48" stroke-width="3.5" stroke-linecap="round"/><path d="M20 12 L52 20 L20 32 Z" fill="#D97766" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><circle cx="31" cy="21" r="3" fill="#E6C567"/>`) },
   { id: 'laser', cat: 'fx', label: 'LA-SER', spoken: 'Sinar Laser', svg: makeStickerSVG(`<polygon points="36,8 18,34 31,34 26,56 48,28 35,28" fill="#E6C567" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/>`) },
-  { id: 'heart', cat: 'fx', label: 'HA-TI', spoken: 'Hati Bintang', svg: makeStickerSVG(`<path d="M32 52 C14 40 10 27 16 18 C21 12 29 14 32 21 C35 14 43 12 48 18 C54 27 50 40 32 52 Z" fill="#D995A5" stroke="#333B48" stroke-width="2.5"/>`) }
+  { id: 'heart', cat: 'fx', label: 'HA-TI', spoken: 'Hati Bintang', svg: makeStickerSVG(`<path d="M32 52 C14 40 10 27 16 18 C21 12 29 14 32 21 C35 14 43 12 48 18 C54 27 50 40 32 52 Z" fill="#D995A5" stroke="#333B48" stroke-width="2.5"/>`) },
+  // 16 Stiker Baru (Total 48!)
+  { id: 'jetpack', cat: 'craft', label: 'JET-PAK', spoken: 'Jet Pak', svg: makeStickerSVG(`<path d="M22 46 Q25 58 28 46 M36 46 Q39 58 42 46" fill="#E09F5A" stroke="#333B48" stroke-width="2"/><rect x="18" y="16" width="12" height="30" rx="6" fill="#6FA3C7" stroke="#333B48" stroke-width="2.4"/><rect x="34" y="16" width="12" height="30" rx="6" fill="#6FA3C7" stroke="#333B48" stroke-width="2.4"/><rect x="26" y="24" width="12" height="10" rx="3" fill="#E6C567" stroke="#333B48" stroke-width="2"/>`) },
+  { id: 'capsule', cat: 'craft', label: 'KAP-SUL', spoken: 'Kapsul Bulan', svg: makeStickerSVG(`<path d="M16 42 L22 20 Q32 10 42 20 L48 42 Z" fill="#EFEAE1" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><rect x="22" y="42" width="20" height="8" rx="2" fill="#A6846A" stroke="#333B48" stroke-width="2.2"/><circle cx="32" cy="27" r="5" fill="#6FA3C7" stroke="#333B48" stroke-width="2"/><line x1="18" y1="50" x2="13" y2="56" stroke="#333B48" stroke-width="2.5" stroke-linecap="round"/><line x1="46" y1="50" x2="51" y2="56" stroke="#333B48" stroke-width="2.5" stroke-linecap="round"/>`) },
+  { id: 'station', cat: 'craft', label: 'STA-SI-UN', spoken: 'Stasiun Angkasa', svg: makeStickerSVG(`<circle cx="32" cy="32" r="20" fill="none" stroke="#DCEAF4" stroke-width="7"/><circle cx="32" cy="32" r="20" fill="none" stroke="#333B48" stroke-width="2.2"/><circle cx="32" cy="32" r="7" fill="#D97766" stroke="#333B48" stroke-width="2.2"/><line x1="12" y1="32" x2="52" y2="32" stroke="#333B48" stroke-width="2"/><line x1="32" y1="12" x2="32" y2="52" stroke="#333B48" stroke-width="2"/>`) },
+  { id: 'submarine', cat: 'craft', label: 'SE-LAM', spoken: 'Kapal Selam', svg: makeStickerSVG(`<rect x="27" y="14" width="6" height="12" rx="2" fill="#E6C567" stroke="#333B48" stroke-width="2"/><ellipse cx="32" cy="36" rx="22" ry="13" fill="#E6C567" stroke="#333B48" stroke-width="2.4"/><circle cx="24" cy="36" r="4" fill="#A5C9E1" stroke="#333B48" stroke-width="2"/><circle cx="36" cy="36" r="4" fill="#A5C9E1" stroke="#333B48" stroke-width="2"/><path d="M52 32 L58 28 L58 44 L52 40 Z" fill="#D97766" stroke="#333B48" stroke-width="2"/>`) },
+  { id: 'candyplanet', cat: 'space', label: 'PER-MEN', spoken: 'Planet Permen', svg: makeStickerSVG(`<circle cx="32" cy="32" r="19" fill="#F4C2D0" stroke="#333B48" stroke-width="2.4"/><path d="M16 28 Q32 20 48 28" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/><path d="M15 37 Q32 45 49 37" fill="none" stroke="#9B89B3" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="21" r="2.5" fill="#E6C567"/><circle cx="40" cy="43" r="2.5" fill="#6FA3C7"/>`) },
+  { id: 'iceplanet', cat: 'space', label: 'PLA-NET ES', spoken: 'Planet Es', svg: makeStickerSVG(`<circle cx="32" cy="32" r="19" fill="#A8D2EB" stroke="#333B48" stroke-width="2.4"/><path d="M16 26 L26 20 L34 26 L44 19 L50 26" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 40 Q32 48 48 38" fill="none" stroke="#5D90B5" stroke-width="3.5" stroke-linecap="round"/>`) },
+  { id: 'goldplanet', cat: 'space', label: 'E-MAS', spoken: 'Planet Emas', svg: makeStickerSVG(`<circle cx="32" cy="32" r="19" fill="#F2C94C" stroke="#8C6214" stroke-width="2.4"/><circle cx="25" cy="26" r="4" fill="#E0A53A"/><circle cx="39" cy="37" r="5" fill="#E0A53A"/><polygon points="50,10 52,15 57,15 53,18 54,23 50,20 46,23 47,18 43,15 48,15" fill="#E6C567"/>`) },
+  { id: 'rainbowplanet', cat: 'space', label: 'A-WAN', spoken: 'Pulau Awan', svg: makeStickerSVG(`<path d="M16 42 A11 11 0 0 1 26 26 A13 13 0 0 1 48 28 A10 10 0 0 1 48 44 Z" fill="#EFEAE1" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><circle cx="27" cy="34" r="2" fill="#333B48"/><circle cx="39" cy="34" r="2" fill="#333B48"/><path d="M30 39 Q33 42 36 39" fill="none" stroke="#333B48" stroke-width="1.8" stroke-linecap="round"/>`) },
+  { id: 'tiger_space', cat: 'creatures', label: 'HA-RI-MAU', spoken: 'Harimau Angkasa', svg: makeStickerSVG(`<circle cx="32" cy="34" r="17" fill="#E09F5A" stroke="#333B48" stroke-width="2.4"/><path d="M18 22 L20 11 L28 19 M46 22 L44 11 L36 19" fill="#E09F5A" stroke="#333B48" stroke-width="2.2" stroke-linejoin="round"/><path d="M17 31 L23 32 M17 37 L23 36 M47 31 L41 32 M47 37 L41 36" stroke="#333B48" stroke-width="2.4" stroke-linecap="round"/><circle cx="26" cy="32" r="2" fill="#333B48"/><circle cx="38" cy="32" r="2" fill="#333B48"/><polygon points="32,36 29,39 35,39" fill="#333B48"/>`) },
+  { id: 'penguin', cat: 'creatures', label: 'PE-NGU-IN', spoken: 'Penguin Astronot', svg: makeStickerSVG(`<ellipse cx="32" cy="36" rx="15" ry="19" fill="#333B48"/><ellipse cx="32" cy="39" rx="10" ry="13" fill="#F7F3EA"/><circle cx="27" cy="27" r="2" fill="#FFFFFF"/><circle cx="37" cy="27" r="2" fill="#FFFFFF"/><polygon points="32,30 28,34 36,34" fill="#E09F5A"/><ellipse cx="26" cy="54" rx="5" ry="2.5" fill="#E09F5A"/><ellipse cx="38" cy="54" rx="5" ry="2.5" fill="#E09F5A"/>`) },
+  { id: 'flyplant', cat: 'creatures', label: 'TA-NA-MAN', spoken: 'Tanaman Terbang', svg: makeStickerSVG(`<path d="M32 54 L32 34" stroke="#5B8C68" stroke-width="4" stroke-linecap="round"/><path d="M32 45 Q18 44 16 34 Q28 34 32 45 Z M32 45 Q46 44 48 34 Q36 34 32 45 Z" fill="#7EA886" stroke="#333B48" stroke-width="2"/><circle cx="32" cy="24" r="13" fill="#D97766" stroke="#333B48" stroke-width="2.4"/><path d="M22 24 Q32 30 42 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="19" r="2" fill="#FFFFFF"/><circle cx="37" cy="19" r="2" fill="#FFFFFF"/>`) },
+  { id: 'unicorn', cat: 'creatures', label: 'PE-GA-SUS', spoken: 'Kuda Terbang', svg: makeStickerSVG(`<polygon points="32,6 28,22 36,22" fill="#F2C94C" stroke="#8C6214" stroke-width="1.8"/><circle cx="32" cy="34" r="14" fill="#F7F3EA" stroke="#333B48" stroke-width="2.4"/><path d="M18 32 Q8 22 14 40 Z M46 32 Q56 22 50 40 Z" fill="#D995A5" stroke="#333B48" stroke-width="2" stroke-linejoin="round"/><circle cx="27" cy="32" r="2" fill="#333B48"/><circle cx="37" cy="32" r="2" fill="#333B48"/>`) },
+  { id: 'aurora', cat: 'fx', label: 'AU-RO-RA', spoken: 'Cahaya Aurora', svg: makeStickerSVG(`<path d="M8 42 Q20 14 34 32 T56 22" fill="none" stroke="#7EA886" stroke-width="7" stroke-linecap="round" opacity="0.85"/><path d="M8 50 Q22 24 36 40 T56 32" fill="none" stroke="#9B89B3" stroke-width="6" stroke-linecap="round" opacity="0.85"/>`) },
+  { id: 'snowflake', cat: 'fx', label: 'SAL-JU', spoken: 'Bintang Salju', svg: makeStickerSVG(`<g stroke="#6FA3C7" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="11" y1="20" x2="53" y2="44"/><line x1="53" y1="20" x2="11" y2="44"/></g><circle cx="32" cy="32" r="6" fill="#DCEEF8" stroke="#6FA3C7" stroke-width="2.5"/>`) },
+  { id: 'sparkle', cat: 'fx', label: 'KI-LAU', spoken: 'Kilau Bintang', svg: makeStickerSVG(`<path d="M32 8 Q34 26 52 32 Q34 38 32 56 Q30 38 12 32 Q30 26 32 8 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2.2" stroke-linejoin="round"/><circle cx="48" cy="14" r="3" fill="#A5C9E1"/>`) },
+  { id: 'mushroom', cat: 'fx', label: 'JA-MUR', spoken: 'Jamur Cahaya', svg: makeStickerSVG(`<rect x="24" y="32" width="16" height="22" rx="5" fill="#EFEAE1" stroke="#333B48" stroke-width="2.4"/><path d="M10 34 A22 20 0 0 1 54 34 Z" fill="#9B89B3" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.5" fill="#F2C94C"/><circle cx="38" cy="21" r="3" fill="#F2C94C"/><circle cx="31" cy="29" r="2.2" fill="#EFEAE1"/>`) }
 ];
 const stickerImgCache = {};
 STICKERS.forEach(st => {
@@ -230,7 +250,7 @@ const DEFAULT_STATE = {
   childName: '',
   childAge: '',
   stars: 0,
-  coins: 3, // small starter coins so kids feel excited visiting Garasi!
+  coins: 5, // starter coins
   chestsReady: 0,
   chestStarCounter: 0,
   voiceEnabled: true,
@@ -238,6 +258,8 @@ const DEFAULT_STATE = {
   unlockAll: false,
   unlockedColors: ['sky', 'honey', 'coral'],
   unlockedStickers: INITIAL_STICKERS.slice(),
+  ownedBrushSkills: ['watercolor'],
+  ownedBgs: ['night', 'jungle', 'paper'],
   completedSheets: [],
   paintTank: 100,
   paintRefillProgress: 0,
@@ -252,6 +274,9 @@ const DEFAULT_STATE = {
   ownedWings: ['classic'],
   rocketFlame: 'orange',
   ownedFlames: ['orange'],
+  // Jelajah Planet progress
+  exploredSteps: {},
+  discoveries: {},
   // Stats & Planet Progression
   stats: { readCount: 0, mathCount: 0, meteorHits: 0, bestCombo: 0, bridgeWins: 0, scaleWins: 0, puzzleWins: 0 },
   mathFuel: 0,
@@ -270,10 +295,14 @@ function loadState() {
       ...p,
       completedSheets: Array.isArray(p.completedSheets) ? p.completedSheets : [],
       unlockedBadges: Array.isArray(p.unlockedBadges) ? p.unlockedBadges : [],
+      ownedBrushSkills: Array.isArray(p.ownedBrushSkills) ? p.ownedBrushSkills : ['watercolor'],
+      ownedBgs: Array.isArray(p.ownedBgs) ? p.ownedBgs : ['night', 'jungle', 'paper'],
       ownedPetAccs: Array.isArray(p.ownedPetAccs) ? p.ownedPetAccs : ['none'],
       ownedBodies: Array.isArray(p.ownedBodies) ? p.ownedBodies : ['cream'],
       ownedWings: Array.isArray(p.ownedWings) ? p.ownedWings : ['classic'],
       ownedFlames: Array.isArray(p.ownedFlames) ? p.ownedFlames : ['orange'],
+      exploredSteps: (p.exploredSteps && typeof p.exploredSteps === 'object') ? p.exploredSteps : {},
+      discoveries: (p.discoveries && typeof p.discoveries === 'object') ? p.discoveries : {},
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };
   } catch (e) {
@@ -316,9 +345,8 @@ function getCurrentLevelInfo() {
 
 function isBrushSkillUnlocked(skillId) {
   if (state.unlockAll) return true;
-  const sk = BRUSH_SKILLS.find(s => s.id === skillId);
-  if (!sk) return true;
-  return state.stars >= sk.reqStars || state.maxPlanetReached >= sk.reqPlanet;
+  if (skillId === 'watercolor') return true;
+  return (state.ownedBrushSkills || ['watercolor']).includes(skillId);
 }
 
 // =========================================================================
@@ -696,7 +724,6 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
   }
   const chestsGained = Math.max(0, state.chestsReady - prevChests);
 
-  unlockNextSticker();
   checkAchievements();
   saveState();
   renderMagicSkillBar();
@@ -711,13 +738,10 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
     spawnFloatingGain('peta-open-chest-btn', `+${chestsGained} 🎁`, '#B58414', 220);
   }
 
-  // Only show compact banner for major milestones (Level Up or New Magic Brush Skill)
+  // Only show compact banner for Level Up
   const newLv = getCurrentLevelInfo().cur;
-  const newSkills = BRUSH_SKILLS.filter(s => isBrushSkillUnlocked(s.id)).length;
   if (newLv.lv > prevLv) {
     showToast(`🎖️ Naik ke Level ${newLv.lv}: ${newLv.title}!`);
-  } else if (newSkills > prevSkills) {
-    showToast('✨ Skill Kuas Ajaib Baru Terbuka!');
   }
 }
 
@@ -732,29 +756,12 @@ function openTreasureChest() {
   syncOpaqueModalTheme();
   sfx.chest();
 
-  // Roll an exciting prize: locked color -> locked sticker -> big coin jackpot!
-  const lockedColor = PALETTE.find(c => !state.unlockedColors.includes(c.id));
-  const lockedSticker = STICKERS.find(s => !state.unlockedStickers.includes(s.id));
-  let icon = '🪙', title = 'Harta Karun Koin!', spokenTitle = 'Harta Karun Koin!', desc = 'Kamu mendapat +5 Koin Bintang!';
-  let bonusCoins = 5;
-
-  if (lockedSticker && Math.random() < 0.55) {
-    state.unlockedStickers.push(lockedSticker.id);
-    renderStickers();
-    icon = '🪐';
-    title = `Stiker Baru: ${lockedSticker.label}!`;
-    spokenTitle = `Stiker Baru: ${lockedSticker.spoken}!`;
-    desc = `Stiker ${lockedSticker.spoken} sekarang terbuka di Galaksiku! (+2 Koin)`;
-    bonusCoins = 2;
-  } else if (lockedColor) {
-    state.unlockedColors.push(lockedColor.id);
-    renderPaintPalette();
-    icon = '🎨';
-    title = `Cat Air Baru: ${lockedColor.name}!`;
-    spokenTitle = title;
-    desc = `Warna ${lockedColor.name} sekarang terbuka di Kotak Cat Air! (+2 Koin)`;
-    bonusCoins = 2;
-  }
+  // All unlockables must be bought with coins, so chests always award coins!
+  const coinRolls = [5, 8, 10];
+  const bonusCoins = coinRolls[Math.floor(Math.random() * coinRolls.length)];
+  const title = bonusCoins >= 10 ? 'Jackpot Koin!' : 'Harta Karun Koin!';
+  const spokenTitle = title;
+  const desc = `Kamu mendapat +${bonusCoins} Koin Bintang untuk belanja di Garasi, Warnai, atau Galaksi!`;
   state.coins += bonusCoins;
 
   checkAchievements();
@@ -762,9 +769,7 @@ function openTreasureChest() {
   renderGarasi();
   spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
   spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} 🪙`, '#C26D27', 120);
-  const chestIconEl = document.getElementById('chest-reward-icon');
-  if (icon === '🪙') chestIconEl.innerHTML = coinSVG(58);
-  else chestIconEl.textContent = icon;
+  document.getElementById('chest-reward-icon').innerHTML = coinSVG(58);
   document.getElementById('chest-reward-title').textContent = title;
   document.getElementById('chest-reward-desc').textContent = desc;
   document.getElementById('chest-modal').classList.remove('hidden');
@@ -824,17 +829,19 @@ document.getElementById('btn-voice-toggle').addEventListener('click', () => {
 // =========================================================================
 let activeTab = 'peta';
 function switchTab(tab) {
+  if (activeTab === 'jelajah' && tab !== 'jelajah' && typeof stopJelajahMic === 'function') stopJelajahMic();
   activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(`tab-${tab}`).classList.remove('hidden');
   document.querySelectorAll('.nav-tab').forEach(btn => {
-    const isActive = btn.dataset.tab === tab;
+    const isActive = btn.dataset.tab === tab || (tab === 'jelajah' && btn.dataset.tab === 'peta');
     btn.style.background = isActive ? 'rgba(111, 163, 199, 0.26)' : 'var(--card)';
     btn.style.borderColor = isActive ? '#5D90B5' : '';
   });
   sfx.pop();
   requestAnimationFrame(() => {
     if (tab === 'peta') renderPetaMisi();
+    if (tab === 'jelajah') { if (typeof resizeJelajahCanvas === 'function') resizeJelajahCanvas(); }
     if (tab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
     if (tab === 'meteor') { resizeMeteorCanvas(); syncMeteorOverlays(); }
     if (tab === 'hitung') { resizePlanetCanvas(); if (typeof syncMathStartUI === 'function') syncMathStartUI(); if (typeof mathStarted !== 'undefined' && mathStarted && mathProblem) speak(mathProblem.spoken, { rate: 0.86 }); }

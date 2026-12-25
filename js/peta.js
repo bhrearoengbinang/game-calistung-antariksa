@@ -69,12 +69,20 @@ function renderPetaMisi() {
     const planetVisual = isReached
       ? `<div class="${isCurrent ? 'anim-float' : ''}">${PLANET_SVGS[idx]}</div>`
       : `<div class="w-14 h-14 rounded-full border-2 border-dashed border-[var(--border)] flex items-center justify-center text-2xl bg-[var(--background)]">🔒</div>`;
+    const stepsDone = Math.min(10, Number((state.exploredSteps || {})[pl.id]) || 0);
     card.innerHTML = `
       ${isCurrent ? '<span class="absolute -top-2.5 right-2 px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-white shadow-sm" style="background:#5D90B5;">🚀</span>' : ''}
       ${planetVisual}
       <div class="text-xs font-bold leading-tight">${isReached ? pl.short : `Planet ${idx + 1}`}</div>
-      <div class="text-xs font-bold">${isCurrent ? '✨ Aktif' : isReached ? '✅' : PLANET_REWARD_ICONS[idx]}</div>
+      <div class="text-[11px] font-bold">${isReached ? `🚶 ${stepsDone}/10` : PLANET_REWARD_ICONS[idx]}</div>
     `;
+    if (isReached) {
+      card.style.cursor = 'pointer';
+      card.title = `Ketuk untuk jelajahi ${pl.short}`;
+      card.addEventListener('click', () => {
+        if (typeof openJelajahPlanet === 'function') openJelajahPlanet(idx);
+      });
+    }
     grid.appendChild(card);
   });
 

@@ -14,15 +14,15 @@ const IMAGINATION_IDEAS = [
 let ideaIdx = 0;
 
 const GALAXY_BGS = [
-  { id: 'night',    label: 'Malam',  reqPlanet: 0, top: '#222B3E', bottom: '#3A4B6B', star: 'rgba(255,244,210,0.75)' },
-  { id: 'jungle',   label: 'Hutan',  reqPlanet: 0, top: '#78A8C2', bottom: '#587E5E', star: 'rgba(246,230,150,0.55)', ground: '#4B7253' },
-  { id: 'ocean',    label: 'Danau',  reqPlanet: 1, top: '#5D84A3', bottom: '#2B536E', star: 'rgba(220,242,255,0.45)', ground: '#376787' },
-  { id: 'mars',     label: 'Mars',   reqPlanet: 2, top: '#784E4E', bottom: '#C6745D', star: 'rgba(255,235,215,0.45)', ground: '#A85745' },
-  { id: 'twilight', label: 'Nebula', reqPlanet: 3, top: '#43506C', bottom: '#8E7B9C', star: 'rgba(255,248,225,0.65)' },
-  { id: 'candy',    label: 'Permen', reqPlanet: 5, top: '#F4C2D0', bottom: '#E89EB4', star: 'rgba(255,250,245,0.75)', ground: '#D995A5' },
-  { id: 'ice',      label: 'Salju',  reqPlanet: 6, top: '#4E7A9B', bottom: '#A8D2EB', star: 'rgba(255,255,255,0.85)', ground: '#DCEEF8' },
-  { id: 'rainbow',  label: 'Istana', reqPlanet: 7, top: '#8BA9D0', bottom: '#EFEAE1', star: 'rgba(230,197,103,0.75)', ground: '#E6D6E8' },
-  { id: 'paper',    label: 'Kertas', reqPlanet: 0, top: '#F7F3EA', bottom: '#EFE9DC', star: 'rgba(111,163,199,0.32)' }
+  { id: 'night',    label: 'Malam',  cost: 0,  top: '#222B3E', bottom: '#3A4B6B', star: 'rgba(255,244,210,0.75)' },
+  { id: 'jungle',   label: 'Hutan',  cost: 0,  top: '#78A8C2', bottom: '#587E5E', star: 'rgba(246,230,150,0.55)', ground: '#4B7253' },
+  { id: 'ocean',    label: 'Danau',  cost: 20, top: '#5D84A3', bottom: '#2B536E', star: 'rgba(220,242,255,0.45)', ground: '#376787' },
+  { id: 'mars',     label: 'Mars',   cost: 25, top: '#784E4E', bottom: '#C6745D', star: 'rgba(255,235,215,0.45)', ground: '#A85745' },
+  { id: 'twilight', label: 'Nebula', cost: 30, top: '#43506C', bottom: '#8E7B9C', star: 'rgba(255,248,225,0.65)' },
+  { id: 'candy',    label: 'Permen', cost: 35, top: '#F4C2D0', bottom: '#E89EB4', star: 'rgba(255,250,245,0.75)', ground: '#D995A5' },
+  { id: 'ice',      label: 'Salju',  cost: 40, top: '#4E7A9B', bottom: '#A8D2EB', star: 'rgba(255,255,255,0.85)', ground: '#DCEEF8' },
+  { id: 'rainbow',  label: 'Istana', cost: 45, top: '#8BA9D0', bottom: '#EFEAE1', star: 'rgba(230,197,103,0.75)', ground: '#E6D6E8' },
+  { id: 'paper',    label: 'Kertas', cost: 0,  top: '#F7F3EA', bottom: '#EFE9DC', star: 'rgba(111,163,199,0.32)' }
 ];
 const BG_STARS = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 37 + 13) % 97) / 100, y: ((i * 53 + 7) % 68) / 100, r: 1.2 + (i % 3) * 0.9 }));
 
@@ -40,16 +40,28 @@ if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizeGalaxy
 function renderGalBgBar() {
   const bar = document.getElementById('gal-bg-bar'); bar.innerHTML = '<span class="font-bold text-[var(--muted-foreground)] mr-0.5">Latar:</span>';
   GALAXY_BGS.forEach(bg => {
-    const unlocked = state.unlockAll || (state.maxPlanetReached || 0) >= bg.reqPlanet;
+    const unlocked = state.unlockAll || bg.cost === 0 || (state.ownedBgs || []).includes(bg.id);
     const active = galBg === bg.id;
     const b = document.createElement('button'); b.type = 'button';
-    b.className = 'px-2 py-1 rounded-lg border border-[var(--border)] font-semibold whitespace-nowrap';
+    b.className = 'px-2 py-1 rounded-lg border border-[var(--border)] font-semibold whitespace-nowrap inline-flex items-center gap-1';
     b.style.background = active ? 'rgba(111,163,199,0.22)' : '';
     b.style.borderColor = active ? '#6FA3C7' : '';
-    b.style.opacity = unlocked ? '1' : '0.5';
-    b.textContent = unlocked ? bg.label : `🔒 ${bg.label}`;
+    b.style.opacity = unlocked ? '1' : '0.72';
+    b.innerHTML = unlocked ? bg.label : `🔒 ${bg.label} (${bg.cost}${coinSVG(10)})`;
     b.addEventListener('click', () => {
-      if (!unlocked) { sfx.softNo(); showToast(`Capai Planet ${bg.reqPlanet + 1} di Hitung Roket untuk membuka latar ${bg.label}!`); return; }
+      if (!unlocked) {
+        if (state.coins >= bg.cost) {
+          state.coins -= bg.cost;
+          state.ownedBgs = state.ownedBgs || ['night', 'jungle', 'paper'];
+          if (!state.ownedBgs.includes(bg.id)) state.ownedBgs.push(bg.id);
+          galBg = bg.id; saveState(); sfx.chest();
+          renderGalBgBar(); drawGalaxyCanvas();
+          showToast(`🌌 Latar ${bg.label} berhasil dibeli (${bg.cost} Koin)!`);
+        } else {
+          sfx.softNo(); showToast(`Butuh ${bg.cost} Koin untuk membeli latar ${bg.label}!`);
+        }
+        return;
+      }
       galBg = bg.id; sfx.pop(); renderGalBgBar(); drawGalaxyCanvas();
     });
     bar.appendChild(b);
@@ -171,14 +183,14 @@ function renderStickers() {
     btn.style.opacity = unlocked ? '1' : '0.6';
     btn.innerHTML = unlocked
       ? `<div class="w-10 h-10">${st.svg}</div><span class="text-[10px] font-bold tracking-tight leading-tight text-center">${st.label}</span>`
-      : `<div class="w-10 h-10 flex items-center justify-center text-lg">🔒</div><span class="text-[10px] text-[var(--muted-foreground)] font-semibold leading-tight text-center">${st.label} (2${coinSVG(11)})</span>`;
+      : `<div class="w-10 h-10 flex items-center justify-center text-lg">🔒</div><span class="text-[10px] text-[var(--muted-foreground)] font-semibold leading-tight text-center">${st.label} (${STICKER_COST}${coinSVG(11)})</span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
-        if (state.coins >= 2) {
-          state.coins -= 2; state.unlockedStickers.push(st.id); saveState(); renderStickers();
-          sfx.success(); showToast(`Stiker ${st.label} terbuka dengan 2 Koin!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
+        if (state.coins >= STICKER_COST) {
+          state.coins -= STICKER_COST; state.unlockedStickers.push(st.id); saveState(); renderStickers();
+          sfx.chest(); showToast(`Stiker ${st.label} terbuka dengan ${STICKER_COST} Koin!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
         } else {
-          sfx.softNo(); showToast(`Kumpulkan 2 Koin (atau buka Peti Harta Karun) untuk membuka ${st.label}!`);
+          sfx.softNo(); showToast(`Kumpulkan ${STICKER_COST} Koin (atau buka Peti Harta Karun) untuk membuka ${st.label}!`);
         }
         return;
       }
