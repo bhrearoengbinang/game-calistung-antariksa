@@ -462,9 +462,9 @@ function speakViaBundledMp3(text, opts = {}) {
 
   // 1. Prioritaskan ucapan jawaban salah / feedback lebih dulu
   //    (mencegah "kurang tepat" ikut terbaca sebagai operator "dikurang")
-  if (/kurang tepat|dihitung ulang|lihat lagi polanya|bandingkan lagi|bentuk yang lain/.test(lower)) {
-    return playMp3Sequence(['./audio/fx/salah_hitung.mp3'], opts.onEnd);
-  }
+  if (/kurang tepat/.test(lower)) {
+  return playMp3Sequence(['./audio/fx/salah_hitung.mp3'], opts.onEnd);
+}
   if (/tangki (cat|cet) (sudah )?habis/.test(lower)) return playMp3Sequence(['./audio/fx/tank_habis.mp3'], opts.onEnd);
   if (/benar sekali/.test(lower)) return playMp3Sequence(['./audio/fx/benar.mp3'], opts.onEnd);
   if (/semua bentuk terpasang/.test(lower)) return playMp3Sequence(['./audio/fx/keren_puzzle.mp3'], opts.onEnd);

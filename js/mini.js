@@ -581,7 +581,7 @@ function attachPuzzleDrag(el, piece, tpl) {
         }
         el.classList.add('anim-wobble');
         setTimeout(() => el.classList.remove('anim-wobble'), 380);
-        speak('Kurang tepat, coba bentuk yang lain');
+        speak('Kurang tepat');
       }
     }
 
