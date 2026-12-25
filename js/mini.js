@@ -141,10 +141,26 @@ function initJembatanGame() {
           }
         });
       } else {
+        bridgeLocked = true;
         sfx.softNo();
-        fbEl.textContent = 'Coba lihat lagi polanya ya!';
+        btn.classList.add('anim-wobble');
+        setTimeout(() => btn.classList.remove('anim-wobble'), 360);
+        fbEl.textContent = 'Kurang tepat, ganti soal baru ya!';
         fbEl.style.color = '#C86455';
-        speak('Coba lihat lagi polanya');
+        let bridgeWrongAdv = false;
+        const goNextBridge = () => {
+          if (bridgeWrongAdv) return;
+          bridgeWrongAdv = true;
+          if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+          if (activeMiniGame === 'jembatan') initJembatanGame();
+        };
+        bridgeTimer = setTimeout(goNextBridge, 1800);
+        speak('Coba lihat lagi polanya', {
+          onEnd: () => {
+            if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
+            bridgeTimer = setTimeout(goNextBridge, 300);
+          }
+        });
       }
     });
     choicesEl.appendChild(btn);
@@ -224,11 +240,29 @@ function handleScalePick(side) {
       }
     });
   } else {
-    if (box) box.style.borderColor = '#C86455';
+    scaleLocked = true;
+    if (box) {
+      box.style.borderColor = '#C86455';
+      box.classList.add('anim-wobble');
+      setTimeout(() => box.classList.remove('anim-wobble'), 360);
+    }
     sfx.softNo();
-    fbEl.textContent = 'Kurang tepat, coba bandingkan lagi!';
+    fbEl.textContent = 'Kurang tepat, ganti soal baru ya!';
     fbEl.style.color = '#C86455';
-    speak('Kurang tepat, coba bandingkan lagi');
+    let scaleWrongAdv = false;
+    const goNextScaleWrong = () => {
+      if (scaleWrongAdv) return;
+      scaleWrongAdv = true;
+      if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
+      if (activeMiniGame === 'timbang') initTimbangGame();
+    };
+    scaleTimer = setTimeout(goNextScaleWrong, 1800);
+    speak('Kurang tepat, coba bandingkan lagi', {
+      onEnd: () => {
+        if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
+        scaleTimer = setTimeout(goNextScaleWrong, 300);
+      }
+    });
   }
 }
 

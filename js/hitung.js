@@ -471,9 +471,22 @@ function handleMathAnswer(num, btn) {
     updatePlanetUI();
     if (!readyLaunch) setTimeout(() => { if (mathStarted) newMathProblem(true); }, 1650);
   } else {
+    mathSolved = true;
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
-    fb.textContent = 'Kurang tepat, coba dihitung ulang ya! 🔢';
-    speak('Kurang tepat, coba dihitung ulang');
+    fb.textContent = 'Kurang tepat, ganti soal baru ya! 🔢';
+    let mathAdvanced = false;
+    const goNextMath = () => {
+      if (mathAdvanced) return;
+      mathAdvanced = true;
+      if (mathStarted && activeTab === 'hitung') newMathProblem(true);
+    };
+    const fallbackTimer = setTimeout(goNextMath, 1800);
+    speak('Kurang tepat, coba dihitung ulang', {
+      onEnd: () => {
+        clearTimeout(fallbackTimer);
+        setTimeout(goNextMath, 300);
+      }
+    });
   }
 }
 document.querySelectorAll('.mathmode-btn').forEach(b => b.addEventListener('click', () => { sfx.pop(); setMathMode(b.dataset.mathmode); }));
