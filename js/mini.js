@@ -145,7 +145,7 @@ function initJembatanGame() {
         sfx.softNo();
         btn.classList.add('anim-wobble');
         setTimeout(() => btn.classList.remove('anim-wobble'), 360);
-        fbEl.textContent = 'Kurang tepat, ganti soal baru ya!';
+        fbEl.textContent = 'Kurang tepat.';
         fbEl.style.color = '#C86455';
         let bridgeWrongAdv = false;
         const goNextBridge = () => {
@@ -154,11 +154,11 @@ function initJembatanGame() {
           if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
           if (activeMiniGame === 'jembatan') initJembatanGame();
         };
-        bridgeTimer = setTimeout(goNextBridge, 1800);
-        speak('Coba lihat lagi polanya', {
+        bridgeTimer = setTimeout(goNextBridge, 3800);
+        speak('Kurang tepat', {
           onEnd: () => {
             if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
-            bridgeTimer = setTimeout(goNextBridge, 300);
+            bridgeTimer = setTimeout(goNextBridge, 700);
           }
         });
       }
@@ -247,7 +247,7 @@ function handleScalePick(side) {
       setTimeout(() => box.classList.remove('anim-wobble'), 360);
     }
     sfx.softNo();
-    fbEl.textContent = 'Kurang tepat, ganti soal baru ya!';
+    fbEl.textContent = 'Kurang tepat.';
     fbEl.style.color = '#C86455';
     let scaleWrongAdv = false;
     const goNextScaleWrong = () => {
@@ -256,11 +256,11 @@ function handleScalePick(side) {
       if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
       if (activeMiniGame === 'timbang') initTimbangGame();
     };
-    scaleTimer = setTimeout(goNextScaleWrong, 1800);
-    speak('Kurang tepat, coba bandingkan lagi', {
+    scaleTimer = setTimeout(goNextScaleWrong, 3800);
+    speak('Kurang tepat', {
       onEnd: () => {
         if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
-        scaleTimer = setTimeout(goNextScaleWrong, 300);
+        scaleTimer = setTimeout(goNextScaleWrong, 700);
       }
     });
   }
@@ -576,7 +576,7 @@ function attachPuzzleDrag(el, piece, tpl) {
       } else {
         sfx.softNo();
         if (fbEl) {
-          fbEl.textContent = `Kurang tepat! Bentuk ${piece.label} tidak cocok di sini.`;
+          fbEl.textContent = 'Kurang tepat.';
           fbEl.style.color = '#C86455';
         }
         el.classList.add('anim-wobble');

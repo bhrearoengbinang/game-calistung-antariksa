@@ -42,6 +42,14 @@ function ensureCanvasSize(canvas, ctx) {
   return { w: r.width, h: r.height };
 }
 
+function coinSVG(size = 15, extraClass = '') {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0 ${extraClass}" aria-hidden="true">` +
+    `<circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/>` +
+    `<circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/>` +
+    `<polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/>` +
+    `</svg>`;
+}
+
 // =========================================================================
 // 2. GAME CATALOGS (PALETTE, MAGIC SKILLS, GARAGE, PETS, ACHIEVEMENTS, STICKERS)
 // =========================================================================
@@ -155,7 +163,7 @@ const PLANETS = [
     desc: 'Hore! Kita selamat tiba di Planet Kristal yang indah dengan cahaya aurora!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kristal Aurora!' },
   { id: 'candy', icon: '🍭', short: 'Permen', title: 'Planet 6: Pulau Awan Permen',
-    rewardText: 'Bonus +3 🪙 Koin Bintang!',
+    rewardText: 'Bonus +3 Koin Bintang!',
     desc: 'Awan lembut berwarna merah muda dan gunung permen raksasa!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Pulau Awan Permen!' },
   { id: 'ice', icon: '❄️', short: 'Salju', title: 'Planet 7: Kutub Es Bintang',
@@ -462,14 +470,49 @@ function speakViaBundledMp3(text, opts = {}) {
 
   // 1. Prioritaskan ucapan jawaban salah / feedback lebih dulu
   //    (mencegah "kurang tepat" ikut terbaca sebagai operator "dikurang")
-  if (/kurang tepat/.test(lower)) {
-  return playMp3Sequence(['./audio/fx/salah_hitung.mp3'], opts.onEnd);
-}
+  if (/kurang tepat|dihitung ulang|lihat lagi polanya|bandingkan lagi|bentuk yang lain/.test(lower)) {
+    return playMp3Sequence(['./audio/fx/kurang_tepat.mp3'], opts.onEnd);
+  }
   if (/tangki (cat|cet) (sudah )?habis/.test(lower)) return playMp3Sequence(['./audio/fx/tank_habis.mp3'], opts.onEnd);
   if (/benar sekali/.test(lower)) return playMp3Sequence(['./audio/fx/benar.mp3'], opts.onEnd);
   if (/semua bentuk terpasang/.test(lower)) return playMp3Sequence(['./audio/fx/keren_puzzle.mp3'], opts.onEnd);
 
-  // 2. Ucapan mendarat di planet
+  // 2. Cerita Galaksi (kalimat penuh maupun potongan saat tombol diganti)
+  const storyKey = lower.replace(/[.!?]+$/g, '').trim();
+  const MP3_STORY_MAP = {
+    'astronot': 'who_astronot',
+    'kucing astronot': 'who_kucing',
+    'robot mini': 'who_robot',
+    'alien ramah': 'who_alien',
+    'naga angkasa': 'who_naga',
+    'planet hutan belantara': 'where_hutan',
+    'danau monster laut': 'where_danau',
+    'planet mars': 'where_mars',
+    'planet cincin': 'where_cincin',
+    'planet kristal': 'where_kristal',
+    'pulau awan permen': 'where_permen',
+    'kutub es bintang': 'where_es',
+    'istana awan pelangi': 'where_pelangi',
+    'mengejar komet': 'do_komet',
+    'mewarnai bintang': 'do_bintang',
+    'kabur dari sinar laser': 'do_laser',
+    'berteman dengan gurita planet': 'do_gurita'
+  };
+  const storyFull = storyKey.match(/^(.+?)\s+pergi ke\s+(.+?)\s+untuk\s+(.+)$/);
+  if (storyFull && MP3_STORY_MAP[storyFull[1]] && MP3_STORY_MAP[storyFull[2]] && MP3_STORY_MAP[storyFull[3]]) {
+    return playMp3Sequence([
+      `./audio/story/${MP3_STORY_MAP[storyFull[1]]}.mp3`,
+      './audio/story/pergi_ke.mp3',
+      `./audio/story/${MP3_STORY_MAP[storyFull[2]]}.mp3`,
+      './audio/story/untuk.mp3',
+      `./audio/story/${MP3_STORY_MAP[storyFull[3]]}.mp3`
+    ], opts.onEnd);
+  }
+  if (MP3_STORY_MAP[storyKey]) {
+    return playMp3Sequence([`./audio/story/${MP3_STORY_MAP[storyKey]}.mp3`], opts.onEnd);
+  }
+
+  // 3. Ucapan mendarat di planet
   if (lower.includes('mendarat di')) {
     const match = MP3_PLANET_MAP.find(([kw]) => lower.includes(kw));
     if (match) {
@@ -590,8 +633,12 @@ function spawnFloatingGain(anchorId, label, color = '#B58414', delayMs = 0) {
     anchor.classList.add('anim-pop');
 
     const pop = document.createElement('div');
-    pop.className = 'float-gain-pop';
-    pop.textContent = label;
+    pop.className = 'float-gain-pop flex items-center gap-1';
+    if (String(label).includes('🪙')) {
+      pop.innerHTML = String(label).replace(/🪙/g, coinSVG(14));
+    } else {
+      pop.textContent = label;
+    }
     pop.style.color = color;
     const left = Math.min(window.innerWidth - 76, Math.max(8, rect.right - 22));
     const top = Math.max(8, rect.top - 10);
@@ -688,7 +735,7 @@ function openTreasureChest() {
   // Roll an exciting prize: locked color -> locked sticker -> big coin jackpot!
   const lockedColor = PALETTE.find(c => !state.unlockedColors.includes(c.id));
   const lockedSticker = STICKERS.find(s => !state.unlockedStickers.includes(s.id));
-  let icon = '🪙', title = 'Harta Karun Koin!', spokenTitle = 'Harta Karun Koin!', desc = 'Kamu mendapat +5 🪙 Koin Bintang!';
+  let icon = '🪙', title = 'Harta Karun Koin!', spokenTitle = 'Harta Karun Koin!', desc = 'Kamu mendapat +5 Koin Bintang!';
   let bonusCoins = 5;
 
   if (lockedSticker && Math.random() < 0.55) {
@@ -697,7 +744,7 @@ function openTreasureChest() {
     icon = '🪐';
     title = `Stiker Baru: ${lockedSticker.label}!`;
     spokenTitle = `Stiker Baru: ${lockedSticker.spoken}!`;
-    desc = `Stiker ${lockedSticker.spoken} sekarang terbuka di Galaksiku! (+2 🪙)`;
+    desc = `Stiker ${lockedSticker.spoken} sekarang terbuka di Galaksiku! (+2 Koin)`;
     bonusCoins = 2;
   } else if (lockedColor) {
     state.unlockedColors.push(lockedColor.id);
@@ -705,7 +752,7 @@ function openTreasureChest() {
     icon = '🎨';
     title = `Cat Air Baru: ${lockedColor.name}!`;
     spokenTitle = title;
-    desc = `Warna ${lockedColor.name} sekarang terbuka di Kotak Cat Air! (+2 🪙)`;
+    desc = `Warna ${lockedColor.name} sekarang terbuka di Kotak Cat Air! (+2 Koin)`;
     bonusCoins = 2;
   }
   state.coins += bonusCoins;
@@ -715,7 +762,9 @@ function openTreasureChest() {
   renderGarasi();
   spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
   spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} 🪙`, '#C26D27', 120);
-  document.getElementById('chest-reward-icon').textContent = icon;
+  const chestIconEl = document.getElementById('chest-reward-icon');
+  if (icon === '🪙') chestIconEl.innerHTML = coinSVG(58);
+  else chestIconEl.textContent = icon;
   document.getElementById('chest-reward-title').textContent = title;
   document.getElementById('chest-reward-desc').textContent = desc;
   document.getElementById('chest-modal').classList.remove('hidden');
@@ -816,7 +865,7 @@ const PLANET_SVGS = [
   // 7: Istana Awan Pelangi
   `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#EFEAE1" stroke="#333B48" stroke-width="2.8"/><path d="M16 42 A16 16 0 0 1 48 42" fill="none" stroke="#D97766" stroke-width="3.5" stroke-linecap="round"/><path d="M21 42 A11 11 0 0 1 43 42" fill="none" stroke="#E6C567" stroke-width="3.5" stroke-linecap="round"/><path d="M26 42 A6 6 0 0 1 38 42" fill="none" stroke="#6FA3C7" stroke-width="3.5" stroke-linecap="round"/><polygon points="32,12 34,17 39,18 35,21 36,26 32,23 28,26 29,21 25,18 30,17" fill="#E6C567"/></svg>`
 ];
-const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁', '🪙', '❄️', '👑'];
+const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁', coinSVG(14), '❄️', '👑'];
 
 function makeIconPips(filled, total, onIcon, offIcon = '○') {
   let s = '';

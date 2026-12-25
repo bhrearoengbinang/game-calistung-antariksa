@@ -121,6 +121,39 @@
       #tab-hitung #planet-pills { display: none; }
       #tab-hitung #math-new-btn { display: none; }
     }
+    /* Garasi: side-by-side preview + 4-category options on tablet & desktop */
+    .garasi-studio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .garasi-preview-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .garasi-rocket-box-canvas {
+      width: 112px;
+      height: 112px;
+      display: block;
+    }
+    .garasi-badges-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    @media (min-width: 640px) {
+      .garasi-badges-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (min-width: 768px) {
+      .garasi-studio-grid { grid-template-columns: minmax(220px, 4fr) minmax(0, 8fr); }
+      .garasi-preview-col { grid-template-columns: 1fr; }
+      .garasi-rocket-box-canvas { width: 138px; height: 138px; }
+    }
+    @media (min-width: 1024px) {
+      .garasi-badges-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
@@ -156,7 +189,7 @@
           <span>⭐</span><span id="hdr-stars" class="tabular-nums">0</span>
         </div>
         <div id="hdr-coins-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
-          <span>🪙</span><span id="hdr-coins" class="tabular-nums">0</span>
+          <span><svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span><span id="hdr-coins" class="tabular-nums">0</span>
         </div>
         <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
           <span id="voice-icon">🔊</span>
@@ -297,7 +330,7 @@
                   <div class="text-base font-bold leading-tight">Warnai Galaksi</div>
                   <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
                     <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐+1</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙+2</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg>+2</span>
                     <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🎨+4</span>
                   </div>
                 </div>
@@ -336,7 +369,7 @@
                   <div class="text-base font-bold leading-tight">Tangkis Meteor</div>
                   <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
                     <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">⭐+2</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">🪙+4</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg>+4</span>
                     <span class="px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]">❤️❤️❤️</span>
                   </div>
                 </div>
@@ -497,7 +530,7 @@
                 <span id="baca-reward-swatch" class="w-5 h-5 rounded-full border border-[var(--border)] shrink-0"></span>
                 <span id="baca-reward-text" class="font-semibold">Tulis suku kata untuk membuka cat baru!</span>
               </div>
-              <span class="font-bold text-[var(--muted-foreground)] whitespace-nowrap shrink-0">+1 ⭐ +2 🪙</span>
+              <span class="font-bold text-[var(--muted-foreground)] whitespace-nowrap shrink-0">+1 ⭐ +2 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
             </div>
 
             <!-- START OVERLAY (Must press Mulai before object & writing appear!) -->
@@ -612,7 +645,7 @@
             <div id="meteor-wave-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(24, 32, 48, 0.84); color: #F7F3EA;">
               <div class="text-5xl anim-pop">🛡️✨</div>
               <div class="text-2xl font-bold">Roket Selamat!</div>
-              <div id="meteor-wave-reward" class="text-base font-bold px-3 py-1 rounded-xl" style="background: rgba(230, 197, 103, 0.25);">⭐ +2 · 🪙 +4</div>
+              <div id="meteor-wave-reward" class="text-base font-bold px-3 py-1 rounded-xl" style="background: rgba(230, 197, 103, 0.25);">⭐ +2 · <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg> +4</div>
               <button id="meteor-next-wave-btn" type="button" class="game-btn mt-1 px-7 py-3 rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567;">
                 🚀 Lanjut!
               </button>
@@ -811,7 +844,7 @@
         <div class="gal-sticker-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold">✨ Stiker (32)</h2>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);">🔒 = 2 🪙</span>
+            <span class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);">🔒 = 2 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
           </div>
 
           <div class="grid grid-cols-4 gap-1 text-[11px]">
@@ -841,25 +874,26 @@
          TAB 6: GARASI ROKET, TEMAN ASTRONOT & BUKU LENCANA (ACHIEVEMENTS)
          ========================================================= -->
     <section id="tab-garasi" class="tab-panel hidden space-y-3">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
-        <!-- Left: Rocket Garage & Pet Companion Dress-up -->
-        <div class="lg:col-span-6 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-base sm:text-lg font-bold">🚀 Garasi Roket</h2>
-            <span class="px-3 py-1 rounded-xl border-2 border-[var(--border)] text-sm font-bold" style="background: rgba(224, 159, 90, 0.22);">
-              🪙 <span id="garasi-coins-label">0</span>
-            </span>
-          </div>
+      <!-- Top: Side-by-side Rocket & Pet Customization Studio -->
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+          <h2 class="text-base sm:text-lg font-bold">🚀 Garasi Roket</h2>
+          <span class="px-3 py-1 rounded-xl border-2 border-[var(--border)] text-sm font-bold inline-flex items-center gap-1.5" style="background: rgba(224, 159, 90, 0.22);">
+            <svg width="16" height="16" viewBox="0 0 24 24" class="inline-block shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg>
+            <span id="garasi-coins-label" class="tabular-nums">0</span>
+          </span>
+        </div>
 
-          <!-- Live Preview of Custom Rocket + Pet -->
-          <div class="grid grid-cols-2 gap-2.5">
+        <div class="garasi-studio-grid">
+          <!-- Left: Live Rocket + Pet Companion Preview (stays visible side by side!) -->
+          <div class="garasi-preview-col">
             <div class="rounded-2xl border border-[var(--border)] p-3 flex flex-col items-center justify-center gap-1" style="background: linear-gradient(180deg, #2B3650 0%, #43567A 100%);">
-              <canvas id="garasi-rocket-canvas" width="160" height="160" class="w-32 h-32 block"></canvas>
+              <canvas id="garasi-rocket-canvas" width="160" height="160" class="garasi-rocket-box-canvas"></canvas>
               <span class="text-[11px] font-bold text-stone-100">Roket Milikmu</span>
             </div>
             <div class="rounded-2xl border border-[var(--border)] p-3 flex flex-col items-center justify-center gap-2 text-center" style="background: rgba(111, 163, 199, 0.10);">
-              <div class="relative text-5xl leading-none anim-float">
-                <span id="garasi-pet-preview">🐱</span>
+              <div class="relative leading-none anim-float">
+                <span id="garasi-pet-preview"></span>
                 <span id="garasi-pet-acc-preview" class="absolute -top-3 -right-3 text-2xl"></span>
               </div>
               <div id="garasi-pet-name" class="text-xs font-bold">Kucing Astronot</div>
@@ -867,34 +901,64 @@
             </div>
           </div>
 
-          <!-- Upgrade Shelves -->
-          <div class="space-y-3.5 text-xs">
-            <div class="space-y-2">
-              <div class="font-bold">🎨 Cat Badan Roket</div>
-              <div id="upg-body-grid" class="grid grid-cols-3 sm:grid-cols-5 gap-2"></div>
+          <!-- Right: 4 Clear Category Tabs + Active Item Grid (no vertical scrolling!) -->
+          <div class="flex flex-col gap-3 min-w-0">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" role="tablist" aria-label="Kategori Modifikasi">
+              <button data-gcat="warna" type="button" class="garasi-cat-btn game-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#DCEAF4" stroke="#333B48" stroke-width="2"/><path d="M12 3 A9 9 0 0 1 21 12 L12 12 Z" fill="#D97766"/><path d="M3 12 A9 9 0 0 0 12 21 L12 12 Z" fill="#5D90B5"/></svg>
+                <span>Warna</span>
+              </button>
+              <button data-gcat="sayap" type="button" class="garasi-cat-btn game-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true"><path d="M4 18 C4 9 11 5 20 6 C18 12 14 16 8 18 Z" fill="#DCEAF4" stroke="#333B48" stroke-width="2" stroke-linejoin="round"/></svg>
+                <span>Jenis Sayap</span>
+              </button>
+              <button data-gcat="api" type="button" class="garasi-cat-btn game-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true"><path d="M12 3 C16 8 18 12 17 16 C16 19 14 21 12 21 C10 21 8 19 7 16 C6 12 8 8 12 3 Z" fill="#E07A48" stroke="#7A3416" stroke-width="1.8"/><path d="M12 9 C14 12 15 14 14.5 16.5 C14 18 13 19 12 19 C11 19 10 18 9.5 16.5 C9 14 10 12 12 9 Z" fill="#F5CC5F"/></svg>
+                <span>Api Roket</span>
+              </button>
+              <button data-gcat="aksesoris" type="button" class="garasi-cat-btn game-btn px-2.5 py-2 rounded-xl border-2 text-xs font-bold flex items-center justify-center gap-1.5">
+                <svg width="16" height="16" viewBox="0 0 24 24" class="shrink-0" aria-hidden="true"><path d="M4 17 L5 8 L9.5 12 L12 6 L14.5 12 L19 8 L20 17 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="1.8" stroke-linejoin="round"/></svg>
+                <span>Aksesoris Teman</span>
+              </button>
             </div>
-            <div class="space-y-2">
-              <div class="font-bold">🪽 Bentuk Sayap &amp; 🔥 Api Mesin</div>
-              <div id="upg-parts-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-            </div>
-            <div class="space-y-2">
-              <div class="font-bold">👑 Aksesoris Teman Astronot</div>
-              <div id="upg-pet-acc-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Right: Achievement Badges Book (12 Badges) -->
-        <div class="lg:col-span-6 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-sm sm:text-base font-bold">🏅 Buku Lencana Prestasi</h2>
-              <p class="text-xs text-[var(--muted-foreground)]">Setiap lencana baru berhadiah <strong>+2 🪙 Koin Bintang</strong>!</p>
+            <!-- Panel 1: Warna -->
+            <div id="garasi-panel-warna" class="garasi-cat-panel space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Pilih Warna Badan Roket</div>
+              <div id="upg-body-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
             </div>
-            <span id="badge-progress-pill" class="px-2.5 py-1 rounded-xl border border-[var(--border)] text-xs font-extrabold tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 12</span>
+
+            <!-- Panel 2: Jenis Sayap -->
+            <div id="garasi-panel-sayap" class="garasi-cat-panel hidden space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Pilih Jenis Sayap Roket</div>
+              <div id="upg-wing-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Panel 3: Api Roket -->
+            <div id="garasi-panel-api" class="garasi-cat-panel hidden space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Pilih Api Mesin Roket</div>
+              <div id="upg-flame-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <!-- Panel 4: Aksesoris Teman -->
+            <div id="garasi-panel-aksesoris" class="garasi-cat-panel hidden space-y-2">
+              <div class="text-xs font-bold text-[var(--muted-foreground)]">Pilih Aksesoris Teman Astronot</div>
+              <div id="upg-pet-acc-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
           </div>
-          <div id="achievements-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
+      </div>
+
+      <!-- Bottom: Achievement Badges Book -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">🏅 Buku Lencana Prestasi</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">Setiap lencana baru berhadiah <strong class="inline-flex items-center gap-0.5">+2 <svg width="13" height="13" viewBox="0 0 24 24" class="inline-block shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg> Koin Bintang</strong>!</p>
+          </div>
+          <span id="badge-progress-pill" class="px-2.5 py-1 rounded-xl border border-[var(--border)] text-xs font-extrabold tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 12</span>
+        </div>
+        <div id="achievements-grid" class="garasi-badges-grid"></div>
       </div>
     </section>
 

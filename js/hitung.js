@@ -473,18 +473,18 @@ function handleMathAnswer(num, btn) {
   } else {
     mathSolved = true;
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
-    fb.textContent = 'Kurang tepat, ganti soal baru ya! 🔢';
+    fb.textContent = 'Kurang tepat.';
     let mathAdvanced = false;
     const goNextMath = () => {
       if (mathAdvanced) return;
       mathAdvanced = true;
       if (mathStarted && activeTab === 'hitung') newMathProblem(true);
     };
-    const fallbackTimer = setTimeout(goNextMath, 1800);
-    speak('Kurang tepat, coba dihitung ulang', {
+    const fallbackTimer = setTimeout(goNextMath, 3800);
+    speak('Kurang tepat', {
       onEnd: () => {
         clearTimeout(fallbackTimer);
-        setTimeout(goNextMath, 300);
+        setTimeout(goNextMath, 700);
       }
     });
   }

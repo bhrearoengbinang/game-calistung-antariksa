@@ -234,7 +234,7 @@ meteorCanvas.addEventListener('pointerdown', e => {
       meteorGameState = 'wave_clear';
       fb.textContent = '🎉 Roket selamat! Gelombang selesai!';
       awardMissionReward('Berhasil menangkis 5 meteor!', 2, 4);
-      document.getElementById('meteor-wave-reward').textContent = '⭐ +2 · 🪙 +4';
+      document.getElementById('meteor-wave-reward').innerHTML = `⭐ +2 · ${coinSVG(14)} +4`;
       syncMeteorOverlays();
       speak('Hebat!', { excited: true });
     } else {

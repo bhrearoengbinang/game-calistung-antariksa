@@ -6,6 +6,7 @@ os.makedirs("audio/op", exist_ok=True)
 os.makedirs("audio/fx", exist_ok=True)
 os.makedirs("audio/word", exist_ok=True)
 os.makedirs("audio/planet", exist_ok=True)
+os.makedirs("audio/story", exist_ok=True)
 
 def make_mp3(path, text):
     if os.path.exists(path):
@@ -34,6 +35,7 @@ fx = {
     "hebat": "Hebat!",
     "benar": "Benar sekali!",
     "keren_puzzle": "Keren sekali, semua bentuk terpasang!",
+    "kurang_tepat": "Kurang tepat.",
     "salah_hitung": "Kurang tepat, coba dihitung ulang.",
     "salah_pola": "Coba lihat lagi polanya.",
     "salah_timbang": "Kurang tepat, coba bandingkan lagi.",
@@ -74,5 +76,30 @@ planets = {
 }
 for pid, text in planets.items():
     make_mp3(f"audio/planet/{pid}.mp3", text)
+
+# 6. Klip Cerita Galaksi (19 klip modular dirangkai dengan playMp3Sequence)
+story = {
+    "who_astronot": "Astronot",
+    "who_kucing": "Kucing Astronot",
+    "who_robot": "Robot Mini",
+    "who_alien": "Alien Ramah",
+    "who_naga": "Naga Angkasa",
+    "pergi_ke": "pergi ke",
+    "where_hutan": "Planet Hutan Belantara",
+    "where_danau": "Danau Monster Laut",
+    "where_mars": "Planet Mars",
+    "where_cincin": "Planet Cincin",
+    "where_kristal": "Planet Kristal",
+    "where_permen": "Pulau Awan Permen",
+    "where_es": "Kutub Es Bintang",
+    "where_pelangi": "Istana Awan Pelangi",
+    "untuk": "untuk",
+    "do_komet": "mengejar komet",
+    "do_bintang": "mewarnai bintang",
+    "do_laser": "kabur dari sinar laser",
+    "do_gurita": "berteman dengan gurita planet",
+}
+for sid, text in story.items():
+    make_mp3(f"audio/story/{sid}.mp3", text)
 
 print("\nSelesai! Semua MP3 lengkap sudah siap di folder audio/.")

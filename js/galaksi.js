@@ -171,14 +171,14 @@ function renderStickers() {
     btn.style.opacity = unlocked ? '1' : '0.6';
     btn.innerHTML = unlocked
       ? `<div class="w-10 h-10">${st.svg}</div><span class="text-[10px] font-bold tracking-tight leading-tight text-center">${st.label}</span>`
-      : `<div class="w-10 h-10 flex items-center justify-center text-lg">🔒</div><span class="text-[10px] text-[var(--muted-foreground)] font-semibold leading-tight text-center">${st.label} (2🪙)</span>`;
+      : `<div class="w-10 h-10 flex items-center justify-center text-lg">🔒</div><span class="text-[10px] text-[var(--muted-foreground)] font-semibold leading-tight text-center">${st.label} (2${coinSVG(11)})</span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
         if (state.coins >= 2) {
           state.coins -= 2; state.unlockedStickers.push(st.id); saveState(); renderStickers();
-          sfx.success(); showToast(`Stiker ${st.label} terbuka dengan 2 🪙!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
+          sfx.success(); showToast(`Stiker ${st.label} terbuka dengan 2 Koin!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
         } else {
-          sfx.softNo(); showToast(`Kumpulkan 2 🪙 Koin (atau buka Peti Harta Karun) untuk membuka ${st.label}!`);
+          sfx.softNo(); showToast(`Kumpulkan 2 Koin (atau buka Peti Harta Karun) untuk membuka ${st.label}!`);
         }
         return;
       }
