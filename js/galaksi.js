@@ -111,7 +111,13 @@ function drawGalaxyCanvas(targetCtx = gCtx, W = null, H = null, showSelection = 
       targetCtx.strokeStyle = '#E6C567'; targetCtx.lineWidth = 2.5; targetCtx.setLineDash([5, 4]); targetCtx.stroke(); targetCtx.setLineDash([]);
     }
     const img = stickerImgCache[st.id];
-    if (img && img.complete && img.naturalWidth > 0) targetCtx.drawImage(img, px - sz / 2, py - sz / 2, sz, sz);
+    if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+      const aspect = img.naturalWidth / img.naturalHeight;
+      let dw = sz, dh = sz;
+      if (aspect >= 1) dh = sz / aspect;
+      else dw = sz * aspect;
+      targetCtx.drawImage(img, px - dw / 2, py - dh / 2, dw, dh);
+    }
   });
 }
 

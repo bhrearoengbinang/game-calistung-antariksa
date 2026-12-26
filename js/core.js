@@ -235,8 +235,11 @@ const STICKERS = [
 ];
 const stickerImgCache = {};
 STICKERS.forEach(st => {
+  const src = `./assets/stickers/${st.id}.svg`;
+  st.img = src;
+  st.svg = `<img src="${src}" alt="${st.label}" width="44" height="44" style="width:100%;height:100%;object-fit:contain;display:block;pointer-events:none" draggable="false" />`;
   const img = new Image();
-  img.src = st.img ? st.img : ('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(st.svg));
+  img.src = src;
   img.onload = () => { if (activeTab === 'galaksi') drawGalaxyCanvas(); };
   stickerImgCache[st.id] = img;
 });
