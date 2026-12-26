@@ -47,7 +47,7 @@ function renderGalBgBar() {
     b.style.background = active ? 'rgba(111,163,199,0.22)' : '';
     b.style.borderColor = active ? '#6FA3C7' : '';
     b.style.opacity = unlocked ? '1' : '0.72';
-    b.innerHTML = unlocked ? bg.label : `🔒 ${bg.label} (${bg.cost}${coinSVG(10)})`;
+    b.innerHTML = unlocked ? bg.label : `<span class="inline-flex items-center gap-1 whitespace-nowrap">🔒 ${bg.label} ${coinSVG(11)}${bg.cost}</span>`;
     b.addEventListener('click', () => {
       if (!unlocked) {
         if (state.coins >= bg.cost) {
@@ -183,7 +183,7 @@ function renderStickers() {
     btn.style.opacity = unlocked ? '1' : '0.6';
     btn.innerHTML = unlocked
       ? `<div class="w-10 h-10">${st.svg}</div><span class="text-[10px] font-bold tracking-tight leading-tight text-center">${st.label}</span>`
-      : `<div class="w-10 h-10 flex items-center justify-center text-lg">🔒</div><span class="text-[10px] text-[var(--muted-foreground)] font-semibold leading-tight text-center">${st.label} (${STICKER_COST}${coinSVG(11)})</span>`;
+      : `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-75">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-extrabold text-[var(--muted-foreground)] mt-0.5 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)]">${coinSVG(11)}<span>${STICKER_COST}</span></span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
         if (state.coins >= STICKER_COST) {
