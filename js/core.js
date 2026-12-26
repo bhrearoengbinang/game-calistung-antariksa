@@ -43,11 +43,11 @@ function ensureCanvasSize(canvas, ctx) {
 }
 
 function coinSVG(size = 15, extraClass = '') {
-  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0 ${extraClass}" aria-hidden="true">` +
-    `<circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/>` +
-    `<circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/>` +
-    `<polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/>` +
-    `</svg>`;
+  return `<img src="./assets/coin.png" alt="Koin" width="${size}" height="${size}" class="inline-block align-[-0.18em] shrink-0 ${extraClass}" style="width:${size}px;height:${size}px;object-fit:contain;pointer-events:none" draggable="false" />`;
+}
+function spaceIconIMG(name, size = 40, extraClass = '') {
+  const safe = ['rocket','helmet','coin','saturn','moon','alien'].includes(name) ? name : 'rocket';
+  return `<img src="./assets/${safe}.png" alt="${safe}" width="${size}" height="${size}" class="inline-block shrink-0 ${extraClass}" style="width:${size}px;height:${size}px;object-fit:contain;pointer-events:none" draggable="false" />`;
 }
 
 // =========================================================================
