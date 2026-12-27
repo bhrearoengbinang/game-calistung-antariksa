@@ -431,10 +431,49 @@ function pickRandomPuzzleIdx(excludeIdx = -1) {
   return next;
 }
 
+function shufflePuzzleTray() {
+  const solved = PUZZLE_QUADS.map(q => q.id);
+  let best = solved.slice();
+  let bestScore = 999;
+
+  for (let attempt = 0; attempt < 60; attempt++) {
+    const arr = solved.slice();
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    let exactMatches = 0;
+    let adjPairs = 0;
+    for (let i = 0; i < arr.length; i++) {
+      if (arr[i] === solved[i]) exactMatches++;
+      const idxA = solved.indexOf(arr[i]);
+      if (i % PUZZLE_GRID < PUZZLE_GRID - 1 && i + 1 < arr.length) {
+        const idxB = solved.indexOf(arr[i + 1]);
+        if (idxB === idxA + 1) adjPairs++;
+      }
+      if (i + PUZZLE_GRID < arr.length) {
+        const idxB = solved.indexOf(arr[i + PUZZLE_GRID]);
+        if (idxB === idxA + PUZZLE_GRID) adjPairs++;
+      }
+    }
+    const score = exactMatches * 10 + adjPairs * 3;
+    if (score < bestScore) {
+      bestScore = score;
+      best = arr;
+    }
+    if (exactMatches === 0 && adjPairs <= 1) {
+      best = arr;
+      break;
+    }
+  }
+  _pzTrayOrder = best;
+}
+
 function initPuzzleGame(randomize = false) {
   if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
   if (randomize) puzzleTemplateIdx = pickRandomPuzzleIdx(puzzleTemplateIdx);
   puzzlePlaced = new Set();
+  shufflePuzzleTray();
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const titleEl = document.querySelector('#mini-puzzle h2');
   if (titleEl) titleEl.textContent = `🧩 ${tpl.title} — Seret Bentuk yang Pas!`;
@@ -459,6 +498,18 @@ const PUZZLE_HERO_IMG = {
   robot:      './assets/puzzle/pz_robot.png'
 };
 
+const PUZZLE_BACKDROPS = {
+  rocket:     { c1: '#162544', c2: '#2B4C7E', c3: '#5D90B5', neb: 'rgba(130,210,255,0.28)', star: '#FFF5CC' },
+  house:      { c1: '#1B2D45', c2: '#3B5E7B', c3: '#749CB8', neb: 'rgba(255,220,160,0.24)', star: '#FFE8B6' },
+  ufo:        { c1: '#181E38', c2: '#2F4668', c3: '#4A7C7E', neb: 'rgba(120,255,205,0.26)', star: '#D8FFF0' },
+  saturn:     { c1: '#231D3D', c2: '#4A386A', c3: '#7C5D8A', neb: 'rgba(255,200,150,0.28)', star: '#FFF0D4' },
+  lightsaber: { c1: '#0D132B', c2: '#1C2C5C', c3: '#3A2E66', neb: 'rgba(80,220,255,0.34)',  star: '#CFF7FF' },
+  meteor:     { c1: '#261524', c2: '#55293A', c3: '#8B4A3C', neb: 'rgba(255,155,95,0.32)',  star: '#FFE2B8' },
+  seamonster: { c1: '#0F2C3F', c2: '#1E5270', c3: '#3B849E', neb: 'rgba(110,230,245,0.25)', star: '#D9FAFF' },
+  satellite:  { c1: '#142038', c2: '#2B4268', c3: '#4C6F99', neb: 'rgba(165,215,255,0.26)', star: '#F0F7FF' },
+  robot:      { c1: '#1D223B', c2: '#37476E', c3: '#5C6F91', neb: 'rgba(255,190,140,0.24)', star: '#FFF2DC' }
+};
+
 const PUZZLE_GRID = 3;
 const PUZZLE_QUADS = Array.from({ length: PUZZLE_GRID * PUZZLE_GRID }, (_, i) => ({
   id: `q${i}`,
@@ -470,6 +521,119 @@ const PUZZLE_QUADS = Array.from({ length: PUZZLE_GRID * PUZZLE_GRID }, (_, i) =>
 const _pzSliceCache = {};
 let _pzTrayOrder = PUZZLE_QUADS.map(q => q.id);
 
+function _pzRand(seed) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return () => {
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+function _drawPuzzleBackdrop(ctx, tplId, size) {
+  const bd = PUZZLE_BACKDROPS[tplId] || PUZZLE_BACKDROPS.rocket;
+  let seed = 17;
+  for (let i = 0; i < tplId.length; i++) seed += tplId.charCodeAt(i) * (i + 13);
+  const rnd = _pzRand(seed);
+
+  // Rich cosmic gradient base
+  const grad = ctx.createLinearGradient(0, 0, size, size);
+  grad.addColorStop(0, bd.c1);
+  grad.addColorStop(0.55, bd.c2);
+  grad.addColorStop(1, bd.c3);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+
+  // Soft nebula clouds across corners so every tile has distinct color cues
+  const nebSpots = [
+    [size * 0.22, size * 0.24, size * 0.38],
+    [size * 0.78, size * 0.72, size * 0.42],
+    [size * 0.76, size * 0.20, size * 0.28],
+    [size * 0.20, size * 0.80, size * 0.30]
+  ];
+  nebSpots.forEach(([nx, ny, nr], idx) => {
+    const ng = ctx.createRadialGradient(nx, ny, 8, nx, ny, nr);
+    ng.addColorStop(0, idx % 2 === 0 ? bd.neb : 'rgba(255,255,255,0.14)');
+    ng.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = ng;
+    ctx.fillRect(0, 0, size, size);
+  });
+
+  // Subtle corner orbital arc for spatial puzzle clues
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.ellipse(size * 0.5, size * 0.5, size * 0.44, size * 0.22, -0.55 + (rnd() - 0.5) * 0.4, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // Twinkling stars spread across all 9 cells
+  for (let i = 0; i < 42; i++) {
+    const sx = 14 + rnd() * (size - 28);
+    const sy = 14 + rnd() * (size - 28);
+    const sr = 1.6 + rnd() * 3.2;
+    ctx.fillStyle = bd.star;
+    ctx.globalAlpha = 0.42 + rnd() * 0.54;
+    if (i % 7 === 0) {
+      // 4-point sparkle star
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - sr * 2.2);
+      ctx.lineTo(sx + sr * 0.55, sy - sr * 0.55);
+      ctx.lineTo(sx + sr * 2.2, sy);
+      ctx.lineTo(sx + sr * 0.55, sy + sr * 0.55);
+      ctx.lineTo(sx, sy + sr * 2.2);
+      ctx.lineTo(sx - sr * 0.55, sy + sr * 0.55);
+      ctx.lineTo(sx - sr * 2.2, sy);
+      ctx.lineTo(sx - sr * 0.55, sy - sr * 0.55);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.beginPath();
+      ctx.arc(sx, sy, sr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.globalAlpha = 1;
+
+  // Extra theme-specific cosmic streaks so lightsaber & meteor fill all 9 tiles
+  if (tplId === 'lightsaber') {
+    ctx.save();
+    ctx.translate(size / 2, size / 2);
+    ctx.rotate(-Math.PI / 4);
+    const aura = ctx.createRadialGradient(0, -18, 12, 0, -18, size * 0.52);
+    aura.addColorStop(0, 'rgba(110, 240, 255, 0.58)');
+    aura.addColorStop(0.45, 'rgba(90, 175, 255, 0.25)');
+    aura.addColorStop(1, 'rgba(90, 175, 255, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -18, size * 0.52, 0, Math.PI * 2);
+    ctx.fill();
+    // Diagonal energy rays across corners
+    ctx.strokeStyle = 'rgba(170, 245, 255, 0.36)';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    [[-120, -150, -60, -190], [110, -120, 165, -165], [-135, 70, -180, 105], [95, 90, 155, 130]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+    ctx.restore();
+  } else if (tplId === 'meteor') {
+    // Glowing diagonal fire trails & flying pebbles across empty corners
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 180, 100, 0.42)';
+    ctx.lineWidth = 6;
+    ctx.lineCap = 'round';
+    [[340, 58, 448, 22], [305, 108, 428, 60], [60, 410, 150, 355], [32, 340, 98, 298]].forEach(([x1, y1, x2, y2]) => {
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    });
+    ctx.fillStyle = '#E8A568';
+    [[64, 72, 12], [412, 398, 15], [398, 120, 9], [90, 392, 10], [428, 295, 8]].forEach(([px, py, pr]) => {
+      ctx.beginPath(); ctx.arc(px, py, pr, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.restore();
+  }
+}
+
 function _getPuzzleSlices(tplId, cb) {
   if (_pzSliceCache[tplId]) { cb(_pzSliceCache[tplId]); return; }
   const src = PUZZLE_HERO_IMG[tplId] || PUZZLE_HERO_IMG.rocket;
@@ -479,13 +643,36 @@ function _getPuzzleSlices(tplId, cb) {
     const base = document.createElement('canvas');
     base.width = size; base.height = size;
     const bctx = base.getContext('2d');
-    const pad = 20;
-    const scale = Math.min((size - pad * 2) / img.naturalWidth, (size - pad * 2) / img.naturalHeight);
-    const dw = Math.round(img.naturalWidth * scale);
-    const dh = Math.round(img.naturalHeight * scale);
+
+    _drawPuzzleBackdrop(bctx, tplId, size);
+
     bctx.imageSmoothingEnabled = true;
     bctx.imageSmoothingQuality = 'high';
-    bctx.drawImage(img, Math.round((size - dw) / 2), Math.round((size - dh) / 2), dw, dh);
+
+    if (tplId === 'lightsaber') {
+      // Rotate diagonally 45 deg across the whole square with cyan energy halo
+      const diagLen = size * 1.06;
+      const scale = diagLen / Math.max(img.naturalWidth, img.naturalHeight);
+      const dw = Math.round(img.naturalWidth * scale);
+      const dh = Math.round(img.naturalHeight * scale);
+      bctx.save();
+      bctx.translate(size / 2, size / 2);
+      bctx.rotate(-Math.PI / 4);
+      bctx.shadowColor = '#5CE6FF';
+      bctx.shadowBlur = 26;
+      bctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
+      bctx.restore();
+    } else {
+      const pad = 18;
+      const scale = Math.min((size - pad * 2) / img.naturalWidth, (size - pad * 2) / img.naturalHeight);
+      const dw = Math.round(img.naturalWidth * scale);
+      const dh = Math.round(img.naturalHeight * scale);
+      bctx.save();
+      bctx.shadowColor = 'rgba(0,0,0,0.34)';
+      bctx.shadowBlur = 16;
+      bctx.drawImage(img, Math.round((size - dw) / 2), Math.round((size - dh) / 2), dw, dh);
+      bctx.restore();
+    }
 
     const tile = size / PUZZLE_GRID; // 160x160 crisp tiles
     const slices = { full: base.toDataURL('image/png'), quads: {} };
@@ -512,16 +699,16 @@ function renderPuzzleSVG() {
     if (allDone) {
       wrap.innerHTML = `
         <div class="relative flex items-center justify-center anim-pop" style="width:240px;height:240px">
-          <img src="${slices.full}" alt="${tpl.title}" style="width:236px;height:236px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(43,50,64,0.20))" draggable="false" />
+          <img src="${slices.full}" alt="${tpl.title}" style="width:236px;height:236px;border-radius:16px;object-fit:cover;filter:drop-shadow(0 8px 18px rgba(43,50,64,0.24))" draggable="false" />
         </div>`;
       return;
     }
     wrap.innerHTML = `
-      <div id="puzzle-grid-board" class="relative grid rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:240px;height:240px;grid-template-columns:80px 80px 80px;grid-template-rows:80px 80px 80px;background:rgba(255,255,255,0.72)">
+      <div id="puzzle-grid-board" class="relative grid rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:240px;height:240px;grid-template-columns:80px 80px 80px;grid-template-rows:80px 80px 80px;background:rgba(24,36,60,0.12)">
         ${PUZZLE_QUADS.map(q => {
           const ok = puzzlePlaced.has(q.id);
-          return `<div class="pz-drop-slot relative flex items-center justify-center overflow-hidden" data-slot="${q.id}" style="width:80px;height:80px;box-sizing:border-box;border:${ok ? '0.5px solid rgba(93,144,181,0.14)' : '1px dashed rgba(93,144,181,0.48)'};background:${ok ? '#FFFFFF' : 'rgba(247,243,234,0.68)'}">
-            ${ok ? `<img src="${slices.quads[q.id]}" alt="" style="width:80px;height:80px;display:block;object-fit:fill;pointer-events:none" draggable="false" />` : `<span style="font-size:12px;font-weight:700;color:rgba(93,144,181,0.42);pointer-events:none">${q.label}</span>`}
+          return `<div class="pz-drop-slot relative flex items-center justify-center overflow-hidden" data-slot="${q.id}" style="width:80px;height:80px;box-sizing:border-box;border:${ok ? '0.5px solid rgba(255,255,255,0.16)' : '1px dashed rgba(93,144,181,0.52)'};background:${ok ? '#1A2742' : 'rgba(247,243,234,0.72)'}">
+            ${ok ? `<img src="${slices.quads[q.id]}" alt="" style="width:80px;height:80px;display:block;object-fit:fill;pointer-events:none" draggable="false" />` : `<span style="font-size:12px;font-weight:700;color:rgba(93,144,181,0.45);pointer-events:none">${q.label}</span>`}
           </div>`;
         }).join('')}
       </div>`;
@@ -533,12 +720,8 @@ function renderPuzzleTray() {
   if (!tray) return;
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
 
-  if (puzzlePlaced.size === 0) {
-    _pzTrayOrder = PUZZLE_QUADS.map(q => q.id);
-    for (let i = _pzTrayOrder.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [_pzTrayOrder[i], _pzTrayOrder[j]] = [_pzTrayOrder[j], _pzTrayOrder[i]];
-    }
+  if (_pzTrayOrder.length !== PUZZLE_QUADS.length) {
+    shufflePuzzleTray();
   }
 
   _getPuzzleSlices(tpl.id, slices => {
@@ -553,19 +736,19 @@ function renderPuzzleTray() {
       const el = document.createElement('div');
       el.className = 'game-btn rounded-xl border-2 flex items-center justify-center select-none transition';
       el.style.borderColor = done ? '#5B8C68' : 'var(--border)';
-      el.style.background = done ? 'rgba(126, 168, 134, 0.20)' : '#FFFFFF';
+      el.style.background = done ? 'rgba(126, 168, 134, 0.20)' : '#1C2A45';
       el.style.opacity = done ? '0.45' : '1';
       el.style.cursor = done ? 'default' : 'grab';
       el.style.touchAction = 'none';
       el.style.webkitUserSelect = 'none';
       el.style.width = '80px';
       el.style.height = '80px';
-      el.style.padding = '3px';
+      el.style.padding = '2px';
       el.style.boxSizing = 'border-box';
       el.style.overflow = 'hidden';
       el.innerHTML = done
         ? `<span class="text-xl">✅</span>`
-        : `<img src="${piece.imgSrc}" alt="" style="width:100%;height:100%;display:block;object-fit:contain;border-radius:6px;pointer-events:none" draggable="false" />`;
+        : `<img src="${piece.imgSrc}" alt="" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:6px;pointer-events:none" draggable="false" />`;
 
       if (!done) attachPuzzleDrag(el, piece, tpl);
       tray.appendChild(el);

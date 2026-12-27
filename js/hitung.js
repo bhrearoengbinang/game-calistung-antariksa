@@ -134,6 +134,158 @@ function _drawLaserBeam(ctx, x, y, len, angle, color, glow) {
   ctx.restore();
 }
 
+function _drawAnimatedPegasus(ctx, cx, cy, scale, t) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
+
+  // Shimmering rainbow trail streaming from hooves
+  const trailCols = ['#FF8FB1', '#FFBF73', '#FFE97D', '#8CE6B0', '#8ECFFF', '#C6A4FF'];
+  for (let b = 0; b < trailCols.length; b++) {
+    ctx.strokeStyle = trailCols[b];
+    ctx.globalAlpha = 0.72;
+    ctx.lineWidth = 3.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 14; i++) {
+      const tx = -22 - i * 8.5;
+      const ty = 18 + (b - 2.5) * 3.1 + Math.sin(t * 7.2 - i * 0.55 + b * 0.35) * (3 + i * 0.45);
+      if (i === 0) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+    }
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  // Flowing pastel tail
+  ctx.strokeStyle = '#FF9FD0';
+  ctx.lineWidth = 6.5;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-22, -2);
+  ctx.quadraticCurveTo(-40, 2 + Math.sin(t * 6) * 5, -52, 10 + Math.sin(t * 5.2) * 7);
+  ctx.stroke();
+  ctx.strokeStyle = '#B8E4FF';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath();
+  ctx.moveTo(-22, 1);
+  ctx.quadraticCurveTo(-38, 6 + Math.sin(t * 6 + 0.6) * 4, -49, 14 + Math.sin(t * 5.2 + 0.6) * 6);
+  ctx.stroke();
+
+  // Galloping legs
+  const legSwing = Math.sin(t * 7.8);
+  const legs = [
+    [-16, 8, -22 - legSwing * 10, 25], // back far
+    [-10, 9, -12 + legSwing * 9, 26],  // back near
+    [10, 9, 16 + legSwing * 10, 25],   // front far
+    [16, 8, 22 - legSwing * 9, 26]     // front near
+  ];
+  legs.forEach(([x1, y1, x2, y2], idx) => {
+    ctx.strokeStyle = idx % 2 === 0 ? '#E8E3F2' : '#FFFFFF';
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    // Golden/pink hoof
+    ctx.fillStyle = idx < 2 ? '#FFCC66' : '#FF9EC4';
+    ctx.beginPath();
+    ctx.arc(x2, y2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Back wing
+  const wingFlap = Math.sin(t * 8.5) * 0.42;
+  ctx.save();
+  ctx.translate(-2, -8);
+  ctx.rotate(-0.48 + wingFlap);
+  ctx.fillStyle = '#F2F6FF';
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-18, -28, -42, -16);
+  ctx.quadraticCurveTo(-24, -4, -6, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // Rounded body
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.ellipse(0, 2, 24, 13, -0.05, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Neck
+  ctx.beginPath();
+  ctx.moveTo(14, -4);
+  ctx.quadraticCurveTo(22, -18, 28, -24);
+  ctx.lineTo(35, -18);
+  ctx.quadraticCurveTo(28, -4, 21, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Pastel mane
+  ctx.strokeStyle = '#FF99CC';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(25, -24);
+  ctx.quadraticCurveTo(14, -18, 12, -8);
+  ctx.stroke();
+  ctx.strokeStyle = '#9FE2FF';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(24, -22);
+  ctx.quadraticCurveTo(16, -15, 14, -7);
+  ctx.stroke();
+
+  // Head
+  ctx.fillStyle = '#FFFFFF';
+  ctx.beginPath();
+  ctx.ellipse(32, -21, 10.5, 7.2, 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  // Cute ear
+  ctx.beginPath();
+  ctx.moveTo(25, -26);
+  ctx.lineTo(23, -34);
+  ctx.lineTo(29, -28);
+  ctx.closePath();
+  ctx.fill();
+  // Golden unicorn horn
+  ctx.fillStyle = '#FFD15C';
+  ctx.beginPath();
+  ctx.moveTo(33, -27);
+  ctx.lineTo(44, -40);
+  ctx.lineTo(37, -24);
+  ctx.closePath();
+  ctx.fill();
+  // Eye + blush
+  ctx.fillStyle = '#2F3746';
+  ctx.beginPath();
+  ctx.arc(33.5, -22, 1.8, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = 'rgba(255,140,175,0.6)';
+  ctx.beginPath();
+  ctx.ellipse(36, -18.5, 2.4, 1.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Front wing with shimmering tip
+  ctx.save();
+  ctx.translate(4, -5);
+  ctx.rotate(-0.35 - wingFlap * 1.15);
+  ctx.fillStyle = '#FFFFFF';
+  ctx.strokeStyle = '#DCE8FF';
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.quadraticCurveTo(-16, -34, -44, -20);
+  ctx.quadraticCurveTo(-28, -4, -4, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.restore();
+}
+
 function drawPlanetScene(dt) {
   const dims = ensureCanvasSize(planetCanvas, pCtx);
   if (!dims) return;
@@ -143,66 +295,198 @@ function drawPlanetScene(dt) {
   const sp = Math.min(w, h);
 
   if (planet.id === 'jungle') {
+    // Deep lush spooky jungle twilight
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#6A9BBA'); sky.addColorStop(0.62, '#C8E0C2'); sky.addColorStop(1, '#4C7452');
+    sky.addColorStop(0, '#18332E'); sky.addColorStop(0.45, '#2E5E4B'); sky.addColorStop(0.80, '#4B7A58'); sky.addColorStop(1, '#162B22');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    // Drifting clouds
-    pCtx.fillStyle = 'rgba(255,252,245,0.68)';
-    for (let i = 0; i < 3; i++) {
-      const cx = ((t * (14 + i * 5) + i * 140) % (w + 110)) - 55, cy = h * (0.14 + i * 0.08);
-      pCtx.beginPath(); pCtx.arc(cx, cy, 15, 0, Math.PI * 2); pCtx.arc(cx + 15, cy - 5, 19, 0, Math.PI * 2); pCtx.arc(cx + 31, cy, 14, 0, Math.PI * 2); pCtx.fill();
-    }
-    pCtx.fillStyle = '#5F8B69';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.72); pCtx.quadraticCurveTo(w * 0.28, h * 0.56, w * 0.55, h * 0.70); pCtx.quadraticCurveTo(w * 0.82, h * 0.56, w, h * 0.70); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    // Gentle swaying hill
-    pCtx.fillStyle = '#446B4C';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    // Flying plant buzzing across the jungle sky
-    const fx = ((t * 58) % (w + 90)) - 45;
-    const fy = h * 0.30 + Math.sin(t * 4.2) * 18;
-    _drawSceneSprite(pCtx, 'flyplant', fx, fy, sp * 0.16, 0.96, 0, Math.sin(t * 6) * 0.14);
-    // Mushroom & wandering space tiger near foreground
-    _drawSceneSprite(pCtx, 'mushroom', w * 0.15, h * 0.74, sp * 0.20, 0.95, 0, Math.sin(t * 1.4) * 0.04);
-    const tx = w * 0.82 + Math.sin(t * 0.85) * 16;
-    _drawSceneSprite(pCtx, 'tiger_space', tx, h * 0.76, sp * 0.19, 0.94, Math.abs(Math.sin(t * 3.2)) * -4);
-    // Glowing drifting fireflies
+
+    // Eerie pale moon glow behind canopy
+    pCtx.save();
+    const moonG = pCtx.createRadialGradient(w * 0.72, h * 0.22, 6, w * 0.72, h * 0.22, sp * 0.30);
+    moonG.addColorStop(0, 'rgba(235, 250, 210, 0.55)');
+    moonG.addColorStop(1, 'rgba(235, 250, 210, 0)');
+    pCtx.fillStyle = moonG; pCtx.fillRect(0, 0, w, h);
+    pCtx.fillStyle = 'rgba(242, 252, 224, 0.85)';
+    pCtx.beginPath(); pCtx.arc(w * 0.72, h * 0.22, sp * 0.08, 0, Math.PI * 2); pCtx.fill();
+    pCtx.restore();
+
+    // Distant shadowy canopy layer
+    pCtx.fillStyle = '#1E4032';
     for (let i = 0; i < 9; i++) {
+      const tx = (i / 8) * w;
+      const tr = sp * (0.14 + (i % 3) * 0.04);
+      pCtx.beginPath(); pCtx.arc(tx, h * 0.58 + (i % 2) * 14, tr, 0, Math.PI * 2); pCtx.fill();
+    }
+
+    // Tall swaying jungle tree trunks framing left & right
+    const trees = [
+      { x: w * 0.07, tw: 18, top: h * 0.14, r: 42 },
+      { x: w * 0.19, tw: 14, top: h * 0.24, r: 34 },
+      { x: w * 0.83, tw: 15, top: h * 0.20, r: 36 },
+      { x: w * 0.94, tw: 20, top: h * 0.12, r: 46 }
+    ];
+    trees.forEach((tr, idx) => {
+      const sway = Math.sin(t * 1.1 + idx * 1.3) * 5;
+      pCtx.fillStyle = '#2B221D';
+      pCtx.beginPath();
+      pCtx.moveTo(tr.x - tr.tw * 0.65, h);
+      pCtx.quadraticCurveTo(tr.x + sway * 0.4, h * 0.55, tr.x - tr.tw * 0.35 + sway, tr.top);
+      pCtx.lineTo(tr.x + tr.tw * 0.35 + sway, tr.top);
+      pCtx.quadraticCurveTo(tr.x + tr.tw * 0.5 + sway * 0.4, h * 0.55, tr.x + tr.tw * 0.65, h);
+      pCtx.closePath(); pCtx.fill();
+      // Dense leafy crown
+      pCtx.fillStyle = idx % 2 === 0 ? '#1F4B36' : '#2D6347';
+      pCtx.beginPath();
+      pCtx.arc(tr.x + sway, tr.top, tr.r * (sp / 240), 0, Math.PI * 2);
+      pCtx.arc(tr.x - tr.r * 0.55 + sway, tr.top + 12, tr.r * 0.72 * (sp / 240), 0, Math.PI * 2);
+      pCtx.arc(tr.x + tr.r * 0.55 + sway, tr.top + 10, tr.r * 0.68 * (sp / 240), 0, Math.PI * 2);
+      pCtx.fill();
+    });
+
+    // Hanging swinging vines
+    pCtx.strokeStyle = '#3E7A4D';
+    pCtx.lineWidth = 3.2;
+    pCtx.lineCap = 'round';
+    [0.12, 0.25, 0.77, 0.88].forEach((vxFrac, i) => {
+      const vx = w * vxFrac;
+      const vLen = h * (0.34 + (i % 2) * 0.14);
+      const swing = Math.sin(t * (1.25 + i * 0.18) + i) * 14;
+      pCtx.beginPath();
+      pCtx.moveTo(vx, 0);
+      pCtx.quadraticCurveTo(vx + swing * 0.55, vLen * 0.55, vx + swing, vLen);
+      pCtx.stroke();
+      // Vine leaf
+      pCtx.fillStyle = '#5CA15F';
+      pCtx.beginPath();
+      pCtx.ellipse(vx + swing, vLen, 6, 3.2, swing * 0.04, 0, Math.PI * 2);
+      pCtx.fill();
+    });
+
+    // Flying carnivorous plant swooping through canopy
+    const fx = ((t * 52) % (w + 90)) - 45;
+    const fy = h * 0.29 + Math.sin(t * 4.2) * 15;
+    _drawSceneSprite(pCtx, 'flyplant', fx, fy, sp * 0.14, 0.94, 0, Math.sin(t * 6) * 0.14);
+
+    // Jungle rolling floor + dark bushes
+    pCtx.fillStyle = '#254C36';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.76); pCtx.quadraticCurveTo(w * 0.28, h * 0.66, w * 0.55, h * 0.76); pCtx.quadraticCurveTo(w * 0.82, h * 0.66, w, h * 0.76); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+
+    // Cute glowing blinking eyes peeking from dark jungle bushes
+    const eyeSpots = [[w * 0.14, h * 0.73, 0], [w * 0.84, h * 0.72, 2.4]];
+    eyeSpots.forEach(([ex, ey, phase]) => {
+      const blink = Math.sin(t * 0.9 + phase);
+      const open = blink > -0.82 ? 1 : 0.12;
+      pCtx.fillStyle = '#11291D';
+      pCtx.beginPath(); pCtx.arc(ex, ey + 2, 22, 0, Math.PI * 2); pCtx.fill();
+      pCtx.fillStyle = '#FFE46B';
+      pCtx.beginPath(); pCtx.ellipse(ex - 6, ey, 3.4, 3.4 * open, 0, 0, Math.PI * 2); pCtx.fill();
+      pCtx.beginPath(); pCtx.ellipse(ex + 6, ey, 3.4, 3.4 * open, 0, 0, Math.PI * 2); pCtx.fill();
+      if (open > 0.5) {
+        pCtx.fillStyle = '#162B22';
+        pCtx.beginPath(); pCtx.arc(ex - 5.5, ey, 1.4, 0, Math.PI * 2); pCtx.fill();
+        pCtx.beginPath(); pCtx.arc(ex + 6.5, ey, 1.4, 0, Math.PI * 2); pCtx.fill();
+      }
+    });
+
+    // Foreground dark ground
+    pCtx.fillStyle = '#1A3626';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.84); pCtx.quadraticCurveTo(w * 0.5, h * 0.78, w, h * 0.84); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+
+    // Slithering animated green anaconda snake crawling along foreground!
+    const snakeX = ((t * 34) % (w + 140)) - 90;
+    const snakeY = h * 0.85;
+    pCtx.save();
+    pCtx.lineCap = 'round';
+    pCtx.lineJoin = 'round';
+    pCtx.strokeStyle = '#4B9A45';
+    pCtx.lineWidth = 10;
+    pCtx.beginPath();
+    for (let s = 0; s <= 18; s++) {
+      const sx = snakeX - s * 5.2;
+      const sy = snakeY + Math.sin(t * 5.5 - s * 0.52) * 5.5;
+      if (s === 0) pCtx.moveTo(sx, sy); else pCtx.lineTo(sx, sy);
+    }
+    pCtx.stroke();
+    // Anaconda diamond spots
+    pCtx.fillStyle = '#234D24';
+    for (let s = 2; s < 16; s += 3) {
+      const sx = snakeX - s * 5.2;
+      const sy = snakeY + Math.sin(t * 5.5 - s * 0.52) * 5.5;
+      pCtx.beginPath(); pCtx.arc(sx, sy, 2.8, 0, Math.PI * 2); pCtx.fill();
+    }
+    // Snake head + flicking forked tongue
+    const hy = snakeY + Math.sin(t * 5.5) * 5.5;
+    pCtx.fillStyle = '#56AD4E';
+    pCtx.beginPath(); pCtx.ellipse(snakeX + 4, hy, 7.5, 5.2, 0, 0, Math.PI * 2); pCtx.fill();
+    pCtx.fillStyle = '#FFE46B';
+    pCtx.beginPath(); pCtx.arc(snakeX + 7, hy - 2.2, 1.8, 0, Math.PI * 2); pCtx.fill();
+    if (Math.sin(t * 6) > 0.25) {
+      pCtx.strokeStyle = '#FF5C6C'; pCtx.lineWidth = 1.6;
+      pCtx.beginPath();
+      pCtx.moveTo(snakeX + 11, hy);
+      pCtx.lineTo(snakeX + 17, hy);
+      pCtx.moveTo(snakeX + 17, hy);
+      pCtx.lineTo(snakeX + 20, hy - 3);
+      pCtx.moveTo(snakeX + 17, hy);
+      pCtx.lineTo(snakeX + 20, hy + 3);
+      pCtx.stroke();
+    }
+    pCtx.restore();
+
+    // Drifting low forest mist
+    pCtx.fillStyle = 'rgba(205, 238, 215, 0.14)';
+    for (let i = 0; i < 3; i++) {
+      const mx = ((t * (10 + i * 4) + i * 160) % (w + 140)) - 70;
+      pCtx.beginPath(); pCtx.ellipse(mx, h * (0.76 + i * 0.05), 55, 11, 0, 0, Math.PI * 2); pCtx.fill();
+    }
+
+    // Glowing drifting fireflies
+    for (let i = 0; i < 11; i++) {
       const lx = w * (0.08 + ((i * 23) % 84) / 100) + Math.sin(t * 1.7 + i * 1.4) * 20;
-      const ly = h * (0.36 + (i % 4) * 0.11) + Math.cos(t * 2.1 + i) * 12;
-      const a = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 4.5 + i));
-      pCtx.fillStyle = `rgba(255, 232, 130, ${a})`;
-      pCtx.beginPath(); pCtx.arc(lx, ly, 2.8 + (i % 2), 0, Math.PI * 2); pCtx.fill();
+      const ly = h * (0.28 + (i % 5) * 0.11) + Math.cos(t * 2.1 + i) * 12;
+      const a = 0.35 + 0.6 * (0.5 + 0.5 * Math.sin(t * 4.5 + i));
+      pCtx.fillStyle = `rgba(255, 236, 130, ${a})`;
+      pCtx.beginPath(); pCtx.arc(lx, ly, 2.5 + (i % 2), 0, Math.PI * 2); pCtx.fill();
     }
   } else if (planet.id === 'ocean') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#4E7599'); sky.addColorStop(0.54, '#92B8CE'); sky.addColorStop(0.56, '#3B6A88'); sky.addColorStop(1, '#20425A');
+    sky.addColorStop(0, '#4E7599'); sky.addColorStop(0.54, '#92B8CE'); sky.addColorStop(0.56, '#3B6A88'); sky.addColorStop(1, '#1A3A50');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
     // Distant rising moon/planet
-    _drawSceneSprite(pCtx, 'planet', w * 0.80, h * 0.20, sp * 0.19, 0.70, Math.sin(t * 0.7) * 3, Math.sin(t * 0.3) * 0.05);
-    // Drifting jellyfish bobbing vertically
-    const jx = w * 0.17 + Math.sin(t * 0.9) * 18;
-    const jy = h * 0.30 + Math.sin(t * 1.8) * 16;
-    _drawSceneSprite(pCtx, 'jelly', jx, jy, sp * 0.14, 0.86, 0, Math.sin(t * 1.6) * 0.08);
-    // Sea monster cruising slowly across the horizon
+    _drawSceneSprite(pCtx, 'planet', w * 0.80, h * 0.20, sp * 0.19, 0.72, Math.sin(t * 0.7) * 3, Math.sin(t * 0.3) * 0.05);
+    // Sea monster cruising slowly across the water horizon
     const smx = ((t * 24) % (w + 110)) - 55;
     _drawSceneSprite(pCtx, 'seamonster', smx, h * 0.59, sp * 0.22, 0.94, Math.sin(t * 2.8) * 5, Math.sin(t * 2.2) * 0.06);
-    // Rolling animated ocean waves
-    for (let row = 0; row < 3; row++) {
+    // Top rolling ocean wave
+    pCtx.fillStyle = 'rgba(65,117,150,0.60)';
+    pCtx.beginPath(); pCtx.moveTo(0, h);
+    for (let x = 0; x <= w; x += 12) pCtx.lineTo(x, h * 0.63 + Math.sin(x * 0.045 + t * 2.4) * 5.5);
+    pCtx.lineTo(w, h); pCtx.closePath(); pCtx.fill();
+
+    // Jellyfish swimming STRICTLY UNDERWATER below the wave line!
+    const jx = w * 0.18 + Math.sin(t * 0.9) * 18;
+    const jy = h * 0.77 + Math.sin(t * 2.1) * 7;
+    _drawSceneSprite(pCtx, 'jelly', jx, jy, sp * 0.13, 0.74, 0, Math.sin(t * 1.8) * 0.10);
+
+    // Mid & deep rolling ocean waves layered over the jellyfish
+    for (let row = 1; row < 3; row++) {
       const wy = h * (0.63 + row * 0.10);
-      pCtx.fillStyle = row === 0 ? 'rgba(65,117,150,0.58)' : row === 1 ? 'rgba(46,94,126,0.72)' : 'rgba(32,66,90,0.86)';
+      pCtx.fillStyle = row === 1 ? 'rgba(42,88,118,0.62)' : 'rgba(26,58,80,0.82)';
       pCtx.beginPath(); pCtx.moveTo(0, h);
       for (let x = 0; x <= w; x += 12) pCtx.lineTo(x, wy + Math.sin(x * 0.045 + t * (2.4 + row * 0.7) + row) * 5.5);
       pCtx.lineTo(w, h); pCtx.closePath(); pCtx.fill();
     }
-    // Submarine gliding across the foreground with rising bubbles!
+    // Submarine gliding underwater with rising bubbles!
     const subX = w + 55 - ((t * 38) % (w + 110));
-    const subY = h * 0.82 + Math.sin(t * 2.4) * 5;
+    const subY = h * 0.83 + Math.sin(t * 2.4) * 4;
     _drawSceneSprite(pCtx, 'submarine', subX, subY, sp * 0.19, 0.96, 0, 0, true);
     pCtx.strokeStyle = 'rgba(205, 238, 255, 0.55)'; pCtx.lineWidth = 1.6;
     for (let b = 0; b < 5; b++) {
       const bx = subX + 26 + b * 7 + Math.sin(t * 4 + b) * 4;
-      const by = subY - ((t * 30 + b * 14) % 44);
-      pCtx.beginPath(); pCtx.arc(bx, by, 2.2 + (b % 2) * 1.4, 0, Math.PI * 2); pCtx.stroke();
+      const by = subY - ((t * 30 + b * 14) % 40);
+      if (by > h * 0.64) {
+        pCtx.beginPath(); pCtx.arc(bx, by, 2.2 + (b % 2) * 1.4, 0, Math.PI * 2); pCtx.stroke();
+      }
     }
     // Floating landing pad
     pCtx.fillStyle = '#D4CFC3'; pCtx.strokeStyle = '#2F3746'; pCtx.lineWidth = 2.2;
@@ -337,23 +621,60 @@ function drawPlanetScene(dt) {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#F4C2D0'); sky.addColorStop(0.6, '#FCE4EC'); sky.addColorStop(1, '#E89EB4');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = 'rgba(255,250,246,0.75)';
+    // Fluffy drifting candy clouds
+    pCtx.fillStyle = 'rgba(255,250,246,0.78)';
     for (let i = 0; i < 3; i++) {
       const cx = ((t * (16 + i * 6) + i * 125) % (w + 100)) - 50, cy = h * (0.18 + i * 0.11);
       pCtx.beginPath(); pCtx.arc(cx, cy, 17, 0, Math.PI * 2); pCtx.arc(cx + 16, cy - 5, 22, 0, Math.PI * 2); pCtx.arc(cx + 34, cy, 15, 0, Math.PI * 2); pCtx.fill();
     }
     pCtx.fillStyle = '#D995A5';
     pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.28, h * 0.69, w * 0.55, h * 0.78); pCtx.quadraticCurveTo(w * 0.80, h * 0.67, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    _drawSceneSprite(pCtx, 'candyplanet', w * 0.18, h * 0.23, sp * 0.18, 0.90, Math.sin(t * 1.4) * 5, t * 0.12);
-    // Gentle flying unicorn drifting across the candy clouds
-    const ux = ((t * 30) % (w + 100)) - 50;
-    _drawSceneSprite(pCtx, 'unicorn', ux, h * 0.44 + Math.sin(t * 2.5) * 14, sp * 0.19, 0.92, 0, Math.sin(t * 2.5) * 0.08);
+
+    // Playful bouncing candy planet with squash & stretch (no pegasus here!)
+    const bounceWave = Math.abs(Math.sin(t * 3.1));
+    const bounceH = bounceWave * 44;
+    const bx = w * 0.21;
+    const groundY = h * 0.69;
+    const by = groundY - bounceH;
+    const squash = bounceWave < 0.18 ? 1 + (0.18 - bounceWave) * 1.15 : 1 - bounceWave * 0.08;
+    const stretch = 1 / squash;
+
+    // Soft dynamic shadow underneath
+    pCtx.fillStyle = `rgba(170, 95, 120, ${0.28 - bounceWave * 0.15})`;
+    pCtx.beginPath();
+    pCtx.ellipse(bx, groundY + 12, (20 - bounceWave * 7) * squash, 5, 0, 0, Math.PI * 2);
+    pCtx.fill();
+
+    const candyImg = _sceneImg('candyplanet');
+    if (candyImg.complete && candyImg.naturalWidth) {
+      const sz = sp * 0.22;
+      const asp = candyImg.naturalWidth / candyImg.naturalHeight;
+      const dw = asp >= 1 ? sz : sz * asp;
+      const dh = asp >= 1 ? sz / asp : sz;
+      pCtx.save();
+      pCtx.translate(bx, by);
+      pCtx.scale(squash, stretch);
+      pCtx.rotate(Math.sin(t * 3.1) * 0.12);
+      pCtx.drawImage(candyImg, -dw / 2, -dh / 2, dw, dh);
+      pCtx.restore();
+    }
+
+    // Playful bouncing jelly-candy dots on the right cloud hill
+    const jCols = ['#FF9EC4', '#FFE17D', '#9FE2FF', '#C5B4FF'];
+    for (let j = 0; j < 4; j++) {
+      const jx = w * (0.72 + j * 0.065);
+      const jBounce = Math.abs(Math.sin(t * 3.8 + j * 0.85)) * 16;
+      pCtx.fillStyle = jCols[j];
+      pCtx.beginPath();
+      pCtx.arc(jx, h * 0.72 - jBounce, 6 + (j % 2) * 2, 0, Math.PI * 2);
+      pCtx.fill();
+    }
+
     // Pastel confetti sparkles gently falling
-    const pCols = ['#FFE17D', '#FF9EC4', '#9FE2FF', '#C5B4FF'];
     for (let i = 0; i < 12; i++) {
       const px = ((i * 41 + Math.sin(t * 1.5 + i) * 18) % w);
       const py = ((i * 47 + t * (26 + (i % 3) * 8)) % (h * 0.88));
-      pCtx.fillStyle = pCols[i % pCols.length];
+      pCtx.fillStyle = jCols[i % jCols.length];
       pCtx.beginPath(); pCtx.arc(px, py, 3, 0, Math.PI * 2); pCtx.fill();
     }
   } else if (planet.id === 'ice') {
@@ -377,19 +698,56 @@ function drawPlanetScene(dt) {
       pCtx.beginPath(); pCtx.arc(sx, sy, 2 + (i % 2) * 1.2, 0, Math.PI * 2); pCtx.fill();
     }
   } else {
+    // Rainbow Cloud Palace: harp-wave animated rainbow + full-body winged Pegasus with rainbow hoof trail!
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#8BA9D0'); sky.addColorStop(0.6, '#EFEAE1'); sky.addColorStop(1, '#E6D6E8');
+    sky.addColorStop(0, '#7BA3D1'); sky.addColorStop(0.55, '#DCE9F7'); sky.addColorStop(1, '#F2DFEE');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    _drawSceneSprite(pCtx, 'rainbow', w * 0.50, h * 0.34, sp * 0.62, 0.86, Math.sin(t * 1.1) * 4);
+
+    // Flowing harp-string rainbow arc ("alunan harpa")
+    const rbCols = ['#FF8FB1', '#FFBF73', '#FFE97D', '#8CE6B0', '#8ECFFF', '#C6A4FF'];
+    const baseR = sp * 0.56;
+    const cx = w * 0.50, cy = h * 0.76;
+    pCtx.save();
+    pCtx.lineCap = 'round';
+    rbCols.forEach((col, band) => {
+      const wave = Math.sin(t * 3.1 - band * 0.62);
+      const rBand = baseR - band * (sp * 0.048) + wave * 3.5;
+      pCtx.strokeStyle = col;
+      pCtx.globalAlpha = 0.74 + 0.16 * wave;
+      pCtx.lineWidth = (sp * 0.036) + wave * 2.2;
+      pCtx.beginPath();
+      for (let a = Math.PI; a <= Math.PI * 2 + 0.02; a += 0.06) {
+        const ripple = Math.sin(a * 5 - t * 3.8 + band * 0.7) * 3.8;
+        const px = cx + Math.cos(a) * (rBand + ripple);
+        const py = cy + Math.sin(a) * (rBand + ripple) * 0.78;
+        if (a === Math.PI) pCtx.moveTo(px, py); else pCtx.lineTo(px, py);
+      }
+      pCtx.stroke();
+
+      // Gliding sparkle note along each harp rainbow string
+      const noteAng = Math.PI + ((t * (0.28 + band * 0.04) + band * 0.18) % 1) * Math.PI;
+      const nx = cx + Math.cos(noteAng) * rBand;
+      const ny = cy + Math.sin(noteAng) * rBand * 0.78;
+      pCtx.fillStyle = '#FFFFFF';
+      pCtx.globalAlpha = 0.92;
+      pCtx.beginPath(); pCtx.arc(nx, ny, 2.8, 0, Math.PI * 2); pCtx.fill();
+    });
+    pCtx.restore();
+
+    // Soft puffy cloud floor
     pCtx.fillStyle = 'rgba(255,254,250,0.92)';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.25, h * 0.72, w * 0.5, h * 0.80); pCtx.quadraticCurveTo(w * 0.75, h * 0.72, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    const ux = ((t * 32) % (w + 100)) - 50;
-    _drawSceneSprite(pCtx, 'unicorn', ux, h * 0.64 + Math.sin(t * 2.4) * 10, sp * 0.19, 0.94, 0, Math.sin(t * 2.2) * 0.06);
-    _drawSceneSprite(pCtx, 'star_smile', w * 0.82, h * 0.24, sp * 0.15, 0.92, Math.sin(t * 2.0) * 8, Math.sin(t * 1.4) * 0.12);
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.25, h * 0.71, w * 0.5, h * 0.79); pCtx.quadraticCurveTo(w * 0.75, h * 0.71, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+
+    // Full-body winged Pegasus/Unicorn galloping across the rainbow palace with rainbow hoof trail!
+    const px = ((t * 42) % (w + 170)) - 60;
+    const py = h * 0.50 + Math.sin(t * 2.8) * 14;
+    _drawAnimatedPegasus(pCtx, px, py, Math.max(0.68, sp / 310), t);
+
+    _drawSceneSprite(pCtx, 'star_smile', w * 0.84, h * 0.23, sp * 0.14, 0.92, Math.sin(t * 2.0) * 8, Math.sin(t * 1.4) * 0.12);
     for (let i = 0; i < 8; i++) {
       const sx = w * (0.1 + ((i * 21) % 80) / 100) + Math.sin(t * 1.5 + i) * 12;
       const sy = h * 0.72 - ((t * 20 + i * 35) % (h * 0.55));
-      pCtx.fillStyle = `rgba(255, 224, 120, ${0.4 + 0.5 * Math.sin(t * 4 + i)})`;
+      pCtx.fillStyle = `rgba(255, 232, 130, ${0.42 + 0.5 * Math.sin(t * 4 + i)})`;
       pCtx.beginPath(); pCtx.arc(sx, sy, 2.8, 0, Math.PI * 2); pCtx.fill();
     }
   }
