@@ -202,7 +202,7 @@ function startTenMinuteTimer(announce = true, resetTime = false) {
   renderPlayTimerUI();
   if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
   if (announce && typeof speak === 'function') {
-    speak('Waktu bermain dan belajar kamu 10 menit, sudah dimulai.', { forceTTS: true });
+    speak('Waktu bermain dan belajarmu sudah dimulai.', { forceTTS: true });
   }
 }
 

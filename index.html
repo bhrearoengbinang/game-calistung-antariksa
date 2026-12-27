@@ -1147,44 +1147,44 @@
     </div>
 
     <!-- =========================================================
-         CENTERED "SIAP BERMAIN?" START / RESUME MODAL (Lembah Dino Style)
+         CENTERED "SIAP BERMAIN?" START / RESUME MODAL (Misi Antariksa Theme)
          ========================================================= -->
-    <div id="ready-timer-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
-      <div class="rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border" style="background-color: #FFFFFF; color: #1F2937; border-color: #E5E0D5;">
-        <div class="flex justify-center">
-          <img src="./assets/stickers/astronaut.png" alt="Astronot" class="w-24 h-24 object-contain" draggable="false" />
+    <div id="ready-timer-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px); padding: 20px;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 370px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+        <div style="display: flex; justify-content: center;">
+          <img src="./assets/stickers/astronaut.png" alt="Astronot" style="width: 96px; height: 96px; object-fit: contain; display: block;" draggable="false" />
         </div>
-        <div class="space-y-1">
-          <h2 class="text-2xl font-extrabold" style="color:#1F2937">Siap Bermain?</h2>
-          <p class="text-sm leading-relaxed" style="color:#5B6472">Tekan tombol <strong>Mulai</strong> untuk mulai bermain. Waktu bermain akan berjalan otomatis.</p>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: #243044;">Siap Bermain?</h2>
+          <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #566375;">Tekan tombol <strong>Mulai</strong> untuk mulai bermain. Waktu bermain akan berjalan otomatis.</p>
         </div>
-        <div class="rounded-2xl border py-3.5 px-4 space-y-1" style="background:#F2EDE4; border-color:#DFD8CB;">
-          <div class="text-xs font-semibold" style="color:#6B7280">Sisa waktu bermain</div>
-          <div id="ready-timer-display" class="text-3xl font-extrabold tabular-nums" style="color:#4E7356">10:00</div>
+        <div style="background: rgba(93, 144, 181, 0.12); border: 1.5px solid rgba(93, 144, 181, 0.34); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-size: 12px; font-weight: 600; color: #526B82;">Sisa waktu bermain</div>
+          <div id="ready-timer-display" style="font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: #36648B;">10:00</div>
         </div>
-        <button id="ready-timer-start-btn" type="button" class="game-btn w-full py-3 rounded-xl font-bold text-base text-white shadow-sm" style="background:#4E7356">
+        <button id="ready-timer-start-btn" type="button" class="game-btn" style="width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: #5D90B5; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3E6787;">
           Mulai Bermain
         </button>
       </div>
     </div>
 
     <!-- =========================================================
-         GENTLE PLAYTIME BREAK TIMER OVERLAY
+         GENTLE PLAYTIME BREAK TIMER OVERLAY (Misi Antariksa Theme)
          ========================================================= -->
-    <div id="break-timer-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(6px);">
-      <div class="rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border-2" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
-        <div class="flex justify-center">
-          <img src="./assets/stickers/moon.png" alt="Waktunya Istirahat" class="w-20 h-20 object-contain" draggable="false" />
+    <div id="break-timer-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(6px); padding: 20px;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 360px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+        <div style="display: flex; justify-content: center;">
+          <img src="./assets/stickers/moon.png" alt="Waktunya Istirahat" style="width: 86px; height: 86px; object-fit: contain; display: block;" draggable="false" />
         </div>
-        <div class="space-y-1">
-          <h2 class="text-xl font-extrabold">Waktunya Istirahat!</h2>
-          <p class="text-sm opacity-80">Astronot hebat sudah bermain 10 menit. Ayo istirahatkan mata dan minum air dulu ya!</p>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <h2 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #243044;">Waktunya Istirahat!</h2>
+          <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #566375;">Astronot hebat sudah selesai bermain. Ayo istirahatkan mata dan minum air dulu ya!</p>
         </div>
-        <div class="flex flex-col gap-2 pt-1">
-          <button id="break-add-10-btn" type="button" class="game-btn w-full py-2.5 rounded-xl border-2 font-bold text-sm" style="background: rgba(126, 168, 134, 0.28); border-color: #5B8C68;">
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <button id="break-add-10-btn" type="button" class="game-btn" style="width: 100%; padding: 12px 16px; border: none; border-radius: 14px; background: #5D90B5; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3E6787;">
             ▶ Mulai Sesi Baru (10 Menit)
           </button>
-          <button id="break-turnoff-btn" type="button" class="game-btn w-full py-2 rounded-xl border text-xs font-bold opacity-80" style="border-color: #C9C1B2;">
+          <button id="break-turnoff-btn" type="button" class="game-btn" style="width: 100%; padding: 10px 14px; border: 1.5px solid #CFD7E2; border-radius: 12px; background: #FFFFFF; color: #566375; font-size: 12px; font-weight: 700; cursor: pointer;">
             Tutup &amp; Kunci Game
           </button>
         </div>
