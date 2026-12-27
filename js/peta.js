@@ -126,77 +126,192 @@ function renderPetaMisi() {
 // =========================================================================
 // 8. SHARED VERIFIED ROCKET SPRITE RENDERER (SHOWS GARASI UPGRADES!)
 // =========================================================================
+const _rocketSpriteCache = {};
+function _getRocketSprite(src) {
+  if (_rocketSpriteCache[src]) return _rocketSpriteCache[src];
+  const img = new Image();
+  img.onload = () => {
+    if (typeof drawGarasiRocket === 'function' && document.getElementById('garasi-rocket-canvas')) {
+      drawGarasiRocket();
+    }
+  };
+  img.src = src;
+  _rocketSpriteCache[src] = img;
+  return img;
+}
+
+// Preload Garasi sprites so rocket preview renders instantly
+['classic', 'turbo', 'star', 'crystal'].forEach(id => _getRocketSprite(`./assets/garasi/wing_${id}.png`));
+['orange', 'blue', 'rainbow', 'galaxy'].forEach(id => _getRocketSprite(`./assets/garasi/flame_${id}.png`));
+['cat', 'robot', 'dragon'].forEach(id => _getRocketSprite(`./assets/garasi/pet_${id}.png`));
+
 function drawCustomRocket(ctx, x, y, scale, flameIntensity, animTime = 0, tilt = 0) {
   const bodyObj = ROCKET_BODIES.find(b => b.id === state.rocketBody) || ROCKET_BODIES[0];
   const petObj = PET_SPECIES.find(p => p.id === state.petSpecies) || PET_SPECIES[0];
+  const wingId = ['classic', 'turbo', 'star', 'crystal'].includes(state.rocketWing) ? state.rocketWing : 'classic';
+  const flameId = ['orange', 'blue', 'rainbow', 'galaxy'].includes(state.rocketFlame) ? state.rocketFlame : 'orange';
+  const petId = ['cat', 'robot', 'dragon'].includes(petObj.id) ? petObj.id : 'cat';
+
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(tilt);
   ctx.scale(scale, scale);
 
-  // Flame (Orange / Blue Plasma / Rainbow!)
+  // 1. Thruster Flame (Nano Banana sprite, animated flicker)
   if (flameIntensity > 0) {
-    const fl = 18 + flameIntensity * 28 + Math.sin(animTime * 28) * 6;
-    if (state.rocketFlame === 'rainbow') {
-      const cols = ['#D97766', '#E6C567', '#7EA886', '#6FA3C7'];
-      cols.forEach((c, ci) => {
-        ctx.beginPath();
-        ctx.moveTo(-11 + ci * 2, 22);
-        ctx.quadraticCurveTo(0, 22 + fl - ci * 5, 11 - ci * 2, 22);
-        ctx.fillStyle = c; ctx.fill();
-      });
-    } else if (state.rocketFlame === 'galaxy') {
-      const cols = ['#9B89B3', '#6FA3C7', '#E6C567'];
-      cols.forEach((c, ci) => {
-        ctx.beginPath();
-        ctx.moveTo(-10 + ci * 2, 22);
-        ctx.quadraticCurveTo(0, 22 + fl - ci * 4, 10 - ci * 2, 22);
-        ctx.fillStyle = c; ctx.fill();
-      });
+    const flImg = _getRocketSprite(`./assets/garasi/flame_${flameId}.png`);
+    const pulse = 1 + Math.sin(animTime * 22) * 0.09 + Math.cos(animTime * 15) * 0.04;
+    const fw = 28 * (0.75 + flameIntensity * 0.35);
+    const fh = 34 * (0.65 + flameIntensity * 0.55) * pulse;
+    if (flImg.complete && flImg.naturalWidth > 0) {
+      ctx.drawImage(flImg, -fw / 2, 22, fw, fh);
     } else {
-      const outer = state.rocketFlame === 'blue' ? '#5D90B5' : '#E09F5A';
-      const inner = state.rocketFlame === 'blue' ? '#B8E0F5' : '#F7E08B';
+      const fl = 18 + flameIntensity * 28 + Math.sin(animTime * 28) * 6;
+      const outer = flameId === 'blue' ? '#5D90B5' : flameId === 'galaxy' ? '#9B89B3' : '#E09F5A';
+      const inner = flameId === 'blue' ? '#B8E0F5' : '#F7E08B';
       ctx.beginPath(); ctx.moveTo(-10, 22); ctx.quadraticCurveTo(0, 22 + fl, 10, 22); ctx.fillStyle = outer; ctx.fill();
       ctx.beginPath(); ctx.moveTo(-5, 22); ctx.quadraticCurveTo(0, 22 + fl * 0.65, 5, 22); ctx.fillStyle = inner; ctx.fill();
     }
   }
 
-  // Wings (Classic / Turbo / Star)
-  ctx.fillStyle = bodyObj.nose;
-  ctx.strokeStyle = '#2B3240';
-  ctx.lineWidth = 2.4;
-  if (state.rocketWing === 'turbo') {
-    ctx.beginPath(); ctx.moveTo(-14, 2); ctx.lineTo(-30, 18); ctx.lineTo(-24, 26); ctx.lineTo(-14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(14, 2); ctx.lineTo(30, 18); ctx.lineTo(24, 26); ctx.lineTo(14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
-  } else if (state.rocketWing === 'star') {
-    ctx.beginPath(); ctx.moveTo(-14, 0); ctx.lineTo(-28, 10); ctx.lineTo(-22, 16); ctx.lineTo(-28, 25); ctx.lineTo(-14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(14, 0); ctx.lineTo(28, 10); ctx.lineTo(22, 16); ctx.lineTo(28, 25); ctx.lineTo(14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
+  // 2. Wings (Nano Banana sprite behind fuselage — includes Sayap Kristal!)
+  const wImg = _getRocketSprite(`./assets/garasi/wing_${wingId}.png`);
+  if (wImg.complete && wImg.naturalWidth > 0) {
+    const wingCfg = {
+      classic: { w: 72, y: -14 },
+      turbo:   { w: 74, y: -15 },
+      star:    { w: 76, y: -16 },
+      crystal: { w: 78, y: -18 }
+    }[wingId];
+    const ratio = wImg.naturalHeight / wImg.naturalWidth;
+    const wh = wingCfg.w * ratio;
+    ctx.drawImage(wImg, -wingCfg.w / 2, wingCfg.y, wingCfg.w, wh);
   } else {
-    ctx.beginPath(); ctx.moveTo(-14, 6); ctx.lineTo(-26, 23); ctx.lineTo(-14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(14, 6); ctx.lineTo(26, 23); ctx.lineTo(14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = wingId === 'crystal' ? '#A7D8F5' : bodyObj.nose;
+    ctx.strokeStyle = '#2B3240';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(-14, 4); ctx.lineTo(-28, 22); ctx.lineTo(-14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(14, 4); ctx.lineTo(28, 22); ctx.lineTo(14, 21); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
 
-  // Body
-  ctx.fillStyle = bodyObj.hex;
+  // 3. Bottom Thruster Nozzle Bell
+  const nzGrad = ctx.createLinearGradient(-10, 0, 10, 0);
+  nzGrad.addColorStop(0, '#445066');
+  nzGrad.addColorStop(0.5, '#7E8BA3');
+  nzGrad.addColorStop(1, '#364152');
+  ctx.fillStyle = nzGrad;
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 2;
   ctx.beginPath();
-  ctx.moveTo(-14, -10); ctx.quadraticCurveTo(-14, -28, 0, -38); ctx.quadraticCurveTo(14, -28, 14, -10);
-  ctx.lineTo(14, 22); ctx.lineTo(-14, 22); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.moveTo(-9, 19);
+  ctx.lineTo(-12, 26);
+  ctx.lineTo(12, 26);
+  ctx.lineTo(9, 19);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
 
-  // Nose
+  // 4. Sleek Shaded Rocket Fuselage
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(-15, -6);
+  ctx.quadraticCurveTo(-15, -28, 0, -40);
+  ctx.quadraticCurveTo(15, -28, 15, -6);
+  ctx.quadraticCurveTo(15, 16, 12, 21);
+  ctx.lineTo(-12, 21);
+  ctx.quadraticCurveTo(-15, 16, -15, -6);
+  ctx.closePath();
+  ctx.fillStyle = bodyObj.hex;
+  ctx.fill();
+
+  // Clip interior details to fuselage
+  ctx.clip();
+  // Soft left specular highlight & right shadow
+  const shadeGrad = ctx.createLinearGradient(-15, 0, 15, 0);
+  shadeGrad.addColorStop(0, 'rgba(255,255,255,0.28)');
+  shadeGrad.addColorStop(0.35, 'rgba(255,255,255,0.08)');
+  shadeGrad.addColorStop(0.7, 'rgba(0,0,0,0)');
+  shadeGrad.addColorStop(1, 'rgba(20,28,44,0.28)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(-16, -42, 32, 66);
+
+  // Nosecone
   ctx.fillStyle = bodyObj.nose;
   ctx.beginPath();
-  ctx.moveTo(-12, -16); ctx.quadraticCurveTo(-8, -30, 0, -38); ctx.quadraticCurveTo(8, -30, 12, -16);
-  ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.moveTo(-16, -17);
+  ctx.quadraticCurveTo(0, -13, 16, -17);
+  ctx.lineTo(16, -42);
+  ctx.lineTo(-16, -42);
+  ctx.closePath();
+  ctx.fill();
+  // Nosecone specular shine
+  ctx.fillStyle = 'rgba(255,255,255,0.34)';
+  ctx.beginPath();
+  ctx.ellipse(-5, -27, 3.2, 6.5, 0.3, 0, Math.PI * 2);
+  ctx.fill();
+  // Nose seam line
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-16, -17);
+  ctx.quadraticCurveTo(0, -13, 16, -17);
+  ctx.stroke();
 
-  // Window with Pet Companion peeking inside!
-  ctx.fillStyle = '#6FA3C7';
-  ctx.beginPath(); ctx.arc(0, -1, 9.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.font = '12px system-ui, sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(petObj.emoji, 0, 0);
-
-  // Gold Stripe
+  // Gold Band Stripe near base
   ctx.fillStyle = '#E6C567';
-  ctx.fillRect(-13, 12, 26, 5);
+  ctx.fillRect(-16, 12.5, 32, 4.8);
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(-16, 12.5); ctx.lineTo(16, 12.5); ctx.moveTo(-16, 17.3); ctx.lineTo(16, 17.3); ctx.stroke();
+  ctx.restore();
+
+  // Crisp outer fuselage stroke
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  ctx.moveTo(-15, -6);
+  ctx.quadraticCurveTo(-15, -28, 0, -40);
+  ctx.quadraticCurveTo(15, -28, 15, -6);
+  ctx.quadraticCurveTo(15, 16, 12, 21);
+  ctx.lineTo(-12, 21);
+  ctx.quadraticCurveTo(-15, 16, -15, -6);
+  ctx.closePath();
+  ctx.stroke();
+
+  // 5. Metallic Bevel Porthole Window + Real Nano Banana Pet Companion
+  ctx.fillStyle = '#C9D3DF';
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(0, -1, 11.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.save();
+  ctx.beginPath(); ctx.arc(0, -1, 8.8, 0, Math.PI * 2); ctx.clip();
+  const winGrad = ctx.createRadialGradient(-2, -4, 1, 0, -1, 10);
+  winGrad.addColorStop(0, '#9AD0F5');
+  winGrad.addColorStop(1, '#31547A');
+  ctx.fillStyle = winGrad;
+  ctx.fillRect(-10, -11, 20, 20);
+
+  const pImg = _getRocketSprite(`./assets/garasi/pet_${petId}.png`);
+  if (pImg.complete && pImg.naturalWidth > 0) {
+    // Frame the buddy head/face cleanly inside the porthole
+    const pw = 21;
+    const ph = pw * (pImg.naturalHeight / pImg.naturalWidth);
+    ctx.drawImage(pImg, -pw / 2, -9.2, pw, ph);
+  } else {
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(petObj.emoji, 0, 0);
+  }
+  // Subtle glass reflection arc
+  ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, -1, 6.8, Math.PI * 1.12, Math.PI * 1.55); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#2B3240';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(0, -1, 8.8, 0, Math.PI * 2); ctx.stroke();
+
   ctx.restore();
 }

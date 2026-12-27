@@ -38,7 +38,7 @@ function drawGarasiRocket() {
   if (!c) return;
   const ctx = c.getContext('2d');
   ctx.clearRect(0, 0, c.width, c.height);
-  drawCustomRocket(ctx, 80, 74, 1.55, 0.75, performance.now() / 1000);
+  drawCustomRocket(ctx, 80, 68, 1.38, 0.75, performance.now() / 1000);
 }
 
 function setGarasiCategory(cat) {
