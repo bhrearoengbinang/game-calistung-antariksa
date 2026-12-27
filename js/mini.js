@@ -551,17 +551,21 @@ function renderPuzzleTray() {
       const piece = { id: q.id, label: q.label, imgSrc: slices.quads[q.id] };
 
       const el = document.createElement('div');
-      el.className = 'game-btn p-1.5 rounded-xl border-2 flex items-center justify-center select-none transition';
+      el.className = 'game-btn rounded-xl border-2 flex items-center justify-center select-none transition';
       el.style.borderColor = done ? '#5B8C68' : 'var(--border)';
       el.style.background = done ? 'rgba(126, 168, 134, 0.20)' : '#FFFFFF';
       el.style.opacity = done ? '0.45' : '1';
       el.style.cursor = done ? 'default' : 'grab';
       el.style.touchAction = 'none';
       el.style.webkitUserSelect = 'none';
-      el.style.aspectRatio = '1 / 1';
+      el.style.width = '80px';
+      el.style.height = '80px';
+      el.style.padding = '3px';
+      el.style.boxSizing = 'border-box';
+      el.style.overflow = 'hidden';
       el.innerHTML = done
         ? `<span class="text-xl">✅</span>`
-        : `<img src="${piece.imgSrc}" alt="" class="rounded-lg" style="width:100%;height:100%;display:block;object-fit:contain;pointer-events:none" draggable="false" />`;
+        : `<img src="${piece.imgSrc}" alt="" style="width:100%;height:100%;display:block;object-fit:contain;border-radius:6px;pointer-events:none" draggable="false" />`;
 
       if (!done) attachPuzzleDrag(el, piece, tpl);
       tray.appendChild(el);
