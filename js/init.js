@@ -150,12 +150,18 @@ switchTab('peta');
 // =========================================================================
 // FIXED 10-MINUTE PLAYTIME TIMER GATE (Must start before playing!)
 // =========================================================================
-const TIMER_KEY = 'antariksa_play_timer_10m_v1';
+const TIMER_KEY = 'antariksa_play_timer_10m_v2';
 const TIMER_DURATION_SEC = 10 * 60;
-let playTimerState = { running: false, endAt: 0, alerted: false };
+let playTimerState = { running: false, remainingSec: TIMER_DURATION_SEC, alerted: false };
 try {
   const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
-  if (saved && typeof saved === 'object') playTimerState = { ...playTimerState, ...saved };
+  if (saved && typeof saved === 'object') {
+    playTimerState.running = !!saved.running;
+    playTimerState.alerted = !!saved.alerted;
+    playTimerState.remainingSec = typeof saved.remainingSec === 'number'
+      ? Math.max(0, Math.min(TIMER_DURATION_SEC, saved.remainingSec))
+      : TIMER_DURATION_SEC;
+  }
 } catch (_) {}
 
 function savePlayTimer() {
@@ -173,16 +179,22 @@ function setPageLocked(locked) {
   const nav = document.querySelector('nav[aria-label="Pilih Permainan"]');
   if (nav) nav.classList.toggle('timer-locked', locked);
   document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.toggle('timer-locked', locked));
+  ['btn-chest-hdr', 'btn-profile-pill'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle('timer-locked', locked);
+    el.disabled = locked;
+  });
 }
 
 function startTenMinuteTimer(announce = true) {
   playTimerState.running = true;
   playTimerState.alerted = false;
-  playTimerState.endAt = Date.now() + TIMER_DURATION_SEC * 1000;
+  playTimerState.remainingSec = TIMER_DURATION_SEC;
   savePlayTimer();
   const modal = document.getElementById('break-timer-modal');
   if (modal) modal.classList.add('hidden');
-  tickPlayTimer();
+  renderPlayTimerUI();
   if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
   if (announce && typeof speak === 'function') speak('Timer sepuluh menit dimulai. Selamat bermain!');
 }
@@ -190,20 +202,20 @@ function startTenMinuteTimer(announce = true) {
 function stopTenMinuteTimer() {
   playTimerState.running = false;
   playTimerState.alerted = false;
-  playTimerState.endAt = 0;
+  playTimerState.remainingSec = TIMER_DURATION_SEC;
   savePlayTimer();
   const modal = document.getElementById('break-timer-modal');
   if (modal) modal.classList.add('hidden');
-  tickPlayTimer();
+  renderPlayTimerUI();
 }
 
-function tickPlayTimer() {
+function renderPlayTimerUI() {
   const pill = document.getElementById('hdr-timer-pill');
   const txt = document.getElementById('hdr-timer-text');
   const statusEl = document.getElementById('parent-timer-status');
   const modal = document.getElementById('break-timer-modal');
 
-  if (!playTimerState.running || !playTimerState.endAt) {
+  if (!playTimerState.running) {
     setPageLocked(true);
     if (pill) {
       pill.classList.remove('hidden');
@@ -215,7 +227,7 @@ function tickPlayTimer() {
     return;
   }
 
-  const remainSec = (playTimerState.endAt - Date.now()) / 1000;
+  const remainSec = Math.max(0, playTimerState.remainingSec);
   if (remainSec > 0) {
     setPageLocked(false);
     const label = fmtMMSS(remainSec);
@@ -244,11 +256,23 @@ function tickPlayTimer() {
   }
 }
 
+function tickPlayTimer() {
+  // Pause countdown completely whenever app is minimized or in background
+  if (playTimerState.running && playTimerState.remainingSec > 0 && document.visibilityState === 'visible') {
+    playTimerState.remainingSec = Math.max(0, playTimerState.remainingSec - 1);
+    savePlayTimer();
+  }
+  renderPlayTimerUI();
+}
+
+document.addEventListener('visibilitychange', () => { savePlayTimer(); renderPlayTimerUI(); });
+window.addEventListener('pagehide', savePlayTimer);
+window.addEventListener('beforeunload', savePlayTimer);
+
 const hdrTimerPill = document.getElementById('hdr-timer-pill');
 if (hdrTimerPill) {
   hdrTimerPill.addEventListener('click', () => {
-    const remainSec = playTimerState.endAt ? (playTimerState.endAt - Date.now()) / 1000 : 0;
-    if (!playTimerState.running || remainSec <= 0) {
+    if (!playTimerState.running || playTimerState.remainingSec <= 0) {
       startTenMinuteTimer(true);
     } else {
       openParentModal(false);
@@ -264,5 +288,5 @@ if (breakRestartBtn) breakRestartBtn.addEventListener('click', () => startTenMin
 const breakCloseBtn = document.getElementById('break-turnoff-btn');
 if (breakCloseBtn) breakCloseBtn.addEventListener('click', () => { stopTenMinuteTimer(); if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop(); });
 
-tickPlayTimer();
+renderPlayTimerUI();
 setInterval(tickPlayTimer, 1000);
