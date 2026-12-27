@@ -236,7 +236,16 @@ const STICKERS = [
   { id: 'aurora', cat: 'fx', label: 'AU-RO-RA', spoken: 'Cahaya Aurora', svg: makeStickerSVG(`<path d="M8 42 Q20 14 34 32 T56 22" fill="none" stroke="#7EA886" stroke-width="7" stroke-linecap="round" opacity="0.85"/><path d="M8 50 Q22 24 36 40 T56 32" fill="none" stroke="#9B89B3" stroke-width="6" stroke-linecap="round" opacity="0.85"/>`) },
   { id: 'snowflake', cat: 'fx', label: 'SAL-JU', spoken: 'Bintang Salju', svg: makeStickerSVG(`<g stroke="#6FA3C7" stroke-width="3.5" stroke-linecap="round"><line x1="32" y1="8" x2="32" y2="56"/><line x1="11" y1="20" x2="53" y2="44"/><line x1="53" y1="20" x2="11" y2="44"/></g><circle cx="32" cy="32" r="6" fill="#DCEEF8" stroke="#6FA3C7" stroke-width="2.5"/>`) },
   { id: 'sparkle', cat: 'fx', label: 'KI-LAU', spoken: 'Kilau Bintang', svg: makeStickerSVG(`<path d="M32 8 Q34 26 52 32 Q34 38 32 56 Q30 38 12 32 Q30 26 32 8 Z" fill="#F2C94C" stroke="#8C6214" stroke-width="2.2" stroke-linejoin="round"/><circle cx="48" cy="14" r="3" fill="#A5C9E1"/>`) },
-  { id: 'mushroom', cat: 'fx', label: 'JA-MUR', spoken: 'Jamur Cahaya', svg: makeStickerSVG(`<rect x="24" y="32" width="16" height="22" rx="5" fill="#EFEAE1" stroke="#333B48" stroke-width="2.4"/><path d="M10 34 A22 20 0 0 1 54 34 Z" fill="#9B89B3" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.5" fill="#F2C94C"/><circle cx="38" cy="21" r="3" fill="#F2C94C"/><circle cx="31" cy="29" r="2.2" fill="#EFEAE1"/>`) }
+  { id: 'mushroom', cat: 'fx', label: 'JA-MUR', spoken: 'Jamur Cahaya', svg: makeStickerSVG(`<rect x="24" y="32" width="16" height="22" rx="5" fill="#EFEAE1" stroke="#333B48" stroke-width="2.4"/><path d="M10 34 A22 20 0 0 1 54 34 Z" fill="#9B89B3" stroke="#333B48" stroke-width="2.4" stroke-linejoin="round"/><circle cx="24" cy="23" r="3.5" fill="#F2C94C"/><circle cx="38" cy="21" r="3" fill="#F2C94C"/><circle cx="31" cy="29" r="2.2" fill="#EFEAE1"/>`) },
+  // 8 Stiker Rahasia (Hanya dari ujung Jelajah Planet 5/5!)
+  { id: 'secret_jungle',  cat: 'secret', secretPlanet: 'jungle',  secretHint: 'Jelajah Hutan 5/5',   label: 'KOM-PAS',   spoken: 'Kompas Hutan Emas' },
+  { id: 'secret_ocean',   cat: 'secret', secretPlanet: 'ocean',   secretHint: 'Jelajah Danau 5/5',   label: 'KE-RANG',   spoken: 'Kerang Mutiara Laut' },
+  { id: 'secret_mars',    cat: 'secret', secretPlanet: 'mars',    secretHint: 'Jelajah Mars 5/5',    label: 'KUN-CI',    spoken: 'Kunci Kristal Mars' },
+  { id: 'secret_war',     cat: 'secret', secretPlanet: 'war',     secretHint: 'Jelajah Perang 5/5',  label: 'PE-RI-SAI', spoken: 'Perisai Pelangi Galaksi' },
+  { id: 'secret_crystal', cat: 'secret', secretPlanet: 'crystal', secretHint: 'Jelajah Kristal 5/5', label: 'LEN-TE-RA', spoken: 'Lentera Aurora' },
+  { id: 'secret_candy',   cat: 'secret', secretPlanet: 'candy',   secretHint: 'Jelajah Permen 5/5',  label: 'MAH-KO-TA', spoken: 'Mahkota Permen Emas' },
+  { id: 'secret_ice',     cat: 'secret', secretPlanet: 'ice',     secretHint: 'Jelajah Salju 5/5',   label: 'TONG-KAT',  spoken: 'Tongkat Salju Bintang' },
+  { id: 'secret_rainbow', cat: 'secret', secretPlanet: 'rainbow', secretHint: 'Jelajah Istana 5/5',  label: 'PE-LA-NGI', spoken: 'Emblem Istana Pelangi' }
 ];
 const stickerImgCache = {};
 STICKERS.forEach(st => {

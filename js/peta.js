@@ -46,35 +46,44 @@ function renderPetaMisi() {
     if (cPips) cPips.textContent = makeIconPips(curStars, 3, '⭐', '○');
   }
 
-  // World Map 5 Planets (Illustrated SVG Medallions!)
+  // World Map 8 Planets (Nano Banana Scenic Cards!)
   const curIdx = state.planetIdx % PLANETS.length;
   document.getElementById('peta-planet-progress').textContent = `Planet ${curIdx + 1} / ${PLANETS.length}`;
   const grid = document.getElementById('world-map-grid');
   grid.innerHTML = '';
   PLANETS.forEach((pl, idx) => {
     const isCurrent = idx === curIdx;
-    const isReached = idx <= (state.maxPlanetReached || 0) || idx <= curIdx;
-    const card = document.createElement('div');
-    card.className = 'relative rounded-2xl border-2 p-2.5 flex flex-col items-center justify-between gap-1 text-center transition';
+    const isReached = idx <= (state.maxPlanetReached || 0) || idx <= curIdx || state.unlockAll;
+    const stepsDone = Math.min(5, Number((state.exploredSteps || {})[pl.id]) || 0);
+    const allDone = stepsDone >= 5;
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'relative rounded-2xl border-2 overflow-hidden flex flex-col text-left transition active:scale-[0.98] p-0 bg-[var(--card)]';
     if (isCurrent) {
       card.style.borderColor = '#5D90B5';
-      card.style.background = 'rgba(111, 163, 199, 0.18)';
+      card.style.boxShadow = '0 0 0 2px rgba(93,144,181,0.32), 0 4px 10px rgba(35,43,56,0.12)';
+    } else if (allDone) {
+      card.style.borderColor = '#C9A94E';
     } else if (isReached) {
       card.style.borderColor = '#5B8C68';
-      card.style.background = 'rgba(126, 168, 134, 0.14)';
     } else {
       card.style.borderColor = 'var(--border)';
-      card.style.opacity = '0.58';
     }
-    const planetVisual = isReached
-      ? `<div class="${isCurrent ? 'anim-float' : ''}">${PLANET_SVGS[idx]}</div>`
-      : `<div class="w-14 h-14 rounded-full border-2 border-dashed border-[var(--border)] flex items-center justify-center text-2xl bg-[var(--background)]">🔒</div>`;
-    const stepsDone = Math.min(10, Number((state.exploredSteps || {})[pl.id]) || 0);
+
+    const bgFilter = isReached ? '' : 'filter: grayscale(0.85) blur(2px) brightness(0.72); transform: scale(1.06);';
     card.innerHTML = `
-      ${isCurrent ? '<span class="absolute -top-2.5 right-2 px-1.5 py-0.5 rounded-lg text-[11px] font-bold text-white shadow-sm" style="background:#5D90B5;">🚀</span>' : ''}
-      ${planetVisual}
-      <div class="text-xs font-bold leading-tight">${isReached ? pl.short : `Planet ${idx + 1}`}</div>
-      <div class="text-[11px] font-bold">${isReached ? `🚶 ${stepsDone}/10` : PLANET_REWARD_ICONS[idx]}</div>
+      <div class="relative w-full overflow-hidden" style="height:82px;background:#223047;">
+        <img src="./assets/jelajah/${pl.id}.jpg" alt="${pl.short}" class="w-full h-full object-cover block" style="${bgFilter}" draggable="false" />
+        ${isCurrent ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-white shadow" style="background:#5D90B5;">🚀 Di Sini</span>' : ''}
+        ${!isReached ? '<div class="absolute inset-0 flex items-center justify-center"><span class="w-9 h-9 rounded-full bg-white/90 border border-[var(--border)] flex items-center justify-center text-lg shadow">🔒</span></div>' : ''}
+        ${allDone ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-[#2B2208] shadow" style="background:#F2C94C;">★ Selesai</span>' : ''}
+      </div>
+      <div class="w-full px-2.5 py-2 flex items-center justify-between gap-1 bg-[var(--card)]">
+        <span class="text-xs font-extrabold leading-tight truncate">${isReached ? pl.short : `Planet ${idx + 1}`}</span>
+        <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg border shrink-0" style="border-color:${allDone ? '#C9A94E' : isReached ? '#5B8C68' : 'var(--border)'};background:${allDone ? 'rgba(242,201,76,0.22)' : isReached ? 'rgba(126,168,134,0.16)' : 'var(--background)'}">
+          ${isReached ? `👣 ${stepsDone}/5` : 'Terkunci'}
+        </span>
+      </div>
     `;
     if (isReached) {
       card.style.cursor = 'pointer';
@@ -82,6 +91,9 @@ function renderPetaMisi() {
       card.addEventListener('click', () => {
         if (typeof openJelajahPlanet === 'function') openJelajahPlanet(idx);
       });
+    } else {
+      card.style.cursor = 'default';
+      card.disabled = true;
     }
     grid.appendChild(card);
   });

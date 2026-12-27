@@ -306,15 +306,27 @@ function renderStickers() {
   });
   const grid = document.getElementById('sticker-grid'); grid.innerHTML = '';
   STICKERS.filter(s => s.cat === activeStickerCat).forEach(st => {
+    const isSecret = st.cat === 'secret';
     const unlocked = state.unlockAll || state.unlockedStickers.includes(st.id);
     const btn = document.createElement('button'); btn.type = 'button';
     btn.className = 'rounded-2xl border border-[var(--border)] p-1.5 flex flex-col items-center justify-center gap-1 transition hover:opacity-90 active:scale-95';
-    btn.style.opacity = unlocked ? '1' : '0.6';
+    btn.style.opacity = unlocked ? '1' : '0.68';
+    if (isSecret && unlocked) {
+      btn.style.borderColor = '#C9A94E';
+      btn.style.background = 'rgba(242, 201, 76, 0.14)';
+    }
     btn.innerHTML = unlocked
       ? `<div class="w-10 h-10">${st.svg}</div><span class="text-[10px] font-bold tracking-tight leading-tight text-center">${st.label}</span>`
-      : `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-75">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-extrabold text-[var(--muted-foreground)] mt-0.5 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)]">${coinSVG(11)}<span>${STICKER_COST}</span></span>`;
+      : isSecret
+        ? `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-80">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="text-[9px] font-bold text-center text-[#8C6214] mt-0.5 px-1.5 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1]">${st.secretHint || 'Jelajah 5/5'}</span>`
+        : `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-75">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-extrabold text-[var(--muted-foreground)] mt-0.5 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)]">${coinSVG(11)}<span>${STICKER_COST}</span></span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
+        if (isSecret) {
+          sfx.softNo();
+          showToast(`✨ Stiker rahasia! Selesaikan ${st.secretHint || 'Jelajah Planet 5/5'} untuk mendapatkannya!`);
+          return;
+        }
         if (state.coins >= STICKER_COST) {
           state.coins -= STICKER_COST; state.unlockedStickers.push(st.id); saveState(); renderStickers();
           sfx.chest(); showToast(`Stiker ${st.label} terbuka dengan ${STICKER_COST} Koin!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
