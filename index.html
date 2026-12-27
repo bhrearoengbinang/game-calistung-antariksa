@@ -1117,15 +1117,9 @@
               <button id="voice-mode-mp3" type="button" class="px-2 py-1 rounded-md font-bold">MP3 Bawaan</button>
             </div>
           </div>
-          <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
-            <div class="flex items-center justify-between">
-              <span class="font-bold">⏱ Timer Bermain (10 Menit)</span>
-              <span id="parent-timer-status" class="font-semibold tabular-nums opacity-75">Belum dimulai</span>
-            </div>
-            <div class="grid grid-cols-2 gap-1.5">
-              <button id="parent-timer-restart-btn" type="button" class="py-1.5 rounded-lg border font-bold" style="background: rgba(126, 168, 134, 0.25); border-color: #7EA886;">▶ Mulai / Ulang 10:00</button>
-              <button id="parent-timer-stop-btn" type="button" class="py-1.5 rounded-lg border font-bold" style="border-color: inherit;">⏸ Hentikan &amp; Kunci</button>
-            </div>
+          <div class="rounded-xl border p-3 text-xs flex items-center justify-between" style="border-color: inherit;">
+            <span class="font-bold">⏱ Timer Bermain (10 Menit)</span>
+            <span id="parent-timer-status" class="font-bold tabular-nums opacity-80">10:00</span>
           </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="border-color: inherit;">
             <span class="font-semibold">Mode Bebas (buka semua kuas, cat, stiker &amp; 8 gambar)</span>
@@ -1169,24 +1163,30 @@
     </div>
 
     <!-- =========================================================
-         GENTLE PLAYTIME BREAK TIMER OVERLAY (Misi Antariksa Theme)
+         3-HOUR COOLDOWN BREAK OVERLAY + HIDDEN PARENT UNLOCK
          ========================================================= -->
     <div id="break-timer-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(6px); padding: 20px;">
-      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 360px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 370px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
         <div style="display: flex; justify-content: center;">
-          <img src="./assets/stickers/moon.png" alt="Waktunya Istirahat" style="width: 86px; height: 86px; object-fit: contain; display: block;" draggable="false" />
+          <img id="break-secret-moon" src="./assets/stickers/moon.png" alt="Waktunya Istirahat" style="width: 88px; height: 88px; object-fit: contain; display: block; user-select: none; -webkit-user-select: none; touch-action: none;" draggable="false" />
         </div>
         <div style="display: flex; flex-direction: column; gap: 6px;">
-          <h2 style="margin: 0; font-size: 22px; font-weight: 800; line-height: 1.2; color: #243044;">Waktunya Istirahat!</h2>
+          <h2 id="break-secret-title" style="margin: 0; font-size: 23px; font-weight: 800; line-height: 1.2; color: #243044; user-select: none; -webkit-user-select: none;">Waktunya Istirahat!</h2>
           <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #566375;">Astronot hebat sudah selesai bermain. Ayo istirahatkan mata dan minum air dulu ya!</p>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 10px;">
-          <button id="break-add-10-btn" type="button" class="game-btn" style="width: 100%; padding: 12px 16px; border: none; border-radius: 14px; background: #5D90B5; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3E6787;">
-            ▶ Mulai Sesi Baru (10 Menit)
-          </button>
-          <button id="break-turnoff-btn" type="button" class="game-btn" style="width: 100%; padding: 10px 14px; border: 1.5px solid #CFD7E2; border-radius: 12px; background: #FFFFFF; color: #566375; font-size: 12px; font-weight: 700; cursor: pointer;">
-            Tutup &amp; Kunci Game
-          </button>
+        <div style="background: rgba(93, 144, 181, 0.12); border: 1.5px solid rgba(93, 144, 181, 0.34); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;">
+          <div style="font-size: 12px; font-weight: 600; color: #526B82;">Bisa bermain lagi dalam</div>
+          <div id="break-cooldown-display" style="font-size: 30px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: #36648B;">03:00:00</div>
+        </div>
+        <!-- Secret parent panel: only visible after 5x tap on title OR 1.5s hold on moon -->
+        <div id="break-parent-secret" style="display: none; background: #FFFFFF; border: 1.5px solid #CFD7E2; border-radius: 16px; padding: 12px; flex-direction: column; gap: 10px;">
+          <div style="font-size: 12px; font-weight: 700; color: #36648B;">Tambah Waktu (Orang Tua)</div>
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;">
+            <button type="button" data-addmins="5" class="secret-add-btn game-btn" style="padding: 10px 6px; border: none; border-radius: 12px; background: #5D90B5; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;">+5 mnt</button>
+            <button type="button" data-addmins="10" class="secret-add-btn game-btn" style="padding: 10px 6px; border: none; border-radius: 12px; background: #5D90B5; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;">+10 mnt</button>
+            <button type="button" data-addmins="15" class="secret-add-btn game-btn" style="padding: 10px 6px; border: none; border-radius: 12px; background: #5D90B5; color: #FFFFFF; font-size: 13px; font-weight: 700; cursor: pointer;">+15 mnt</button>
+          </div>
+          <button id="break-parent-cancel" type="button" style="padding: 7px 10px; border: 1px solid #CFD7E2; border-radius: 10px; background: transparent; color: #566375; font-size: 12px; font-weight: 600; cursor: pointer;">Batal</button>
         </div>
       </div>
     </div>

@@ -148,18 +148,26 @@ if (typeof renderArcadeHub === 'function') renderArcadeHub();
 switchTab('peta');
 
 // =========================================================================
-// FIXED 10-MINUTE PLAYTIME TIMER GATE (Must start before playing!)
+// FIXED 10-MINUTE PLAYTIME TIMER + 3-HOUR AUTOMATIC COOLDOWN + SECRET PARENT
 // =========================================================================
-const TIMER_KEY = 'antariksa_play_timer_10m_v2';
+const TIMER_KEY = 'antariksa_play_timer_10m_v3';
 const TIMER_DURATION_SEC = 10 * 60;
-let playTimerState = { running: false, remainingSec: TIMER_DURATION_SEC, alerted: false };
+const COOLDOWN_MS = 3 * 60 * 60 * 1000; // 3 jam
+let playTimerState = { running: false, remainingSec: TIMER_DURATION_SEC, cooldownEndAt: 0, alerted: false };
 try {
   const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
   if (saved && typeof saved === 'object') {
     playTimerState.alerted = !!saved.alerted;
+    playTimerState.cooldownEndAt = Number(saved.cooldownEndAt) || 0;
     playTimerState.remainingSec = typeof saved.remainingSec === 'number'
-      ? Math.max(0, Math.min(TIMER_DURATION_SEC, saved.remainingSec))
+      ? Math.max(0, Math.min(30 * 60, saved.remainingSec))
       : TIMER_DURATION_SEC;
+    // If 3-hour cooldown has already expired while app was closed, refill cleanly to 10:00
+    if (playTimerState.cooldownEndAt && Date.now() >= playTimerState.cooldownEndAt) {
+      playTimerState.cooldownEndAt = 0;
+      playTimerState.remainingSec = TIMER_DURATION_SEC;
+      playTimerState.alerted = false;
+    }
     // Always pause on fresh open so the "Siap Bermain?" modal appears cleanly!
     playTimerState.running = false;
   }
@@ -176,6 +184,14 @@ function fmtMMSS(sec) {
   return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
 }
 
+function fmtHHMMSS(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
 function setPageLocked(locked) {
   const nav = document.querySelector('nav[aria-label="Pilih Permainan"]');
   if (nav) nav.classList.toggle('timer-locked', locked);
@@ -188,17 +204,18 @@ function setPageLocked(locked) {
   });
 }
 
-function startTenMinuteTimer(announce = true, resetTime = false) {
-  if (resetTime || playTimerState.remainingSec <= 0) {
-    playTimerState.remainingSec = TIMER_DURATION_SEC;
-  }
+function startPlayTimer(announce = true) {
+  if (playTimerState.remainingSec <= 0) return;
   playTimerState.running = true;
+  playTimerState.cooldownEndAt = 0;
   playTimerState.alerted = false;
   savePlayTimer();
   const readyModal = document.getElementById('ready-timer-modal');
   const breakModal = document.getElementById('break-timer-modal');
+  const secretPanel = document.getElementById('break-parent-secret');
   if (readyModal) readyModal.classList.add('hidden');
   if (breakModal) breakModal.classList.add('hidden');
+  if (secretPanel) secretPanel.style.display = 'none';
   renderPlayTimerUI();
   if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
   if (announce && typeof speak === 'function') {
@@ -206,14 +223,22 @@ function startTenMinuteTimer(announce = true, resetTime = false) {
   }
 }
 
-function stopTenMinuteTimer(resetTime = true) {
-  playTimerState.running = false;
+function grantExtraMinutes(mins) {
+  const addSec = Math.max(1, Number(mins) || 5) * 60;
+  playTimerState.remainingSec = addSec;
+  playTimerState.cooldownEndAt = 0;
   playTimerState.alerted = false;
-  if (resetTime) playTimerState.remainingSec = TIMER_DURATION_SEC;
+  playTimerState.running = true;
   savePlayTimer();
+  const secretPanel = document.getElementById('break-parent-secret');
+  if (secretPanel) secretPanel.style.display = 'none';
   const breakModal = document.getElementById('break-timer-modal');
   if (breakModal) breakModal.classList.add('hidden');
   renderPlayTimerUI();
+  if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
+  if (typeof speak === 'function') {
+    speak('Waktu bermain dan belajarmu sudah dimulai.', { forceTTS: true });
+  }
 }
 
 function renderPlayTimerUI() {
@@ -223,18 +248,35 @@ function renderPlayTimerUI() {
   const readyModal = document.getElementById('ready-timer-modal');
   const readyDisplay = document.getElementById('ready-timer-display');
   const breakModal = document.getElementById('break-timer-modal');
-  const remainSec = Math.max(0, playTimerState.remainingSec);
-  const label = fmtMMSS(remainSec);
+  const cdDisplay = document.getElementById('break-cooldown-display');
 
-  if (remainSec <= 0) {
+  // Auto-refill when 3-hour cooldown completes
+  if (playTimerState.cooldownEndAt && Date.now() >= playTimerState.cooldownEndAt) {
+    playTimerState.cooldownEndAt = 0;
+    playTimerState.remainingSec = TIMER_DURATION_SEC;
+    playTimerState.running = false;
+    playTimerState.alerted = false;
+    savePlayTimer();
+  }
+
+  const remainSec = Math.max(0, playTimerState.remainingSec);
+
+  if (remainSec <= 0 || playTimerState.cooldownEndAt > 0) {
+    if (!playTimerState.cooldownEndAt) {
+      playTimerState.cooldownEndAt = Date.now() + COOLDOWN_MS;
+      savePlayTimer();
+    }
+    const cdSec = Math.max(0, (playTimerState.cooldownEndAt - Date.now()) / 1000);
+    const cdLabel = fmtHHMMSS(cdSec);
     setPageLocked(true);
     if (readyModal) readyModal.classList.add('hidden');
+    if (cdDisplay) cdDisplay.textContent = cdLabel;
     if (pill) {
       pill.classList.remove('hidden', 'timer-start-glow');
-      pill.style.background = 'rgba(201, 111, 94, 0.30)';
+      pill.style.background = 'rgba(201, 111, 94, 0.25)';
     }
-    if (txt) txt.textContent = '00:00';
-    if (statusEl) statusEl.textContent = 'Waktu habis!';
+    if (txt) txt.textContent = cdLabel;
+    if (statusEl) statusEl.textContent = `Jeda ${cdLabel}`;
     if (!playTimerState.alerted) {
       playTimerState.alerted = true;
       savePlayTimer();
@@ -245,6 +287,7 @@ function renderPlayTimerUI() {
     return;
   }
 
+  const label = fmtMMSS(remainSec);
   if (!playTimerState.running) {
     setPageLocked(true);
     if (breakModal) breakModal.classList.add('hidden');
@@ -271,7 +314,12 @@ function renderPlayTimerUI() {
 }
 
 function tickPlayTimer() {
-  // Pause countdown completely whenever app is minimized or in background
+  // Always refresh cooldown clock while break modal is open
+  if (playTimerState.cooldownEndAt > 0) {
+    renderPlayTimerUI();
+    return;
+  }
+  // Pause play countdown completely whenever app is minimized or in background
   if (playTimerState.running && playTimerState.remainingSec > 0 && document.visibilityState === 'visible') {
     playTimerState.remainingSec = Math.max(0, playTimerState.remainingSec - 1);
     savePlayTimer();
@@ -285,27 +333,62 @@ window.addEventListener('beforeunload', savePlayTimer);
 
 const readyStartBtn = document.getElementById('ready-timer-start-btn');
 if (readyStartBtn) {
-  readyStartBtn.addEventListener('click', () => startTenMinuteTimer(true, false));
+  readyStartBtn.addEventListener('click', () => startPlayTimer(true));
 }
 const hdrTimerPill = document.getElementById('hdr-timer-pill');
 if (hdrTimerPill) {
   hdrTimerPill.addEventListener('click', () => {
-    if (!playTimerState.running && playTimerState.remainingSec > 0) {
+    if (!playTimerState.running && playTimerState.remainingSec > 0 && !playTimerState.cooldownEndAt) {
       const readyModal = document.getElementById('ready-timer-modal');
       if (readyModal) readyModal.classList.remove('hidden');
-    } else {
+    } else if (!playTimerState.cooldownEndAt) {
       openParentModal(false);
     }
   });
 }
-const parentTimerRestart = document.getElementById('parent-timer-restart-btn');
-if (parentTimerRestart) parentTimerRestart.addEventListener('click', () => startTenMinuteTimer(true, true));
-const parentTimerStop = document.getElementById('parent-timer-stop-btn');
-if (parentTimerStop) parentTimerStop.addEventListener('click', () => { stopTenMinuteTimer(true); if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop(); });
-const breakRestartBtn = document.getElementById('break-add-10-btn');
-if (breakRestartBtn) breakRestartBtn.addEventListener('click', () => startTenMinuteTimer(true, true));
-const breakCloseBtn = document.getElementById('break-turnoff-btn');
-if (breakCloseBtn) breakCloseBtn.addEventListener('click', () => { stopTenMinuteTimer(true); if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop(); });
+
+// Secret parent unlock on Break overlay: 5x quick tap on title OR 1.5s long-press on moon
+function showSecretParentPanel() {
+  const secretPanel = document.getElementById('break-parent-secret');
+  if (secretPanel) {
+    secretPanel.style.display = 'flex';
+    if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
+  }
+}
+let _secretTaps = 0, _secretTapReset = null;
+const breakTitleEl = document.getElementById('break-secret-title');
+if (breakTitleEl) {
+  breakTitleEl.addEventListener('click', () => {
+    _secretTaps += 1;
+    clearTimeout(_secretTapReset);
+    _secretTapReset = setTimeout(() => { _secretTaps = 0; }, 1400);
+    if (_secretTaps >= 5) {
+      _secretTaps = 0;
+      showSecretParentPanel();
+    }
+  });
+}
+let _moonHoldTimer = null;
+const breakMoonEl = document.getElementById('break-secret-moon');
+if (breakMoonEl) {
+  breakMoonEl.addEventListener('pointerdown', () => {
+    clearTimeout(_moonHoldTimer);
+    _moonHoldTimer = setTimeout(showSecretParentPanel, 1500);
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    breakMoonEl.addEventListener(ev, () => clearTimeout(_moonHoldTimer));
+  });
+}
+document.querySelectorAll('.secret-add-btn').forEach(btn => {
+  btn.addEventListener('click', () => grantExtraMinutes(Number(btn.dataset.addmins)));
+});
+const breakParentCancel = document.getElementById('break-parent-cancel');
+if (breakParentCancel) {
+  breakParentCancel.addEventListener('click', () => {
+    const secretPanel = document.getElementById('break-parent-secret');
+    if (secretPanel) secretPanel.style.display = 'none';
+  });
+}
 
 renderPlayTimerUI();
 setInterval(tickPlayTimer, 1000);
