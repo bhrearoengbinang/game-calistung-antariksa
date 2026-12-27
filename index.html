@@ -195,8 +195,11 @@
           <span>⭐</span><span id="hdr-stars" class="tabular-nums">0</span>
         </div>
         <div id="hdr-coins-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
-          <span><svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span><span id="hdr-coins" class="tabular-nums">0</span>
+          <img src="./assets/ui/ui_coin.png" alt="koin" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-coins" class="tabular-nums">0</span>
         </div>
+        <button id="hdr-timer-pill" type="button" class="hidden game-btn flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold tabular-nums" style="background: rgba(111, 163, 199, 0.20);" title="Timer Bermain">
+          <span>⏱</span><span id="hdr-timer-text">15:00</span>
+        </button>
         <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
           <span id="voice-icon">🔊</span>
         </button>
@@ -901,17 +904,6 @@
           </div>
 
           <div id="sticker-grid" class="grid grid-cols-4 gap-2"></div>
-
-          <div id="selected-sticker-bar" class="hidden rounded-xl border border-[var(--border)] p-2.5 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span id="sel-sticker-name" class="font-bold">Stiker</span>
-              <button id="sel-sticker-delete" type="button" class="text-xs font-bold px-2 py-0.5 rounded-lg border border-[var(--border)]">🗑️ Hapus</button>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="sel-sticker-smaller" type="button" class="game-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">− Kecil</button>
-              <button id="sel-sticker-bigger" type="button" class="game-btn px-2.5 py-1 rounded-lg border border-[var(--border)] font-bold">+ Besar</button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
@@ -1114,6 +1106,19 @@
               <button id="voice-mode-mp3" type="button" class="px-2 py-1 rounded-md font-bold">MP3 Bawaan</button>
             </div>
           </div>
+          <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
+            <div class="flex items-center justify-between">
+              <span class="font-bold">⏱ Timer Bermain</span>
+              <span id="parent-timer-status" class="font-semibold tabular-nums opacity-75">Mati</span>
+            </div>
+            <div class="grid grid-cols-5 gap-1.5">
+              <button type="button" data-tmins="0" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">Mati</button>
+              <button type="button" data-tmins="10" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">10m</button>
+              <button type="button" data-tmins="15" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">15m</button>
+              <button type="button" data-tmins="20" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">20m</button>
+              <button type="button" data-tmins="30" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">30m</button>
+            </div>
+          </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="border-color: inherit;">
             <span class="font-semibold">Mode Bebas (buka semua kuas, cat, stiker &amp; 8 gambar)</span>
             <input id="parent-unlock-all" type="checkbox" class="w-4 h-4 accent-[var(--primary)]" />
@@ -1129,6 +1134,29 @@
           <p class="text-[11px] opacity-75 pt-1">
             📲 <strong>Pasang di HP/PC (Offline):</strong> Klik tombol <em>Pasang App</em> di Chrome/Edge, atau di Safari iPhone/iPad ketuk <em>Bagikan → Tambah ke Layar Utama</em>.
           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         GENTLE PLAYTIME BREAK TIMER OVERLAY
+         ========================================================= -->
+    <div id="break-timer-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(6px);">
+      <div class="rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border-2" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
+        <div class="flex justify-center">
+          <img src="./assets/stickers/moon.png" alt="Waktunya Istirahat" class="w-20 h-20 object-contain" draggable="false" />
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-xl font-extrabold">Waktunya Istirahat!</h2>
+          <p class="text-sm opacity-80">Astronot hebat sudah bermain dengan seru. Ayo istirahatkan mata dan minum air dulu ya!</p>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <button id="break-add-10-btn" type="button" class="game-btn w-full py-2.5 rounded-xl border-2 font-bold text-sm" style="background: rgba(126, 168, 134, 0.28); border-color: #5B8C68;">
+            ⏱ Orang Tua: Tambah +10 Menit
+          </button>
+          <button id="break-turnoff-btn" type="button" class="game-btn w-full py-2 rounded-xl border text-xs font-bold opacity-80" style="border-color: #C9C1B2;">
+            Matikan Timer &amp; Tutup
+          </button>
         </div>
       </div>
     </div>

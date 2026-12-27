@@ -106,38 +106,125 @@ function drawGalaxyCanvas(targetCtx = gCtx, W = null, H = null, showSelection = 
   });
   galStickers.forEach(st => {
     const px = st.x * w, py = st.y * h, sz = st.size * (w / 520);
-    if (showSelection && st.uid === selectedStickerUid) {
-      targetCtx.beginPath(); targetCtx.arc(px, py, sz * 0.58, 0, Math.PI * 2);
-      targetCtx.strokeStyle = '#E6C567'; targetCtx.lineWidth = 2.5; targetCtx.setLineDash([5, 4]); targetCtx.stroke(); targetCtx.setLineDash([]);
-    }
     const img = stickerImgCache[st.id];
+    let dw = sz, dh = sz;
     if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
       const aspect = img.naturalWidth / img.naturalHeight;
-      let dw = sz, dh = sz;
       if (aspect >= 1) dh = sz / aspect;
       else dw = sz * aspect;
       targetCtx.drawImage(img, px - dw / 2, py - dh / 2, dw, dh);
     }
+    if (showSelection && st.uid === selectedStickerUid) {
+      const bw = Math.max(46, dw + 14), bh = Math.max(46, dh + 14);
+      const bx = px - bw / 2, by = py - bh / 2;
+      targetCtx.save();
+      targetCtx.strokeStyle = '#E6C567';
+      targetCtx.lineWidth = 2.4;
+      targetCtx.setLineDash([5, 4]);
+      targetCtx.strokeRect(bx, by, bw, bh);
+      targetCtx.setLineDash([]);
+
+      const br = Math.max(11, Math.min(15, w * 0.024));
+      const drawBadge = (cx, cy, bg, sym) => {
+        targetCtx.beginPath(); targetCtx.arc(cx, cy, br, 0, Math.PI * 2);
+        targetCtx.fillStyle = bg; targetCtx.fill();
+        targetCtx.strokeStyle = '#FFFFFF'; targetCtx.lineWidth = 2; targetCtx.stroke();
+        targetCtx.fillStyle = '#FFFFFF'; targetCtx.font = `bold ${Math.round(br * 1.25)}px system-ui, sans-serif`;
+        targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+        targetCtx.fillText(sym, cx, cy + 0.5);
+      };
+      // Top-right: Delete (×)
+      drawBadge(bx + bw, by, '#C96F5E', '×');
+      // Bottom-left: Shrink (−)
+      drawBadge(bx, by + bh, '#5D90B5', '−');
+      // Bottom-right: Enlarge / Drag resize (+)
+      drawBadge(bx + bw, by + bh, '#5B8C68', '+');
+      targetCtx.restore();
+    }
   });
+}
+
+function getStickerBoxMetrics(st, w, h) {
+  const px = st.x * w, py = st.y * h, sz = st.size * (w / 520);
+  const img = stickerImgCache[st.id];
+  let dw = sz, dh = sz;
+  if (img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0) {
+    const aspect = img.naturalWidth / img.naturalHeight;
+    if (aspect >= 1) dh = sz / aspect;
+    else dw = sz * aspect;
+  }
+  const bw = Math.max(46, dw + 14), bh = Math.max(46, dh + 14);
+  const br = Math.max(11, Math.min(15, w * 0.024));
+  return { px, py, bx: px - bw / 2, by: py - bh / 2, bw, bh, br };
+}
+
+function findStickerControlAt(nx, ny) {
+  const st = galStickers.find(s => s.uid === selectedStickerUid);
+  if (!st) return null;
+  const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
+  const cx = nx * w, cy = ny * h;
+  const m = getStickerBoxMetrics(st, w, h);
+  const hitR = m.br + 10;
+  if (Math.hypot(cx - (m.bx + m.bw), cy - m.by) <= hitR) return { action: 'delete', st };
+  if (Math.hypot(cx - m.bx, cy - (m.by + m.bh)) <= hitR) return { action: 'shrink', st };
+  if (Math.hypot(cx - (m.bx + m.bw), cy - (m.by + m.bh)) <= hitR) return { action: 'resize', st };
+  return null;
 }
 
 function findStickerAt(nx, ny) {
   const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
   for (let i = galStickers.length - 1; i >= 0; i--) {
     const st = galStickers[i];
-    if (Math.hypot((st.x - nx) * w, (st.y - ny) * h) <= (st.size * (w / 520)) * 0.55) return st;
+    if (Math.hypot((st.x - nx) * w, (st.y - ny) * h) <= (st.size * (w / 520)) * 0.56) return st;
   }
   return null;
 }
+
 function updateSelectedStickerUI() {
-  const bar = document.getElementById('selected-sticker-bar'), st = galStickers.find(s => s.uid === selectedStickerUid);
-  if (!st) { bar.classList.add('hidden'); return; }
-  const m = STICKERS.find(x => x.id === st.id); bar.classList.remove('hidden');
-  document.getElementById('sel-sticker-name').textContent = m ? `Stiker: ${m.label}` : 'Stiker dipilih';
+  const bar = document.getElementById('selected-sticker-bar');
+  if (bar) bar.classList.add('hidden');
 }
+
+const galPtrs = new Map();
+let galPinchState = null;
+let galResizingState = null;
+
 galaxyCanvas.addEventListener('pointerdown', e => {
   ensureCanvasSize(galaxyCanvas, gCtx); try { galaxyCanvas.setPointerCapture(e.pointerId); } catch (_) {}
-  const pt = getNormPt(galaxyCanvas, e), hit = findStickerAt(pt.x, pt.y);
+  galPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+  // 2-finger pinch-to-zoom on smartphone/tablet for selected sticker
+  if (galPtrs.size === 2 && selectedStickerUid !== null) {
+    const st = galStickers.find(s => s.uid === selectedStickerUid);
+    if (st) {
+      const [p1, p2] = Array.from(galPtrs.values());
+      galPinchState = { uid: st.uid, dist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)), startSize: st.size };
+      galDraggingSticker = null; galResizingState = null; galDrawing = false;
+      return;
+    }
+  }
+
+  const pt = getNormPt(galaxyCanvas, e);
+  // Check direct on-object handles first regardless of tool!
+  const ctrl = findStickerControlAt(pt.x, pt.y);
+  if (ctrl) {
+    if (ctrl.action === 'delete') {
+      galStickers = galStickers.filter(s => s.uid !== ctrl.st.uid);
+      selectedStickerUid = null; updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); return;
+    }
+    if (ctrl.action === 'shrink') {
+      ctrl.st.size = Math.max(36, ctrl.st.size - 16);
+      drawGalaxyCanvas(); sfx.pop(); return;
+    }
+    if (ctrl.action === 'resize') {
+      const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
+      const dist = Math.max(12, Math.hypot((pt.x - ctrl.st.x) * w, (pt.y - ctrl.st.y) * h));
+      galResizingState = { uid: ctrl.st.uid, startDist: dist, startSize: ctrl.st.size, moved: false };
+      return;
+    }
+  }
+
+  const hit = findStickerAt(pt.x, pt.y);
   if (galTool === 'move') {
     if (hit) {
       selectedStickerUid = hit.uid; galDraggingSticker = hit;
@@ -154,15 +241,61 @@ galaxyCanvas.addEventListener('pointerdown', e => {
   galCurrentStroke = { color: galColor, size: 0.018, skill: activeBrushSkill, pts: [pt, pt] };
   galStrokes.push(galCurrentStroke); drawGalaxyCanvas();
 });
+
 galaxyCanvas.addEventListener('pointermove', e => {
+  if (galPtrs.has(e.pointerId)) galPtrs.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (galPinchState && galPtrs.size >= 2) {
+    const st = galStickers.find(s => s.uid === galPinchState.uid);
+    if (st) {
+      const [p1, p2] = Array.from(galPtrs.values());
+      const dist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+      st.size = Math.max(36, Math.min(200, galPinchState.startSize * (dist / galPinchState.dist)));
+      drawGalaxyCanvas();
+    }
+    return;
+  }
   const pt = getNormPt(galaxyCanvas, e);
+  if (galResizingState) {
+    const st = galStickers.find(s => s.uid === galResizingState.uid);
+    if (st) {
+      const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
+      const dist = Math.max(12, Math.hypot((pt.x - st.x) * w, (pt.y - st.y) * h));
+      if (Math.abs(dist - galResizingState.startDist) > 4) galResizingState.moved = true;
+      st.size = Math.max(36, Math.min(200, galResizingState.startSize * (dist / galResizingState.startDist)));
+      drawGalaxyCanvas();
+    }
+    return;
+  }
   if (galDraggingSticker) { galDraggingSticker.x = pt.x; galDraggingSticker.y = pt.y; drawGalaxyCanvas(); return; }
   if (galTool === 'erase' && e.buttons > 0) { galStrokes = galStrokes.filter(st => !st.pts.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < 0.045)); drawGalaxyCanvas(); return; }
   if (!galDrawing || !galCurrentStroke) return;
   galCurrentStroke.pts.push(pt); drawGalaxyCanvas();
 });
-galaxyCanvas.addEventListener('pointerup', () => { galDrawing = false; galCurrentStroke = null; galDraggingSticker = null; });
-galaxyCanvas.addEventListener('pointercancel', () => { galDrawing = false; galCurrentStroke = null; galDraggingSticker = null; });
+
+function _endGalPointer(e) {
+  if (e) galPtrs.delete(e.pointerId);
+  if (galResizingState) {
+    if (!galResizingState.moved) {
+      const st = galStickers.find(s => s.uid === galResizingState.uid);
+      if (st) { st.size = Math.min(200, st.size + 16); sfx.pop(); drawGalaxyCanvas(); }
+    }
+    galResizingState = null;
+  }
+  if (galPtrs.size < 2) galPinchState = null;
+  galDrawing = false; galCurrentStroke = null; galDraggingSticker = null;
+}
+galaxyCanvas.addEventListener('pointerup', _endGalPointer);
+galaxyCanvas.addEventListener('pointercancel', _endGalPointer);
+
+// Mouse wheel zoom on PC for selected sticker
+galaxyCanvas.addEventListener('wheel', e => {
+  const st = galStickers.find(s => s.uid === selectedStickerUid);
+  if (!st) return;
+  e.preventDefault();
+  const delta = e.deltaY < 0 ? 10 : -10;
+  st.size = Math.max(36, Math.min(200, st.size + delta));
+  drawGalaxyCanvas();
+}, { passive: false });
 
 function setGalTool(t) {
   galTool = t;
@@ -200,7 +333,7 @@ function renderStickers() {
         }
         return;
       }
-      const placed = { uid: nextStickerUid++, id: st.id, x: 0.24 + Math.random() * 0.52, y: 0.24 + Math.random() * 0.50, size: 74 };
+      const placed = { uid: nextStickerUid++, id: st.id, x: 0.24 + Math.random() * 0.52, y: 0.24 + Math.random() * 0.50, size: 78 };
       galStickers.push(placed); selectedStickerUid = placed.uid; setGalTool('move');
       updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); speak(st.spoken);
     });
@@ -214,9 +347,10 @@ document.getElementById('gal-tool-move').addEventListener('click', () => { sfx.p
 document.getElementById('gal-tool-erase').addEventListener('click', () => { sfx.pop(); setGalTool('erase'); });
 document.getElementById('gal-undo-btn').addEventListener('click', () => { if (galStrokes.length) galStrokes.pop(); else if (galStickers.length) galStickers.pop(); sfx.pop(); drawGalaxyCanvas(); });
 document.getElementById('gal-clear-btn').addEventListener('click', () => { galStrokes = []; galStickers = []; selectedStickerUid = null; updateSelectedStickerUI(); sfx.pop(); drawGalaxyCanvas(); });
-document.getElementById('sel-sticker-smaller').addEventListener('click', () => { const s = galStickers.find(x => x.uid === selectedStickerUid); if (s) { s.size = Math.max(40, s.size - 14); drawGalaxyCanvas(); sfx.pop(); } });
-document.getElementById('sel-sticker-bigger').addEventListener('click', () => { const s = galStickers.find(x => x.uid === selectedStickerUid); if (s) { s.size = Math.min(130, s.size + 14); drawGalaxyCanvas(); sfx.pop(); } });
-document.getElementById('sel-sticker-delete').addEventListener('click', () => { galStickers = galStickers.filter(x => x.uid !== selectedStickerUid); selectedStickerUid = null; updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); });
+['sel-sticker-smaller', 'sel-sticker-bigger', 'sel-sticker-delete'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
+});
 document.getElementById('gal-save-btn').addEventListener('click', () => {
   const out = document.createElement('canvas'); out.width = 960; out.height = 720; const octx = out.getContext('2d');
   drawGalaxyCanvas(octx, 960, 720, false);

@@ -146,3 +146,92 @@ renderGarasi();
 renderAchievements();
 if (typeof renderArcadeHub === 'function') renderArcadeHub();
 switchTab('peta');
+
+// =========================================================================
+// PLAYTIME TIMER (Persisted in localStorage, controllable in Pojok Orang Tua)
+// =========================================================================
+const TIMER_KEY = 'antariksa_play_timer_v1';
+let playTimerState = { limitMins: 0, endAt: 0, alerted: false };
+try {
+  const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
+  if (saved && typeof saved === 'object') playTimerState = { ...playTimerState, ...saved };
+} catch (_) {}
+
+function savePlayTimer() {
+  try { localStorage.setItem(TIMER_KEY, JSON.stringify(playTimerState)); } catch (_) {}
+}
+
+function fmtMMSS(sec) {
+  const s = Math.max(0, Math.ceil(sec));
+  const m = Math.floor(s / 60);
+  const r = s % 60;
+  return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+
+function setPlayTimerMinutes(mins) {
+  const m = Number(mins) || 0;
+  playTimerState.limitMins = m;
+  playTimerState.alerted = false;
+  playTimerState.endAt = m > 0 ? Date.now() + m * 60000 : 0;
+  savePlayTimer();
+  const modal = document.getElementById('break-timer-modal');
+  if (modal) modal.classList.add('hidden');
+  tickPlayTimer();
+}
+
+function tickPlayTimer() {
+  const pill = document.getElementById('hdr-timer-pill');
+  const txt = document.getElementById('hdr-timer-text');
+  const statusEl = document.getElementById('parent-timer-status');
+  const modal = document.getElementById('break-timer-modal');
+
+  document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+    const active = Number(btn.dataset.tmins) === Number(playTimerState.limitMins);
+    btn.style.background = active ? 'rgba(93, 144, 181, 0.24)' : 'transparent';
+    btn.style.borderColor = active ? '#5D90B5' : '';
+  });
+
+  if (!playTimerState.limitMins || !playTimerState.endAt) {
+    if (pill) pill.classList.add('hidden');
+    if (statusEl) statusEl.textContent = 'Mati';
+    return;
+  }
+
+  const remainSec = (playTimerState.endAt - Date.now()) / 1000;
+  if (remainSec > 0) {
+    const label = fmtMMSS(remainSec);
+    if (pill) {
+      pill.classList.remove('hidden');
+      pill.style.background = remainSec <= 60 ? 'rgba(201, 111, 94, 0.25)' : 'rgba(111, 163, 199, 0.20)';
+    }
+    if (txt) txt.textContent = label;
+    if (statusEl) statusEl.textContent = `Sisa ${label}`;
+  } else {
+    if (pill) { pill.classList.remove('hidden'); pill.style.background = 'rgba(201, 111, 94, 0.30)'; }
+    if (txt) txt.textContent = '00:00';
+    if (statusEl) statusEl.textContent = 'Waktu habis!';
+    if (!playTimerState.alerted) {
+      playTimerState.alerted = true;
+      savePlayTimer();
+      if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
+      if (typeof speak === 'function') speak('Waktunya istirahat dulu ya, Astronot hebat!');
+    }
+    if (modal) modal.classList.remove('hidden');
+  }
+}
+
+document.querySelectorAll('.timer-preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    setPlayTimerMinutes(Number(btn.dataset.tmins));
+    if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
+  });
+});
+const hdrTimerPill = document.getElementById('hdr-timer-pill');
+if (hdrTimerPill) hdrTimerPill.addEventListener('click', () => openParentModal(false));
+const breakAdd10 = document.getElementById('break-add-10-btn');
+if (breakAdd10) breakAdd10.addEventListener('click', () => { setPlayTimerMinutes(10); if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop(); });
+const breakTurnOff = document.getElementById('break-turnoff-btn');
+if (breakTurnOff) breakTurnOff.addEventListener('click', () => { setPlayTimerMinutes(0); if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop(); });
+
+tickPlayTimer();
+setInterval(tickPlayTimer, 1000);
