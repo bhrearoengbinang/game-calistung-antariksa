@@ -83,110 +83,128 @@ let planetAnimTime = 0, launchPhase = 'idle', launchProgress = 0;
 function resizePlanetCanvas() { ensureCanvasSize(planetCanvas, pCtx); }
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizePlanetCanvas()).observe(planetCanvas);
 
+const _sceneImgCache = {};
+function _sceneImg(name) {
+  if (_sceneImgCache[name]) return _sceneImgCache[name];
+  const img = new Image();
+  img.src = `./assets/stickers/${name}.png`;
+  _sceneImgCache[name] = img;
+  return img;
+}
+function _drawSceneSprite(ctx, name, cx, cy, sz, alpha = 1, bob = 0) {
+  const img = _sceneImg(name);
+  if (!img.complete || !img.naturalWidth) return;
+  const aspect = img.naturalWidth / img.naturalHeight;
+  const dw = aspect >= 1 ? sz : sz * aspect;
+  const dh = aspect >= 1 ? sz / aspect : sz;
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.drawImage(img, cx - dw / 2, cy - dh / 2 + bob, dw, dh);
+  ctx.restore();
+}
+[
+  'seamonster','jelly','submarine','octopus','mars','rover','ufo','fighter',
+  'crystal','aurora','candyplanet','rainbow','snowflake','penguin','unicorn',
+  'mushroom','flyplant','tiger_space','planet','moon','sparkle','shootingstar',
+  'rainbowplanet','goldplanet','nebula','star_smile'
+].forEach(_sceneImg);
+
 function drawPlanetScene(dt) {
   const dims = ensureCanvasSize(planetCanvas, pCtx);
   if (!dims) return;
   const { w, h } = dims;
   planetAnimTime += dt;
   const t = planetAnimTime, planet = PLANETS[state.planetIdx % PLANETS.length];
+  const sp = Math.min(w, h);
 
   if (planet.id === 'jungle') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#78A8C2'); sky.addColorStop(0.65, '#C8DEC4'); sky.addColorStop(1, '#587E5E');
+    sky.addColorStop(0, '#6F9FBD'); sky.addColorStop(0.62, '#C8E0C2'); sky.addColorStop(1, '#4C7452');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = 'rgba(255,252,245,0.65)';
-    for (let i = 0; i < 3; i++) {
-      const cx = ((t * (12 + i * 5) + i * 130) % (w + 90)) - 45, cy = h * (0.14 + i * 0.08);
-      pCtx.beginPath(); pCtx.arc(cx, cy, 16, 0, Math.PI * 2); pCtx.arc(cx + 15, cy - 4, 19, 0, Math.PI * 2); pCtx.arc(cx + 31, cy, 14, 0, Math.PI * 2); pCtx.fill();
-    }
-    pCtx.fillStyle = '#6D9477';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.68); pCtx.quadraticCurveTo(w * 0.28, h * 0.48, w * 0.55, h * 0.65); pCtx.quadraticCurveTo(w * 0.82, h * 0.50, w, h * 0.66); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    [{ x: 0.12, h: 0.34, col: '#446B4D' }, { x: 0.24, h: 0.26, col: '#55805E' }, { x: 0.80, h: 0.28, col: '#55805E' }, { x: 0.90, h: 0.35, col: '#3F6347' }].forEach((tr, i) => {
-      const sway = Math.sin(t * 1.8 + i) * 5, tx = w * tr.x, by = h * 0.84, ty = by - h * tr.h;
-      pCtx.strokeStyle = '#6E5544'; pCtx.lineWidth = 7;
-      pCtx.beginPath(); pCtx.moveTo(tx, by); pCtx.quadraticCurveTo(tx + sway * 0.4, (by + ty) / 2, tx + sway, ty); pCtx.stroke();
-      pCtx.fillStyle = tr.col;
-      pCtx.beginPath(); pCtx.arc(tx + sway, ty, 24, 0, Math.PI * 2); pCtx.arc(tx + sway - 16, ty + 10, 17, 0, Math.PI * 2); pCtx.arc(tx + sway + 16, ty + 10, 17, 0, Math.PI * 2); pCtx.fill();
-    });
-    pCtx.fillStyle = '#4B7253';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.83); pCtx.quadraticCurveTo(w * 0.5, h * 0.77, w, h * 0.83); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = '#5F8B69';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.72); pCtx.quadraticCurveTo(w * 0.28, h * 0.56, w * 0.55, h * 0.70); pCtx.quadraticCurveTo(w * 0.82, h * 0.56, w, h * 0.70); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = '#446B4C';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'moon', w * 0.16, h * 0.18, sp * 0.18, 0.85, Math.sin(t * 0.8) * 3);
+    _drawSceneSprite(pCtx, 'flyplant', w * 0.82, h * 0.34, sp * 0.20, 0.96, Math.sin(t * 2.4) * 7);
+    _drawSceneSprite(pCtx, 'mushroom', w * 0.16, h * 0.74, sp * 0.24, 0.96, 0);
+    _drawSceneSprite(pCtx, 'tiger_space', w * 0.84, h * 0.75, sp * 0.23, 0.95, Math.sin(t * 1.8) * 2);
     for (let i = 0; i < 6; i++) {
-      const fx = w * (0.1 + ((i * 19) % 80) / 100) + Math.sin(t * 2 + i) * 14, fy = h * (0.45 + (i % 3) * 0.14) + Math.cos(t * 2.5 + i) * 10;
+      const fx = w * (0.12 + ((i * 19) % 76) / 100) + Math.sin(t * 2 + i) * 14, fy = h * (0.42 + (i % 3) * 0.14) + Math.cos(t * 2.5 + i) * 9;
       pCtx.fillStyle = `rgba(246, 224, 130, ${0.45 + 0.5 * Math.sin(t * 4 + i)})`;
-      pCtx.beginPath(); pCtx.arc(fx, fy, 3.2, 0, Math.PI * 2); pCtx.fill();
+      pCtx.beginPath(); pCtx.arc(fx, fy, 3, 0, Math.PI * 2); pCtx.fill();
     }
   } else if (planet.id === 'ocean') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#557B9C'); sky.addColorStop(0.55, '#99BCCF'); sky.addColorStop(0.56, '#437391'); sky.addColorStop(1, '#284E68');
+    sky.addColorStop(0, '#4E7599'); sky.addColorStop(0.54, '#92B8CE'); sky.addColorStop(0.56, '#3B6A88'); sky.addColorStop(1, '#20425A');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    const mx = w * 0.22 + Math.sin(t * 0.9) * 14, my = h * 0.65 + Math.sin(t * 2.4) * 5;
-    pCtx.fillStyle = '#5E998E'; pCtx.strokeStyle = '#263C42'; pCtx.lineWidth = 2.2;
-    pCtx.beginPath(); pCtx.arc(mx - 22, my + 4, 11, Math.PI, 0); pCtx.fill(); pCtx.stroke();
-    pCtx.beginPath(); pCtx.arc(mx - 4, my + 2, 13, Math.PI, 0); pCtx.fill(); pCtx.stroke();
-    pCtx.beginPath(); pCtx.moveTo(mx + 8, my + 6); pCtx.quadraticCurveTo(mx + 14, my - 24, mx + 24, my - 20);
-    pCtx.arc(mx + 24, my - 18, 9, -Math.PI / 2, Math.PI * 0.7); pCtx.quadraticCurveTo(mx + 18, my - 8, mx + 16, my + 6); pCtx.fill(); pCtx.stroke();
-    for (let k = 0; k < 2; k++) {
-      const kx = w * (0.78 + k * 0.10), ky = h * 0.70, wag = Math.sin(t * 3 + k * 1.4) * 10;
-      pCtx.strokeStyle = '#9B89B3'; pCtx.lineWidth = 8; pCtx.lineCap = 'round';
-      pCtx.beginPath(); pCtx.moveTo(kx, ky + 14); pCtx.quadraticCurveTo(kx + wag, ky - 8, kx - wag * 0.6, ky - 26); pCtx.stroke();
-    }
+    _drawSceneSprite(pCtx, 'planet', w * 0.82, h * 0.20, sp * 0.22, 0.78, Math.sin(t * 0.9) * 3);
+    _drawSceneSprite(pCtx, 'seamonster', w * 0.20, h * 0.58, sp * 0.28, 0.96, Math.sin(t * 2.0) * 5);
+    _drawSceneSprite(pCtx, 'octopus', w * 0.83, h * 0.57, sp * 0.25, 0.94, Math.sin(t * 1.7 + 1) * 6);
+    _drawSceneSprite(pCtx, 'jelly', w * 0.18, h * 0.30, sp * 0.16, 0.88, Math.sin(t * 2.2) * 8);
     for (let row = 0; row < 3; row++) {
-      const wy = h * (0.60 + row * 0.11);
-      pCtx.fillStyle = row === 0 ? 'rgba(75,127,158,0.65)' : row === 1 ? 'rgba(54,102,133,0.72)' : 'rgba(38,76,104,0.85)';
+      const wy = h * (0.64 + row * 0.10);
+      pCtx.fillStyle = row === 0 ? 'rgba(65,117,150,0.52)' : row === 1 ? 'rgba(46,94,126,0.68)' : 'rgba(32,66,90,0.82)';
       pCtx.beginPath(); pCtx.moveTo(0, h);
-      for (let x = 0; x <= w; x += 12) pCtx.lineTo(x, wy + Math.sin(x * 0.04 + t * (2.2 + row * 0.6) + row) * 5);
+      for (let x = 0; x <= w; x += 12) pCtx.lineTo(x, wy + Math.sin(x * 0.04 + t * (2.2 + row * 0.6) + row) * 4.5);
       pCtx.lineTo(w, h); pCtx.closePath(); pCtx.fill();
     }
-    pCtx.fillStyle = '#D4CFC3'; pCtx.strokeStyle = '#2F3746'; pCtx.lineWidth = 2.4;
-    pCtx.beginPath(); pCtx.roundRect(w * 0.34, h * 0.82 + Math.sin(t * 2.5) * 2, w * 0.32, 14, 6); pCtx.fill(); pCtx.stroke();
+    _drawSceneSprite(pCtx, 'submarine', w * 0.79, h * 0.82, sp * 0.22, 0.96, Math.sin(t * 2.6) * 3);
+    pCtx.fillStyle = '#D4CFC3'; pCtx.strokeStyle = '#2F3746'; pCtx.lineWidth = 2.2;
+    pCtx.beginPath(); pCtx.roundRect(w * 0.34, h * 0.82 + Math.sin(t * 2.5) * 2, w * 0.32, 13, 6); pCtx.fill(); pCtx.stroke();
   } else if (planet.id === 'mars') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#6B484B'); sky.addColorStop(0.55, '#D49A7A'); sky.addColorStop(1, '#B36451');
+    sky.addColorStop(0, '#623F44'); sky.addColorStop(0.55, '#D49A7A'); sky.addColorStop(1, '#AC5E4B');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = '#EFE3D0'; pCtx.beginPath(); pCtx.arc(w * 0.24 + Math.sin(t * 0.5) * 8, h * 0.18, 12, 0, Math.PI * 2); pCtx.fill();
-    pCtx.fillStyle = '#A85745';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.68); pCtx.lineTo(w * 0.14, h * 0.52); pCtx.lineTo(w * 0.32, h * 0.52); pCtx.lineTo(w * 0.42, h * 0.68);
-    pCtx.lineTo(w * 0.66, h * 0.68); pCtx.lineTo(w * 0.74, h * 0.48); pCtx.lineTo(w * 0.90, h * 0.48); pCtx.lineTo(w, h * 0.65); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    pCtx.fillStyle = '#C6745D';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.78); pCtx.quadraticCurveTo(w * 0.5, h * 0.73, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
-    pCtx.strokeStyle = 'rgba(245, 214, 185, 0.38)'; pCtx.lineWidth = 2;
-    for (let i = 0; i < 6; i++) { const dx = ((t * (55 + i * 12) + i * 70) % (w + 80)) - 40; pCtx.beginPath(); pCtx.moveTo(dx, h * (0.38 + i * 0.09)); pCtx.lineTo(dx + 32, h * (0.38 + i * 0.09) - 3); pCtx.stroke(); }
+    pCtx.fillStyle = '#A05040';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.72); pCtx.quadraticCurveTo(w * 0.25, h * 0.56, w * 0.50, h * 0.70); pCtx.quadraticCurveTo(w * 0.78, h * 0.54, w, h * 0.68); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = '#C4725A';
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.5, h * 0.74, w, h * 0.80); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'mars', w * 0.17, h * 0.20, sp * 0.20, 0.85, Math.sin(t * 0.7) * 3);
+    _drawSceneSprite(pCtx, 'shootingstar', w * 0.80, h * 0.20, sp * 0.22, 0.9, Math.sin(t * 1.4) * 5);
+    _drawSceneSprite(pCtx, 'rover', w * 0.20, h * 0.74, sp * 0.24, 0.98, 0);
+    _drawSceneSprite(pCtx, 'flag', w * 0.82, h * 0.72, sp * 0.22, 0.96, 0);
   } else if (planet.id === 'war') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#171C2B'); sky.addColorStop(0.7, '#2A2F47'); sky.addColorStop(1, '#3E3342');
+    sky.addColorStop(0, '#161B2B'); sky.addColorStop(0.7, '#282E46'); sky.addColorStop(1, '#3D3244');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = 'rgba(255,250,230,0.7)';
-    for (let i = 0; i < 22; i++) { pCtx.beginPath(); pCtx.arc(((i * 43 + 11) % 96) / 100 * w, ((i * 29 + 7) % 68) / 100 * h, 1.4, 0, Math.PI * 2); pCtx.fill(); }
-    const l1 = ((t * 220) % (w + 80)) - 40, l2 = w - (((t * 200 + 110) % (w + 80)) - 40);
-    pCtx.strokeStyle = '#E07A68'; pCtx.lineWidth = 3; pCtx.beginPath(); pCtx.moveTo(l1, h * 0.25); pCtx.lineTo(l1 + 26, h * 0.29); pCtx.stroke();
-    pCtx.strokeStyle = '#7CC4E0'; pCtx.beginPath(); pCtx.moveTo(l2, h * 0.36); pCtx.lineTo(l2 - 26, h * 0.32); pCtx.stroke();
-    pCtx.fillStyle = '#4A4454'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.lineTo(w * 0.22, h * 0.75); pCtx.lineTo(w * 0.78, h * 0.76); pCtx.lineTo(w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.fillStyle = 'rgba(255,250,230,0.72)';
+    for (let i = 0; i < 22; i++) { pCtx.beginPath(); pCtx.arc(((i * 43 + 11) % 96) / 100 * w, ((i * 29 + 7) % 68) / 100 * h, 1.3, 0, Math.PI * 2); pCtx.fill(); }
+    pCtx.fillStyle = '#4A4454'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'ufo', w * 0.20, h * 0.26, sp * 0.24, 0.96, Math.sin(t * 2.1) * 7);
+    _drawSceneSprite(pCtx, 'fighter', w * 0.82, h * 0.28, sp * 0.24, 0.96, Math.cos(t * 1.9) * 6);
+    _drawSceneSprite(pCtx, 'station', w * 0.18, h * 0.68, sp * 0.24, 0.92, Math.sin(t * 1.3) * 4);
+    _drawSceneSprite(pCtx, 'laser', w * 0.82, h * 0.68, sp * 0.20, 0.92, Math.sin(t * 3.2) * 3);
   } else if (planet.id === 'crystal') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#222B45'); sky.addColorStop(0.6, '#3C5473'); sky.addColorStop(1, '#585175');
+    sky.addColorStop(0, '#1E2740'); sky.addColorStop(0.6, '#395270'); sky.addColorStop(1, '#544B73');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    for (let a = 0; a < 2; a++) {
-      pCtx.strokeStyle = a === 0 ? 'rgba(126, 200, 168, 0.35)' : 'rgba(176, 150, 218, 0.32)'; pCtx.lineWidth = 22; pCtx.lineCap = 'round';
-      pCtx.beginPath(); for (let x = 0; x <= w; x += 14) { const y = h * (0.20 + a * 0.12) + Math.sin(x * 0.025 + t * 1.4 + a) * 14; if (x === 0) pCtx.moveTo(x, y); else pCtx.lineTo(x, y); } pCtx.stroke();
-    }
-    pCtx.fillStyle = '#4B446B'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'aurora', w * 0.50, h * 0.22, sp * 0.62, 0.72, Math.sin(t * 1.2) * 4);
+    pCtx.fillStyle = '#453F66'; pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.5, h * 0.76, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'crystal', w * 0.18, h * 0.70, sp * 0.28, 0.98, 0);
+    _drawSceneSprite(pCtx, 'crystal', w * 0.82, h * 0.70, sp * 0.26, 0.98, 0);
+    _drawSceneSprite(pCtx, 'sparkle', w * 0.18, h * 0.24, sp * 0.14, 0.9, Math.sin(t * 2.8) * 5);
+    _drawSceneSprite(pCtx, 'sparkle', w * 0.82, h * 0.28, sp * 0.12, 0.9, Math.cos(t * 2.4) * 5);
   } else if (planet.id === 'candy') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#F4C2D0'); sky.addColorStop(0.6, '#FCE4EC'); sky.addColorStop(1, '#E89EB4');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    pCtx.fillStyle = 'rgba(255,250,245,0.78)';
-    for (let i = 0; i < 3; i++) {
-      const cx = ((t * (10 + i * 4) + i * 110) % (w + 90)) - 45, cy = h * (0.18 + i * 0.10);
-      pCtx.beginPath(); pCtx.arc(cx, cy, 18, 0, Math.PI * 2); pCtx.arc(cx + 16, cy - 5, 22, 0, Math.PI * 2); pCtx.arc(cx + 34, cy, 15, 0, Math.PI * 2); pCtx.fill();
-    }
     pCtx.fillStyle = '#D995A5';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.28, h * 0.68, w * 0.55, h * 0.78); pCtx.quadraticCurveTo(w * 0.80, h * 0.66, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.28, h * 0.69, w * 0.55, h * 0.78); pCtx.quadraticCurveTo(w * 0.80, h * 0.67, w, h * 0.79); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'candyplanet', w * 0.18, h * 0.22, sp * 0.24, 0.94, Math.sin(t * 1.4) * 4);
+    _drawSceneSprite(pCtx, 'rainbowplanet', w * 0.82, h * 0.24, sp * 0.25, 0.95, Math.cos(t * 1.2) * 4);
+    _drawSceneSprite(pCtx, 'unicorn', w * 0.20, h * 0.72, sp * 0.26, 0.96, Math.sin(t * 1.9) * 3);
+    _drawSceneSprite(pCtx, 'star_smile', w * 0.82, h * 0.72, sp * 0.22, 0.96, Math.sin(t * 2.3) * 4);
   } else if (planet.id === 'ice') {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
-    sky.addColorStop(0, '#4E7A9B'); sky.addColorStop(0.6, '#A8D2EB'); sky.addColorStop(1, '#DCEEF8');
+    sky.addColorStop(0, '#4A7596'); sky.addColorStop(0.6, '#A8D2EB'); sky.addColorStop(1, '#DCEEF8');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
     pCtx.fillStyle = '#99CBE8';
-    pCtx.beginPath(); pCtx.moveTo(0, h * 0.78); pCtx.lineTo(w * 0.22, h * 0.56); pCtx.lineTo(w * 0.42, h * 0.78); pCtx.lineTo(w * 0.68, h * 0.52); pCtx.lineTo(w * 0.88, h * 0.78); pCtx.lineTo(w, h * 0.74); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    pCtx.beginPath(); pCtx.moveTo(0, h * 0.80); pCtx.quadraticCurveTo(w * 0.25, h * 0.64, w * 0.50, h * 0.78); pCtx.quadraticCurveTo(w * 0.78, h * 0.62, w, h * 0.76); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'snowflake', w * 0.17, h * 0.24, sp * 0.20, 0.90, Math.sin(t * 1.5) * 6);
+    _drawSceneSprite(pCtx, 'snowflake', w * 0.83, h * 0.26, sp * 0.18, 0.88, Math.cos(t * 1.3) * 6);
+    _drawSceneSprite(pCtx, 'penguin', w * 0.20, h * 0.72, sp * 0.26, 0.98, Math.sin(t * 2.1) * 2);
+    _drawSceneSprite(pCtx, 'crystal', w * 0.82, h * 0.72, sp * 0.24, 0.94, 0);
     pCtx.fillStyle = '#F7FBFE';
     for (let i = 0; i < 14; i++) {
       const sx = ((i * 39 + t * 18) % (w + 20)) - 10, sy = ((i * 51 + t * (28 + (i % 3) * 8)) % (h * 0.85));
@@ -196,13 +214,12 @@ function drawPlanetScene(dt) {
     const sky = pCtx.createLinearGradient(0, 0, 0, h);
     sky.addColorStop(0, '#8BA9D0'); sky.addColorStop(0.6, '#EFEAE1'); sky.addColorStop(1, '#E6D6E8');
     pCtx.fillStyle = sky; pCtx.fillRect(0, 0, w, h);
-    const cols = ['#D97766', '#E6C567', '#7EA886', '#6FA3C7', '#9B89B3'];
-    cols.forEach((c, ci) => {
-      pCtx.strokeStyle = c; pCtx.lineWidth = 7; pCtx.lineCap = 'round';
-      pCtx.beginPath(); pCtx.arc(w * 0.5, h * 0.82, h * (0.48 - ci * 0.045), Math.PI, 0); pCtx.stroke();
-    });
-    pCtx.fillStyle = 'rgba(255,254,250,0.9)';
+    _drawSceneSprite(pCtx, 'rainbow', w * 0.50, h * 0.34, sp * 0.62, 0.92, Math.sin(t * 1.1) * 3);
+    pCtx.fillStyle = 'rgba(255,254,250,0.92)';
     pCtx.beginPath(); pCtx.moveTo(0, h * 0.82); pCtx.quadraticCurveTo(w * 0.25, h * 0.72, w * 0.5, h * 0.80); pCtx.quadraticCurveTo(w * 0.75, h * 0.72, w, h * 0.82); pCtx.lineTo(w, h); pCtx.lineTo(0, h); pCtx.closePath(); pCtx.fill();
+    _drawSceneSprite(pCtx, 'unicorn', w * 0.19, h * 0.72, sp * 0.25, 0.96, Math.sin(t * 1.8) * 3);
+    _drawSceneSprite(pCtx, 'nebula', w * 0.82, h * 0.22, sp * 0.24, 0.92, Math.cos(t * 1.2) * 4);
+    _drawSceneSprite(pCtx, 'goldplanet', w * 0.82, h * 0.72, sp * 0.23, 0.96, Math.sin(t * 1.6) * 3);
   }
 
   const fuel = Math.min(5, state.mathFuel);
@@ -428,6 +445,8 @@ function renderMathChoices() {
 }
 function handleMathAnswer(num, btn) {
   if (mathSolved) return;
+  if (typeof stopNumAudio === 'function') stopNumAudio();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   const fb = document.getElementById('math-feedback');
   if (num === mathProblem.answer) {
     mathSolved = true; btn.style.borderColor = '#5B8C68'; btn.style.background = 'rgba(126,168,134,0.28)';

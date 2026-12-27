@@ -351,9 +351,48 @@ document.getElementById('gal-save-btn').addEventListener('click', () => {
   sfx.success(); showToast('Karya Galaksiku berhasil disimpan! 🌌');
 });
 
-const STORY_WHO = [{ label: '🧑‍🚀 As-tro-not', plain: 'Astronot' }, { label: '🐱 Ku-cing As-tro-not', plain: 'Kucing Astronot' }, { label: '🤖 Ro-bot Mi-ni', plain: 'Robot Mini' }, { label: '👾 A-li-en Ra-mah', plain: 'Alien Ramah' }, { label: '🐉 Na-ga Ang-ka-sa', plain: 'Naga Angkasa' }];
-const STORY_WHERE = [{ label: '🌿 Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' }, { label: '🌊 Da-nau Mon-ster', plain: 'Danau Monster Laut' }, { label: '🔴 Pla-net Mars', plain: 'Planet Mars' }, { label: '🪐 Pla-net Cin-cin', plain: 'Planet Cincin' }, { label: '💎 Pla-net Kris-tal', plain: 'Planet Kristal' }, { label: '🍭 Pu-lau Per-men', plain: 'Pulau Awan Permen' }, { label: '❄️ Ku-tub Es', plain: 'Kutub Es Bintang' }, { label: '🌈 Is-ta-na Pe-la-ngi', plain: 'Istana Awan Pelangi' }];
-const STORY_DO = [{ label: '☄️ me-nge-jar ko-met', plain: 'mengejar komet' }, { label: '🎨 me-war-nai bin-tang', plain: 'mewarnai bintang' }, { label: '🚀 ka-bur da-ri la-ser', plain: 'kabur dari sinar laser' }, { label: '🐙 ber-te-man gu-ri-ta', plain: 'berteman dengan gurita planet' }];
+const STORY_WHO = [
+  { label: '🧑‍🚀 As-tro-not', plain: 'Astronot' },
+  { label: '🐱 Ku-cing As-tro-not', plain: 'Kucing Astronot' },
+  { label: '🐶 An-jing As-tro-not', plain: 'Anjing Astronot' },
+  { label: '🐯 Ha-ri-mau Ang-ka-sa', plain: 'Harimau Angkasa' },
+  { label: '🐧 Pe-nguin An-ta-rik-sa', plain: 'Penguin Antariksa' },
+  { label: '🤖 Ro-bot Mi-ni', plain: 'Robot Mini' },
+  { label: '👾 A-li-en Ra-mah', plain: 'Alien Ramah' },
+  { label: '🐉 Na-ga Ang-ka-sa', plain: 'Naga Angkasa' },
+  { label: '🦄 U-ni-corn A-wan', plain: 'Unicorn Awan' },
+  { label: '🐙 Gu-ri-ta Pla-net', plain: 'Gurita Planet' },
+  { label: '🪼 U-bur-u-bur Bin-tang', plain: 'Ubur-ubur Bintang' },
+  { label: '🦕 Mons-ter Laut', plain: 'Monster Laut' }
+];
+const STORY_WHERE = [
+  { label: '🌿 Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' },
+  { label: '🌊 Da-nau Mon-ster', plain: 'Danau Monster Laut' },
+  { label: '🔴 Pla-net Mars', plain: 'Planet Mars' },
+  { label: '🪐 Pla-net Cin-cin', plain: 'Planet Cincin' },
+  { label: '💎 Pla-net Kris-tal', plain: 'Planet Kristal' },
+  { label: '🍭 Pu-lau Per-men', plain: 'Pulau Awan Permen' },
+  { label: '❄️ Ku-tub Es', plain: 'Kutub Es Bintang' },
+  { label: '🌈 Is-ta-na Pe-la-ngi', plain: 'Istana Awan Pelangi' },
+  { label: '🛰️ Sta-si-un Ang-ka-sa', plain: 'Stasiun Luar Angkasa' },
+  { label: '🌙 Bu-lan Sa-bit', plain: 'Bulan Sabit' },
+  { label: '🌍 Pla-net Bu-mi', plain: 'Planet Bumi' },
+  { label: '✨ Pla-net E-mas', plain: 'Planet Emas' }
+];
+const STORY_DO = [
+  { label: '☄️ me-nge-jar ko-met', plain: 'mengejar komet' },
+  { label: '🎨 me-war-nai bin-tang', plain: 'mewarnai bintang' },
+  { label: '🚀 ka-bur da-ri la-ser', plain: 'kabur dari sinar laser' },
+  { label: '🐙 ber-te-man gu-ri-ta', plain: 'berteman dengan gurita planet' },
+  { label: '💎 men-ca-ri kris-tal', plain: 'mencari kristal ajaib' },
+  { label: '🌌 me-li-hat au-ro-ra', plain: 'melihat cahaya aurora' },
+  { label: '🍄 me-na-nam ja-mur', plain: 'menanam jamur bintang' },
+  { label: '🤿 na-ik ka-pal se-lam', plain: 'naik kapal selam kuning' },
+  { label: '🔭 me-ne-ro-pong me-te-or', plain: 'meneropong meteor jatuh' },
+  { label: '🚩 me-ma-sang ben-de-ra', plain: 'memasang bendera baru' },
+  { label: '❄️ ber-ma-in sal-ju', plain: 'bermain salju berkilau' },
+  { label: '🛸 me-na-ik-i U-FO', plain: 'menaiki pesawat UFO' }
+];
 let storyIdx = { who: 0, where: 0, do: 0 };
 const getStorySpoken = () => `${STORY_WHO[storyIdx.who].plain} pergi ke ${STORY_WHERE[storyIdx.where].plain} untuk ${STORY_DO[storyIdx.do].plain}.`;
 function renderStory() {
@@ -362,7 +401,7 @@ function renderStory() {
   document.getElementById('story-do-val').textContent = STORY_DO[storyIdx.do].label;
   document.getElementById('story-preview').textContent = `"${STORY_WHO[storyIdx.who].plain} pergi ke ${STORY_WHERE[storyIdx.where].plain} untuk ${STORY_DO[storyIdx.do].plain}!"`;
 }
-document.getElementById('story-part-who').addEventListener('click', () => { storyIdx.who = (storyIdx.who + 1) % STORY_WHO.length; renderStory(); sfx.pop(); speak(STORY_WHO[storyIdx.who].plain); });
-document.getElementById('story-part-where').addEventListener('click', () => { storyIdx.where = (storyIdx.where + 1) % STORY_WHERE.length; renderStory(); sfx.pop(); speak(STORY_WHERE[storyIdx.where].plain); });
-document.getElementById('story-part-do').addEventListener('click', () => { storyIdx.do = (storyIdx.do + 1) % STORY_DO.length; renderStory(); sfx.pop(); speak(STORY_DO[storyIdx.do].plain); });
+document.getElementById('story-part-who').addEventListener('click', () => { storyIdx.who = (storyIdx.who + 1) % STORY_WHO.length; renderStory(); sfx.pop(); });
+document.getElementById('story-part-where').addEventListener('click', () => { storyIdx.where = (storyIdx.where + 1) % STORY_WHERE.length; renderStory(); sfx.pop(); });
+document.getElementById('story-part-do').addEventListener('click', () => { storyIdx.do = (storyIdx.do + 1) % STORY_DO.length; renderStory(); sfx.pop(); });
 document.getElementById('story-speak-btn').addEventListener('click', () => { sfx.pop(); speak(getStorySpoken()); });
