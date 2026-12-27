@@ -453,43 +453,47 @@ const PUZZLE_HERO_IMG = {
   ufo:        './assets/puzzle/pz_ufo.png',
   saturn:     './assets/puzzle/pz_saturn.png',
   lightsaber: './assets/puzzle/pz_lightsaber.png',
-  meteor:     './assets/stickers/meteor.png',
-  seamonster: './assets/stickers/seamonster.png',
-  satellite:  './assets/stickers/satellite.png',
-  robot:      './assets/stickers/robot.png'
+  meteor:     './assets/puzzle/pz_meteor.png',
+  seamonster: './assets/puzzle/pz_seamonster.png',
+  satellite:  './assets/puzzle/pz_satellite.png',
+  robot:      './assets/puzzle/pz_robot.png'
 };
 
-const PUZZLE_QUADS = [
-  { id: 'q0', row: 0, col: 0, label: 'Kiri Atas' },
-  { id: 'q1', row: 0, col: 1, label: 'Kanan Atas' },
-  { id: 'q2', row: 1, col: 0, label: 'Kiri Bawah' },
-  { id: 'q3', row: 1, col: 1, label: 'Kanan Bawah' }
-];
+const PUZZLE_GRID = 3;
+const PUZZLE_QUADS = Array.from({ length: PUZZLE_GRID * PUZZLE_GRID }, (_, i) => ({
+  id: `q${i}`,
+  row: Math.floor(i / PUZZLE_GRID),
+  col: i % PUZZLE_GRID,
+  label: `${i + 1}`
+}));
 
 const _pzSliceCache = {};
-let _pzTrayOrder = ['q0', 'q1', 'q2', 'q3'];
+let _pzTrayOrder = PUZZLE_QUADS.map(q => q.id);
 
 function _getPuzzleSlices(tplId, cb) {
   if (_pzSliceCache[tplId]) { cb(_pzSliceCache[tplId]); return; }
   const src = PUZZLE_HERO_IMG[tplId] || PUZZLE_HERO_IMG.rocket;
   const img = new Image();
   img.onload = () => {
-    const size = 240;
+    const size = 480;
     const base = document.createElement('canvas');
     base.width = size; base.height = size;
     const bctx = base.getContext('2d');
-    const pad = 12;
+    const pad = 20;
     const scale = Math.min((size - pad * 2) / img.naturalWidth, (size - pad * 2) / img.naturalHeight);
     const dw = Math.round(img.naturalWidth * scale);
     const dh = Math.round(img.naturalHeight * scale);
+    bctx.imageSmoothingEnabled = true;
+    bctx.imageSmoothingQuality = 'high';
     bctx.drawImage(img, Math.round((size - dw) / 2), Math.round((size - dh) / 2), dw, dh);
 
-    const half = size / 2;
+    const tile = size / PUZZLE_GRID; // 160x160 crisp tiles
     const slices = { full: base.toDataURL('image/png'), quads: {} };
     PUZZLE_QUADS.forEach(q => {
       const c = document.createElement('canvas');
-      c.width = half; c.height = half;
-      c.getContext('2d').drawImage(base, q.col * half, q.row * half, half, half, 0, 0, half, half);
+      c.width = tile; c.height = tile;
+      const cctx = c.getContext('2d');
+      cctx.drawImage(base, q.col * tile, q.row * tile, tile, tile, 0, 0, tile, tile);
       slices.quads[q.id] = c.toDataURL('image/png');
     });
     _pzSliceCache[tplId] = slices;
@@ -507,17 +511,17 @@ function renderPuzzleSVG() {
   _getPuzzleSlices(tpl.id, slices => {
     if (allDone) {
       wrap.innerHTML = `
-        <div class="relative flex items-center justify-center anim-pop" style="width:228px;height:228px">
-          <img src="${slices.full}" alt="${tpl.title}" style="width:220px;height:220px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(43,50,64,0.22))" draggable="false" />
+        <div class="relative flex items-center justify-center anim-pop" style="width:240px;height:240px">
+          <img src="${slices.full}" alt="${tpl.title}" style="width:236px;height:236px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(43,50,64,0.20))" draggable="false" />
         </div>`;
       return;
     }
     wrap.innerHTML = `
-      <div id="puzzle-grid-board" class="relative grid rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:228px;height:228px;grid-template-columns:114px 114px;grid-template-rows:114px 114px;background:rgba(255,255,255,0.68)">
+      <div id="puzzle-grid-board" class="relative grid rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:240px;height:240px;grid-template-columns:80px 80px 80px;grid-template-rows:80px 80px 80px;background:rgba(255,255,255,0.72)">
         ${PUZZLE_QUADS.map(q => {
           const ok = puzzlePlaced.has(q.id);
-          return `<div class="pz-drop-slot relative flex items-center justify-center overflow-hidden" data-slot="${q.id}" style="width:114px;height:114px;box-sizing:border-box;border:${ok ? '1px solid rgba(93,144,181,0.18)' : '1.5px dashed rgba(93,144,181,0.50)'};background:${ok ? '#FFFFFF' : 'rgba(247,243,234,0.65)'}">
-            ${ok ? `<img src="${slices.quads[q.id]}" alt="${q.label}" style="width:114px;height:114px;display:block;object-fit:fill;pointer-events:none" draggable="false" />` : `<span style="font-size:11px;font-weight:700;color:rgba(93,144,181,0.72);pointer-events:none">${q.label}</span>`}
+          return `<div class="pz-drop-slot relative flex items-center justify-center overflow-hidden" data-slot="${q.id}" style="width:80px;height:80px;box-sizing:border-box;border:${ok ? '0.5px solid rgba(93,144,181,0.14)' : '1px dashed rgba(93,144,181,0.48)'};background:${ok ? '#FFFFFF' : 'rgba(247,243,234,0.68)'}">
+            ${ok ? `<img src="${slices.quads[q.id]}" alt="" style="width:80px;height:80px;display:block;object-fit:fill;pointer-events:none" draggable="false" />` : `<span style="font-size:12px;font-weight:700;color:rgba(93,144,181,0.42);pointer-events:none">${q.label}</span>`}
           </div>`;
         }).join('')}
       </div>`;
@@ -547,16 +551,17 @@ function renderPuzzleTray() {
       const piece = { id: q.id, label: q.label, imgSrc: slices.quads[q.id] };
 
       const el = document.createElement('div');
-      el.className = 'game-btn p-2 rounded-2xl border-2 text-xs font-bold flex flex-col items-center gap-1 select-none transition';
+      el.className = 'game-btn p-1.5 rounded-xl border-2 flex items-center justify-center select-none transition';
       el.style.borderColor = done ? '#5B8C68' : 'var(--border)';
-      el.style.background = done ? 'rgba(126, 168, 134, 0.22)' : 'var(--card)';
+      el.style.background = done ? 'rgba(126, 168, 134, 0.20)' : '#FFFFFF';
       el.style.opacity = done ? '0.45' : '1';
       el.style.cursor = done ? 'default' : 'grab';
       el.style.touchAction = 'none';
       el.style.webkitUserSelect = 'none';
+      el.style.aspectRatio = '1 / 1';
       el.innerHTML = done
-        ? `<div class="flex items-center justify-center rounded-xl" style="width:74px;height:74px"><span class="text-2xl">✅</span></div><span style="pointer-events:none">${q.label}</span>`
-        : `<img src="${piece.imgSrc}" alt="${q.label}" class="rounded-xl border border-[var(--border)] bg-white/70" style="width:74px;height:74px;object-fit:contain;pointer-events:none" draggable="false" /><span style="pointer-events:none">${q.label}</span>`;
+        ? `<span class="text-xl">✅</span>`
+        : `<img src="${piece.imgSrc}" alt="" class="rounded-lg" style="width:100%;height:100%;display:block;object-fit:contain;pointer-events:none" draggable="false" />`;
 
       if (!done) attachPuzzleDrag(el, piece, tpl);
       tray.appendChild(el);
@@ -571,12 +576,12 @@ function attachPuzzleDrag(el, piece, tpl) {
     try { el.setPointerCapture(e.pointerId); } catch (_) {}
 
     const ghost = document.createElement('div');
-    ghost.innerHTML = `<img src="${piece.imgSrc}" alt="" style="width:94px;height:94px;object-fit:contain;border-radius:12px;background:rgba(255,255,255,0.92);border:2px solid #5D90B5;pointer-events:none" draggable="false" />`;
+    ghost.innerHTML = `<img src="${piece.imgSrc}" alt="" style="width:80px;height:80px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,0.95);border:2px solid #5D90B5;pointer-events:none" draggable="false" />`;
     ghost.style.position = 'fixed';
-    ghost.style.left = `${e.clientX - 47}px`;
-    ghost.style.top = `${e.clientY - 47}px`;
-    ghost.style.width = '94px';
-    ghost.style.height = '94px';
+    ghost.style.left = `${e.clientX - 40}px`;
+    ghost.style.top = `${e.clientY - 40}px`;
+    ghost.style.width = '80px';
+    ghost.style.height = '80px';
     ghost.style.zIndex = '9999';
     ghost.style.pointerEvents = 'none';
     ghost.style.touchAction = 'none';
@@ -586,8 +591,8 @@ function attachPuzzleDrag(el, piece, tpl) {
     function preventTouchScroll(ev) { ev.preventDefault(); }
     function onMove(ev) {
       ev.preventDefault();
-      ghost.style.left = `${ev.clientX - 47}px`;
-      ghost.style.top = `${ev.clientY - 47}px`;
+      ghost.style.left = `${ev.clientX - 40}px`;
+      ghost.style.top = `${ev.clientY - 40}px`;
     }
 
     function cleanup() {
@@ -610,7 +615,7 @@ function attachPuzzleDrag(el, piece, tpl) {
       const insideBoard = ev.clientX >= br.left - 20 && ev.clientX <= br.right + 20 && ev.clientY >= br.top - 20 && ev.clientY <= br.bottom + 20;
       if (!insideBoard) return;
 
-      const insideSlot = ev.clientX >= sr.left - 18 && ev.clientX <= sr.right + 18 && ev.clientY >= sr.top - 18 && ev.clientY <= sr.bottom + 18;
+      const insideSlot = ev.clientX >= sr.left - 16 && ev.clientX <= sr.right + 16 && ev.clientY >= sr.top - 16 && ev.clientY <= sr.bottom + 16;
       const fbEl = document.getElementById('puzzle-feedback');
       if (insideSlot && !puzzlePlaced.has(piece.id)) {
         puzzlePlaced.add(piece.id);
@@ -639,7 +644,7 @@ function attachPuzzleDrag(el, piece, tpl) {
             }
           });
         } else if (fbEl) {
-          fbEl.textContent = `✅ Pas! ${piece.label} terpasang!`;
+          fbEl.textContent = `✅ Pas! Sisa ${PUZZLE_QUADS.length - puzzlePlaced.size} potongan lagi!`;
           fbEl.style.color = '#5B8C68';
         }
       } else {
