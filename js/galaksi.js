@@ -26,7 +26,7 @@ const GALAXY_BGS = [
 ];
 const BG_STARS = Array.from({ length: 34 }, (_, i) => ({ x: ((i * 37 + 13) % 97) / 100, y: ((i * 53 + 7) % 68) / 100, r: 1.2 + (i % 3) * 0.9 }));
 
-let galBg = 'night', galTool = 'draw', galColor = '#E6C567', activeStickerCat = 'craft';
+let galBg = 'night', galTool = 'move', galColor = '#E6C567', activeStickerCat = 'craft';
 let galStrokes = [], galStickers = [
   { uid: 1, id: 'rocket', x: 0.25, y: 0.56, size: 78 },
   { uid: 2, id: 'astronaut', x: 0.52, y: 0.52, size: 72 },

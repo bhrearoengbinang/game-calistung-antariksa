@@ -160,6 +160,17 @@
       .jelajah-grid { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
       .jelajah-album-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
+    .timer-locked { opacity: 0.38; pointer-events: none; filter: grayscale(0.3); transition: opacity .25s ease, filter .25s ease; }
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(230, 197, 103, 0.78), 0 0 12px rgba(230, 197, 103, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(230, 197, 103, 0), 0 0 22px rgba(230, 197, 103, 0.70); }
+    }
+    .timer-start-glow {
+      animation: timerPulse 1.5s ease-in-out infinite;
+      border-color: #C9A94E !important;
+      background: rgba(230, 197, 103, 0.38) !important;
+      color: #2B2208 !important;
+    }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
@@ -197,8 +208,8 @@
         <div id="hdr-coins-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
           <img src="./assets/ui/ui_coin.png" alt="koin" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-coins" class="tabular-nums">0</span>
         </div>
-        <button id="hdr-timer-pill" type="button" class="game-btn flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold tabular-nums" style="background: rgba(111, 163, 199, 0.16);" title="Timer Bermain">
-          <span>⏱</span><span id="hdr-timer-text">Timer</span>
+        <button id="hdr-timer-pill" type="button" class="game-btn timer-start-glow flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold tabular-nums" title="Klik untuk mulai timer 10 menit">
+          <span>⏱</span><span id="hdr-timer-text">Mulai 10:00</span>
         </button>
         <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
           <span id="voice-icon">🔊</span>
@@ -1108,15 +1119,12 @@
           </div>
           <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
             <div class="flex items-center justify-between">
-              <span class="font-bold">⏱ Timer Bermain</span>
-              <span id="parent-timer-status" class="font-semibold tabular-nums opacity-75">Mati</span>
+              <span class="font-bold">⏱ Timer Bermain (10 Menit)</span>
+              <span id="parent-timer-status" class="font-semibold tabular-nums opacity-75">Belum dimulai</span>
             </div>
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-tmins="0" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">Mati</button>
-              <button type="button" data-tmins="10" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">10m</button>
-              <button type="button" data-tmins="15" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">15m</button>
-              <button type="button" data-tmins="20" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">20m</button>
-              <button type="button" data-tmins="30" class="timer-preset-btn py-1.5 rounded-lg border font-bold" style="border-color: inherit;">30m</button>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="parent-timer-restart-btn" type="button" class="py-1.5 rounded-lg border font-bold" style="background: rgba(126, 168, 134, 0.25); border-color: #7EA886;">▶ Mulai / Ulang 10:00</button>
+              <button id="parent-timer-stop-btn" type="button" class="py-1.5 rounded-lg border font-bold" style="border-color: inherit;">⏸ Hentikan &amp; Kunci</button>
             </div>
           </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="border-color: inherit;">
@@ -1148,14 +1156,14 @@
         </div>
         <div class="space-y-1">
           <h2 class="text-xl font-extrabold">Waktunya Istirahat!</h2>
-          <p class="text-sm opacity-80">Astronot hebat sudah bermain dengan seru. Ayo istirahatkan mata dan minum air dulu ya!</p>
+          <p class="text-sm opacity-80">Astronot hebat sudah bermain 10 menit. Ayo istirahatkan mata dan minum air dulu ya!</p>
         </div>
         <div class="flex flex-col gap-2 pt-1">
           <button id="break-add-10-btn" type="button" class="game-btn w-full py-2.5 rounded-xl border-2 font-bold text-sm" style="background: rgba(126, 168, 134, 0.28); border-color: #5B8C68;">
-            ⏱ Orang Tua: Tambah +10 Menit
+            ▶ Mulai Sesi Baru (10 Menit)
           </button>
           <button id="break-turnoff-btn" type="button" class="game-btn w-full py-2 rounded-xl border text-xs font-bold opacity-80" style="border-color: #C9C1B2;">
-            Matikan Timer &amp; Tutup
+            Tutup &amp; Kunci Game
           </button>
         </div>
       </div>
