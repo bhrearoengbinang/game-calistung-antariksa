@@ -1147,6 +1147,28 @@
     </div>
 
     <!-- =========================================================
+         CENTERED "SIAP BERMAIN?" START / RESUME MODAL (Lembah Dino Style)
+         ========================================================= -->
+    <div id="ready-timer-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
+      <div class="rounded-3xl max-w-sm w-full p-6 space-y-4 text-center shadow-2xl border" style="background-color: #FFFFFF; color: #1F2937; border-color: #E5E0D5;">
+        <div class="flex justify-center">
+          <img src="./assets/stickers/astronaut.png" alt="Astronot" class="w-24 h-24 object-contain" draggable="false" />
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-2xl font-extrabold" style="color:#1F2937">Siap Bermain?</h2>
+          <p class="text-sm leading-relaxed" style="color:#5B6472">Tekan tombol <strong>Mulai</strong> untuk mulai bermain. Waktu bermain akan berjalan otomatis.</p>
+        </div>
+        <div class="rounded-2xl border py-3.5 px-4 space-y-1" style="background:#F2EDE4; border-color:#DFD8CB;">
+          <div class="text-xs font-semibold" style="color:#6B7280">Sisa waktu bermain</div>
+          <div id="ready-timer-display" class="text-3xl font-extrabold tabular-nums" style="color:#4E7356">10:00</div>
+        </div>
+        <button id="ready-timer-start-btn" type="button" class="game-btn w-full py-3 rounded-xl font-bold text-base text-white shadow-sm" style="background:#4E7356">
+          Mulai Bermain
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
          GENTLE PLAYTIME BREAK TIMER OVERLAY
          ========================================================= -->
     <div id="break-timer-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(6px);">

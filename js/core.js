@@ -612,7 +612,7 @@ function speak(text, opts = {}) {
     if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 450);
     return;
   }
-  if (state.voiceMode === 'mp3' || !('speechSynthesis' in window)) {
+  if (!opts.forceTTS && (state.voiceMode === 'mp3' || !('speechSynthesis' in window))) {
     speakViaBundledMp3(text, opts);
     return;
   }
