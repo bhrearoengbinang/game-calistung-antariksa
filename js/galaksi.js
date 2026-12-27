@@ -119,26 +119,31 @@ function drawGalaxyCanvas(targetCtx = gCtx, W = null, H = null, showSelection = 
       const bx = px - bw / 2, by = py - bh / 2;
       targetCtx.save();
       targetCtx.strokeStyle = '#E6C567';
-      targetCtx.lineWidth = 2.4;
+      targetCtx.lineWidth = 2.2;
       targetCtx.setLineDash([5, 4]);
       targetCtx.strokeRect(bx, by, bw, bh);
       targetCtx.setLineDash([]);
 
-      const br = Math.max(11, Math.min(15, w * 0.024));
-      const drawBadge = (cx, cy, bg, sym) => {
-        targetCtx.beginPath(); targetCtx.arc(cx, cy, br, 0, Math.PI * 2);
-        targetCtx.fillStyle = bg; targetCtx.fill();
-        targetCtx.strokeStyle = '#FFFFFF'; targetCtx.lineWidth = 2; targetCtx.stroke();
-        targetCtx.fillStyle = '#FFFFFF'; targetCtx.font = `bold ${Math.round(br * 1.25)}px system-ui, sans-serif`;
-        targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
-        targetCtx.fillText(sym, cx, cy + 0.5);
-      };
-      // Top-right: Delete (×)
-      drawBadge(bx + bw, by, '#C96F5E', '×');
-      // Bottom-left: Shrink (−)
-      drawBadge(bx, by + bh, '#5D90B5', '−');
-      // Bottom-right: Enlarge / Drag resize (+)
-      drawBadge(bx + bw, by + bh, '#5B8C68', '+');
+      // Top-right: Red Delete button (×)
+      const br = Math.max(11, Math.min(14, w * 0.022));
+      targetCtx.beginPath(); targetCtx.arc(bx + bw, by, br, 0, Math.PI * 2);
+      targetCtx.fillStyle = '#C96F5E'; targetCtx.fill();
+      targetCtx.strokeStyle = '#FFFFFF'; targetCtx.lineWidth = 2; targetCtx.stroke();
+      targetCtx.fillStyle = '#FFFFFF'; targetCtx.font = `bold ${Math.round(br * 1.25)}px system-ui, sans-serif`;
+      targetCtx.textAlign = 'center'; targetCtx.textBaseline = 'middle';
+      targetCtx.fillText('×', bx + bw, by + 0.5);
+
+      // Bottom-right: Square green drag-resize handle (matching Lembah Purba!)
+      const hs = Math.max(15, Math.min(20, w * 0.03));
+      const hx = bx + bw - hs / 2, hy = by + bh - hs / 2;
+      targetCtx.fillStyle = '#4E7356';
+      targetCtx.strokeStyle = '#FFFFFF';
+      targetCtx.lineWidth = 2.2;
+      targetCtx.beginPath();
+      if (targetCtx.roundRect) targetCtx.roundRect(hx, hy, hs, hs, 4);
+      else targetCtx.rect(hx, hy, hs, hs);
+      targetCtx.fill();
+      targetCtx.stroke();
       targetCtx.restore();
     }
   });
@@ -154,7 +159,7 @@ function getStickerBoxMetrics(st, w, h) {
     else dw = sz * aspect;
   }
   const bw = Math.max(46, dw + 14), bh = Math.max(46, dh + 14);
-  const br = Math.max(11, Math.min(15, w * 0.024));
+  const br = Math.max(11, Math.min(14, w * 0.022));
   return { px, py, bx: px - bw / 2, by: py - bh / 2, bw, bh, br };
 }
 
@@ -166,8 +171,7 @@ function findStickerControlAt(nx, ny) {
   const m = getStickerBoxMetrics(st, w, h);
   const hitR = m.br + 10;
   if (Math.hypot(cx - (m.bx + m.bw), cy - m.by) <= hitR) return { action: 'delete', st };
-  if (Math.hypot(cx - m.bx, cy - (m.by + m.bh)) <= hitR) return { action: 'shrink', st };
-  if (Math.hypot(cx - (m.bx + m.bw), cy - (m.by + m.bh)) <= hitR) return { action: 'resize', st };
+  if (Math.hypot(cx - (m.bx + m.bw), cy - (m.by + m.bh)) <= hitR + 4) return { action: 'resize', st };
   return null;
 }
 
@@ -205,21 +209,14 @@ galaxyCanvas.addEventListener('pointerdown', e => {
   }
 
   const pt = getNormPt(galaxyCanvas, e);
-  // Check direct on-object handles first regardless of tool!
   const ctrl = findStickerControlAt(pt.x, pt.y);
   if (ctrl) {
     if (ctrl.action === 'delete') {
       galStickers = galStickers.filter(s => s.uid !== ctrl.st.uid);
       selectedStickerUid = null; updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); return;
     }
-    if (ctrl.action === 'shrink') {
-      ctrl.st.size = Math.max(36, ctrl.st.size - 16);
-      drawGalaxyCanvas(); sfx.pop(); return;
-    }
     if (ctrl.action === 'resize') {
-      const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
-      const dist = Math.max(12, Math.hypot((pt.x - ctrl.st.x) * w, (pt.y - ctrl.st.y) * h));
-      galResizingState = { uid: ctrl.st.uid, startDist: dist, startSize: ctrl.st.size, moved: false };
+      galResizingState = { uid: ctrl.st.uid, startX: e.clientX, startY: e.clientY, startSize: ctrl.st.size };
       return;
     }
   }
@@ -228,7 +225,7 @@ galaxyCanvas.addEventListener('pointerdown', e => {
   if (galTool === 'move') {
     if (hit) {
       selectedStickerUid = hit.uid; galDraggingSticker = hit;
-      const m = STICKERS.find(x => x.id === hit.id); sfx.pop(); if (m) speak(m.spoken);
+      sfx.pop();
       updateSelectedStickerUI(); drawGalaxyCanvas(); return;
     }
     selectedStickerUid = null; updateSelectedStickerUI(); drawGalaxyCanvas(); return;
@@ -254,18 +251,17 @@ galaxyCanvas.addEventListener('pointermove', e => {
     }
     return;
   }
-  const pt = getNormPt(galaxyCanvas, e);
   if (galResizingState) {
     const st = galStickers.find(s => s.uid === galResizingState.uid);
     if (st) {
-      const r = galaxyCanvas.getBoundingClientRect(), w = r.width || 520, h = r.height || 390;
-      const dist = Math.max(12, Math.hypot((pt.x - st.x) * w, (pt.y - st.y) * h));
-      if (Math.abs(dist - galResizingState.startDist) > 4) galResizingState.moved = true;
-      st.size = Math.max(36, Math.min(200, galResizingState.startSize * (dist / galResizingState.startDist)));
+      // Exact Lembah Purba feel: drag right/down -> bigger, drag left/up -> smaller
+      const delta = ((e.clientX - galResizingState.startX) + (e.clientY - galResizingState.startY)) * 0.85;
+      st.size = Math.max(36, Math.min(200, galResizingState.startSize + delta));
       drawGalaxyCanvas();
     }
     return;
   }
+  const pt = getNormPt(galaxyCanvas, e);
   if (galDraggingSticker) { galDraggingSticker.x = pt.x; galDraggingSticker.y = pt.y; drawGalaxyCanvas(); return; }
   if (galTool === 'erase' && e.buttons > 0) { galStrokes = galStrokes.filter(st => !st.pts.some(p => Math.hypot(p.x - pt.x, p.y - pt.y) < 0.045)); drawGalaxyCanvas(); return; }
   if (!galDrawing || !galCurrentStroke) return;
@@ -274,13 +270,7 @@ galaxyCanvas.addEventListener('pointermove', e => {
 
 function _endGalPointer(e) {
   if (e) galPtrs.delete(e.pointerId);
-  if (galResizingState) {
-    if (!galResizingState.moved) {
-      const st = galStickers.find(s => s.uid === galResizingState.uid);
-      if (st) { st.size = Math.min(200, st.size + 16); sfx.pop(); drawGalaxyCanvas(); }
-    }
-    galResizingState = null;
-  }
+  galResizingState = null;
   if (galPtrs.size < 2) galPinchState = null;
   galDrawing = false; galCurrentStroke = null; galDraggingSticker = null;
 }
@@ -335,7 +325,7 @@ function renderStickers() {
       }
       const placed = { uid: nextStickerUid++, id: st.id, x: 0.24 + Math.random() * 0.52, y: 0.24 + Math.random() * 0.50, size: 78 };
       galStickers.push(placed); selectedStickerUid = placed.uid; setGalTool('move');
-      updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop(); speak(st.spoken);
+      updateSelectedStickerUI(); drawGalaxyCanvas(); sfx.pop();
     });
     grid.appendChild(btn);
   });

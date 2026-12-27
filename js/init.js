@@ -192,7 +192,8 @@ function tickPlayTimer() {
   });
 
   if (!playTimerState.limitMins || !playTimerState.endAt) {
-    if (pill) pill.classList.add('hidden');
+    if (pill) { pill.classList.remove('hidden'); pill.style.background = 'rgba(111, 163, 199, 0.16)'; }
+    if (txt) txt.textContent = 'Timer';
     if (statusEl) statusEl.textContent = 'Mati';
     return;
   }
