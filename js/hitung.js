@@ -329,58 +329,33 @@ function newMathProblem(shouldSpeak = true) {
     };
     lastMathKey = `jbank:${expr}`;
   } else for (let tries = 0; tries < 50; tries++) {
-    // Jarimatika: hasil akhir & nilai berjalan selalu di antara 0..9 (cukup 1-2 tangan),
-    // dengan rantai panjang 3..5 langkah supaya anak terbiasa buka-tutup jari!
-    const layers = 3 + Math.floor(Math.random() * 3); // 3, 4, atau 5 angka
     if (mathMode === 'add') {
-      const ops = [];
-      const nums = [1 + Math.floor(Math.random() * 5)]; // mulai 1..5
-      let cur = nums[0];
-      for (let i = 1; i < layers; i++) {
-        const canAdd = cur < 9;
-        const canSub = cur > 1;
-        const doAdd = (canAdd && canSub) ? (Math.random() < 0.6) : canAdd;
-        if (doAdd) {
-          const n = 1 + Math.floor(Math.random() * Math.min(4, 9 - cur));
-          ops.push('+'); nums.push(n); cur += n;
-        } else {
-          const n = 1 + Math.floor(Math.random() * Math.min(4, cur));
-          ops.push('−'); nums.push(n); cur -= n;
-        }
-      }
-      const exprText = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1]}  ${n}`).join('  ');
-      const spokenParts = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1] === '+' ? 'tambah' : 'kurang'}, ${n}`).join(', ');
-      key = `j:${exprText}`;
+      // Penjumlahan biasa (a + b = ?) tanpa campuran / label Jarimatika
+      const a = 1 + Math.floor(Math.random() * 9);
+      const b = 1 + Math.floor(Math.random() * Math.min(9, 15 - a));
+      const ans = a + b;
+      key = `add:${a}+${b}`;
       prob = {
         type: 'add',
-        answer: cur,
-        nums,
-        ops,
-        story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
-        spoken: `Berapa kode peluncuran... ${spokenParts}?`
+        answer: ans,
+        nums: [a, b],
+        ops: ['+'],
+        story: `➕ Penjumlahan:  ${a}  +  ${b}  =  ?`,
+        spoken: `Berapa ${a} tambah ${b}?`
       };
     } else {
-      const start = 5 + Math.floor(Math.random() * 5); // 5..9
-      const nums = [start];
-      const ops = [];
-      let cur = start;
-      for (let i = 1; i < layers; i++) {
-        const maxSub = Math.min(3, cur);
-        if (maxSub <= 0) break;
-        const n = 1 + Math.floor(Math.random() * maxSub);
-        ops.push('−'); nums.push(n); cur -= n;
-      }
-      if (nums.length < 3 || cur < 0) continue;
-      const exprText = nums.map((n, i) => i === 0 ? `${n}` : `${ops[i - 1]}  ${n}`).join('  ');
-      const spokenParts = nums.map((n, i) => i === 0 ? `${n}` : `kurang, ${n}`).join(', ');
-      key = `s:${exprText}`;
+      // Pengurangan biasa (a − b = ?) tanpa campuran / label Jarimatika
+      const a = 2 + Math.floor(Math.random() * 11); // 2..12
+      const b = 1 + Math.floor(Math.random() * (a - 1)); // 1..a-1
+      const ans = a - b;
+      key = `sub:${a}-${b}`;
       prob = {
         type: 'sub',
-        answer: cur,
-        nums,
-        ops,
-        story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
-        spoken: `Berapa kode peluncuran... ${spokenParts}?`
+        answer: ans,
+        nums: [a, b],
+        ops: ['−'],
+        story: `➖ Pengurangan:  ${a}  −  ${b}  =  ?`,
+        spoken: `Berapa ${a} kurang ${b}?`
       };
     }
     if (key !== lastMathKey) break;

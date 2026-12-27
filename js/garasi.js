@@ -6,12 +6,11 @@ let activeGarasiCat = 'warna'; // 'warna' | 'sayap' | 'api' | 'aksesoris'
 
 function garasiItemSVG(kind, item, size = 34) {
   if (kind === 'body') {
-    return `<svg width="${size}" height="${size}" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-      <path d="M18 4 C13 10 11 18 11 26 L25 26 C25 18 23 10 18 4 Z" fill="${item.hex}" stroke="#333B48" stroke-width="2.2" stroke-linejoin="round"/>
-      <path d="M18 4 C15.2 7.5 13.7 10.6 13 13.5 L23 13.5 C22.3 10.6 20.8 7.5 18 4 Z" fill="${item.nose}" stroke="#333B48" stroke-width="1.6" stroke-linejoin="round"/>
-      <circle cx="18" cy="20" r="3.2" fill="#A5C9E1" stroke="#333B48" stroke-width="1.8"/>
-      <path d="M11 22 L6 28 L11 26 Z M25 22 L30 28 L25 26 Z" fill="${item.nose}" stroke="#333B48" stroke-width="1.6" stroke-linejoin="round"/>
-    </svg>`;
+    const s = Math.round(size * 0.92);
+    return `<div aria-hidden="true" style="width:${s}px;height:${s}px;border-radius:9999px;overflow:hidden;border:2.5px solid #2B3240;display:inline-flex;flex-direction:column;box-shadow:inset 0 2px 4px rgba(255,255,255,0.35),0 2px 5px rgba(43,50,64,0.14);pointer-events:none;flex-shrink:0">
+      <div style="flex:1;background:${item.nose};border-bottom:1.5px solid rgba(43,50,64,0.35)"></div>
+      <div style="flex:1;background:${item.hex}"></div>
+    </div>`;
   }
   if (kind === 'wing') {
     const safe = ['classic','turbo','star','crystal'].includes(item.id) ? item.id : 'classic';

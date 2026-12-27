@@ -54,16 +54,21 @@ function spaceIconIMG(name, size = 40, extraClass = '') {
 // 2. GAME CATALOGS (PALETTE, MAGIC SKILLS, GARAGE, PETS, ACHIEVEMENTS, STICKERS)
 // =========================================================================
 const PALETTE = [
-  { id: 'sky',      name: 'Biru Langit',  hex: '#6FA3C7' },
-  { id: 'honey',    name: 'Kuning Madu',  hex: '#E6C567' },
-  { id: 'coral',    name: 'Merah Bata',   hex: '#D97766' },
-  { id: 'sage',     name: 'Hijau Sage',   hex: '#7EA886' },
-  { id: 'lavender', name: 'Ungu Lembut',  hex: '#9B89B3' },
-  { id: 'apricot',  name: 'Oranye Senja', hex: '#E09F5A' },
-  { id: 'rose',     name: 'Merah Muda',   hex: '#D995A5' },
-  { id: 'cocoa',    name: 'Cokelat',      hex: '#A6846A' },
-  { id: 'cream',    name: 'Krem Awan',    hex: '#EFEAE1' },
-  { id: 'slate',    name: 'Biru Malam',   hex: '#4A5C7A' }
+  { id: 'sky',      name: 'Biru Langit',  hex: '#5DA3D6' },
+  { id: 'ocean',    name: 'Biru Laut',    hex: '#2F6DA8' },
+  { id: 'teal',     name: 'Tosca',        hex: '#46A89E' },
+  { id: 'mint',     name: 'Hijau Mint',   hex: '#67C29C' },
+  { id: 'sage',     name: 'Hijau Daun',   hex: '#5A9E5C' },
+  { id: 'lime',     name: 'Hijau Muda',   hex: '#A7D156' },
+  { id: 'honey',    name: 'Kuning Emas',  hex: '#F2C94C' },
+  { id: 'apricot',  name: 'Oranye',       hex: '#F09143' },
+  { id: 'coral',    name: 'Merah Koral',  hex: '#E06055' },
+  { id: 'berry',    name: 'Merah Berry',  hex: '#C44569' },
+  { id: 'rose',     name: 'Merah Jambu',  hex: '#EC8FB0' },
+  { id: 'lavender', name: 'Ungu Lembut',  hex: '#9B7FC7' },
+  { id: 'plum',     name: 'Ungu Tua',     hex: '#6D4C9A' },
+  { id: 'cocoa',    name: 'Cokelat Kayu', hex: '#9C6B4A' },
+  { id: 'slate',    name: 'Biru Malam',   hex: '#3E4F6E' }
 ];
 
 const COLOR_COST = 15;

@@ -134,7 +134,7 @@ setReadCase('upper');
 setBacaWriteInputMode('hand');
 setReadMode('word');
 setMeteorMode('syl');
-setMathMode('add');
+setMathMode('jarimatika');
 if (typeof renderPaintTankUI === 'function') renderPaintTankUI();
 updatePlanetUI();
 renderGalBgBar();

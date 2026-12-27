@@ -513,12 +513,11 @@ function renderPuzzleSVG() {
       return;
     }
     wrap.innerHTML = `
-      <div id="puzzle-grid-board" class="relative grid grid-cols-2 grid-rows-2 rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:228px;height:228px;background:rgba(255,255,255,0.55)">
-        <img src="${slices.full}" alt="" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0.20;filter:grayscale(45%);pointer-events:none" draggable="false" />
+      <div id="puzzle-grid-board" class="relative grid rounded-2xl overflow-hidden border-2 border-[var(--border)]" style="width:228px;height:228px;grid-template-columns:114px 114px;grid-template-rows:114px 114px;background:rgba(255,255,255,0.68)">
         ${PUZZLE_QUADS.map(q => {
           const ok = puzzlePlaced.has(q.id);
-          return `<div class="pz-drop-slot relative flex items-center justify-center" data-slot="${q.id}" style="width:100%;height:100%;border:${ok ? '1px solid transparent' : '1.5px dashed rgba(93,144,181,0.55)'};background:${ok ? 'rgba(255,255,255,0.85)' : 'transparent'}">
-            ${ok ? `<img src="${slices.quads[q.id]}" alt="${q.label}" style="width:100%;height:100%;display:block;pointer-events:none" draggable="false" />` : `<span style="font-size:11px;font-weight:700;color:rgba(93,144,181,0.65);pointer-events:none">${q.label}</span>`}
+          return `<div class="pz-drop-slot relative flex items-center justify-center overflow-hidden" data-slot="${q.id}" style="width:114px;height:114px;box-sizing:border-box;border:${ok ? '1px solid rgba(93,144,181,0.18)' : '1.5px dashed rgba(93,144,181,0.50)'};background:${ok ? '#FFFFFF' : 'rgba(247,243,234,0.65)'}">
+            ${ok ? `<img src="${slices.quads[q.id]}" alt="${q.label}" style="width:114px;height:114px;display:block;object-fit:fill;pointer-events:none" draggable="false" />` : `<span style="font-size:11px;font-weight:700;color:rgba(93,144,181,0.72);pointer-events:none">${q.label}</span>`}
           </div>`;
         }).join('')}
       </div>`;
