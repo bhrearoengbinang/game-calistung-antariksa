@@ -278,34 +278,160 @@ const COLORING_SHEET_IMG = {
   kastil:  './assets/coloring/col_castle.png'
 };
 
+const _colBarrierCache = {};
+const _colImgCache = {};
+const _sheetFillCanvasData = {};
+const FILL_W = 960, FILL_H = 720;
+
+function _hexToRgba(hex) {
+  const h = (hex || '#5D90B5').replace('#', '');
+  const v = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const n = parseInt(v, 16) || 0;
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255, 255];
+}
+
+function _loadColOutline(key, cb) {
+  const src = COLORING_SHEET_IMG[key];
+  if (!src) return;
+  if (_colBarrierCache[key] && _colImgCache[key]) {
+    cb(_colImgCache[key], _colBarrierCache[key]);
+    return;
+  }
+  const img = new Image();
+  img.onload = () => {
+    const off = document.createElement('canvas');
+    off.width = FILL_W; off.height = FILL_H;
+    const ctx = off.getContext('2d', { willReadFrequently: true });
+    // Compute exact aspect-ratio preserving fit with 28px padding (ZERO stretching!)
+    const pad = 28;
+    const scale = Math.min((FILL_W - pad * 2) / img.naturalWidth, (FILL_H - pad * 2) / img.naturalHeight);
+    const dw = Math.round(img.naturalWidth * scale);
+    const dh = Math.round(img.naturalHeight * scale);
+    const dx = Math.round((FILL_W - dw) / 2);
+    const dy = Math.round((FILL_H - dh) / 2);
+    ctx.drawImage(img, dx, dy, dw, dh);
+    const d = ctx.getImageData(0, 0, FILL_W, FILL_H).data;
+    const barrier = new Uint8Array(FILL_W * FILL_H);
+    for (let i = 0; i < FILL_W * FILL_H; i++) {
+      // Any pixel belonging to the dark ink outline seals the region cleanly
+      if (d[i * 4 + 3] >= 95) barrier[i] = 1;
+    }
+    _colImgCache[key] = off;
+    _colBarrierCache[key] = barrier;
+    cb(off, barrier);
+  };
+  img.src = src;
+}
+
+function _floodFillCanvas(canvas, barrier, startX, startY, hexColor) {
+  if (startX < 0 || startY < 0 || startX >= FILL_W || startY >= FILL_H) return false;
+  const startIdx = startY * FILL_W + startX;
+  if (barrier[startIdx]) return false;
+
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  const imgData = ctx.getImageData(0, 0, FILL_W, FILL_H);
+  const data = imgData.data;
+  const [nr, ng, nb, na] = _hexToRgba(hexColor);
+
+  const visited = new Uint8Array(FILL_W * FILL_H);
+  const queue = new Int32Array(FILL_W * FILL_H);
+  let head = 0, tail = 0;
+  queue[tail++] = startIdx;
+  visited[startIdx] = 1;
+
+  while (head < tail) {
+    const idx = queue[head++];
+    const p = idx * 4;
+    data[p] = nr; data[p + 1] = ng; data[p + 2] = nb; data[p + 3] = na;
+
+    const x = idx % FILL_W;
+    const y = (idx - x) / FILL_W;
+
+    if (x > 0) {
+      const ni = idx - 1;
+      if (!visited[ni]) {
+        if (!barrier[ni]) { visited[ni] = 1; queue[tail++] = ni; }
+        else { const np = ni * 4; data[np] = nr; data[np + 1] = ng; data[np + 2] = nb; data[np + 3] = na; visited[ni] = 1; }
+      }
+    }
+    if (x < FILL_W - 1) {
+      const ni = idx + 1;
+      if (!visited[ni]) {
+        if (!barrier[ni]) { visited[ni] = 1; queue[tail++] = ni; }
+        else { const np = ni * 4; data[np] = nr; data[np + 1] = ng; data[np + 2] = nb; data[np + 3] = na; visited[ni] = 1; }
+      }
+    }
+    if (y > 0) {
+      const ni = idx - FILL_W;
+      if (!visited[ni]) {
+        if (!barrier[ni]) { visited[ni] = 1; queue[tail++] = ni; }
+        else { const np = ni * 4; data[np] = nr; data[np + 1] = ng; data[np + 2] = nb; data[np + 3] = na; visited[ni] = 1; }
+      }
+    }
+    if (y < FILL_H - 1) {
+      const ni = idx + FILL_W;
+      if (!visited[ni]) {
+        if (!barrier[ni]) { visited[ni] = 1; queue[tail++] = ni; }
+        else { const np = ni * 4; data[np] = nr; data[np + 1] = ng; data[np + 2] = nb; data[np + 3] = na; visited[ni] = 1; }
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return true;
+}
+
 function renderSheet(key) {
   currentSheetKey = key;
-  const imgSrc = COLORING_SHEET_IMG[key];
   const fillEl = document.getElementById('svg-fill-container');
   const outEl = document.getElementById('svg-outline-container');
-  if (imgSrc) {
-    fillEl.innerHTML = `<div class="color-region w-full h-full cursor-pointer" data-rid="bg" style="background:transparent"></div>`;
-    outEl.innerHTML = `<img src="${imgSrc}" alt="${key}" class="w-full h-full object-contain p-3 pointer-events-none select-none" draggable="false" />`;
+
+  if (COLORING_SHEET_IMG[key]) {
+    fillEl.innerHTML = `<canvas id="baca-fill-canvas" width="${FILL_W}" height="${FILL_H}" class="w-full h-full cursor-pointer" style="display:block"></canvas>`;
+    outEl.innerHTML = `<canvas id="baca-outline-canvas" width="${FILL_W}" height="${FILL_H}" class="w-full h-full pointer-events-none" style="display:block"></canvas>`;
+    const fCanvas = document.getElementById('baca-fill-canvas');
+    const oCanvas = document.getElementById('baca-outline-canvas');
+    const fCtx = fCanvas.getContext('2d', { willReadFrequently: true });
+    if (_sheetFillCanvasData[key]) {
+      fCtx.putImageData(_sheetFillCanvasData[key], 0, 0);
+    }
+    _loadColOutline(key, (outlineOff, barrier) => {
+      if (currentSheetKey !== key) return;
+      const oCtx = oCanvas.getContext('2d');
+      oCtx.clearRect(0, 0, FILL_W, FILL_H);
+      oCtx.drawImage(outlineOff, 0, 0);
+
+      fCanvas.onclick = e => {
+        if (bacaTool !== 'fill') return;
+        const rect = fCanvas.getBoundingClientRect();
+        const px = Math.floor(((e.clientX - rect.left) / rect.width) * FILL_W);
+        const py = Math.floor(((e.clientY - rect.top) / rect.height) * FILL_H);
+        if (barrier[py * FILL_W + px]) return;
+        if (!consumePaintTank(6)) return;
+        const ok = _floodFillCanvas(fCanvas, barrier, px, py, selectedPaintColor);
+        if (ok) {
+          _sheetFillCanvasData[key] = fCtx.getImageData(0, 0, FILL_W, FILL_H);
+          const countKey = `r_${Math.floor(px / 8)}_${Math.floor(py / 8)}`;
+          sheetFills[key][countKey] = selectedPaintColor;
+          sfx.paint(); updateColoredCount();
+        }
+      };
+    });
   } else {
     fillEl.innerHTML = SHEETS[key].fill;
     outEl.innerHTML = SHEETS[key].outline;
-  }
-  const fills = sheetFills[key];
-  fillEl.querySelectorAll('.color-region').forEach(el => {
-    const rid = el.dataset.rid;
-    if (fills[rid]) {
-      if (el.tagName === 'DIV') el.style.background = fills[rid];
-      else el.setAttribute('fill', fills[rid]);
-    }
-    el.addEventListener('click', () => {
-      if (bacaTool !== 'fill') return;
-      if (!consumePaintTank(6)) return;
-      if (el.tagName === 'DIV') el.style.background = selectedPaintColor;
-      else el.setAttribute('fill', selectedPaintColor);
-      fills[rid] = selectedPaintColor;
-      sfx.paint(); updateColoredCount();
+    const fills = sheetFills[key];
+    fillEl.querySelectorAll('.color-region').forEach(el => {
+      const rid = el.dataset.rid;
+      if (fills[rid]) el.setAttribute('fill', fills[rid]);
+      el.addEventListener('click', () => {
+        if (bacaTool !== 'fill') return;
+        if (!consumePaintTank(6)) return;
+        el.setAttribute('fill', selectedPaintColor);
+        fills[rid] = selectedPaintColor;
+        sfx.paint(); updateColoredCount();
+      });
     });
-  });
+  }
   renderSheetSelector(); updateColoredCount(); redrawBacaBrush();
 }
 
@@ -455,7 +581,9 @@ document.getElementById('baca-mode-fill').addEventListener('click', () => { sfx.
 document.getElementById('baca-mode-eraser').addEventListener('click', () => { sfx.pop(); setBacaTool('eraser'); syncBrushPreview(); });
 document.getElementById('baca-brush-slider').addEventListener('input', () => { syncBrushPreview(); if (bacaTool === 'fill') setBacaTool('brush'); });
 document.getElementById('baca-clear-btn').addEventListener('click', () => {
-  sheetFills[currentSheetKey] = {}; sheetBrushStrokes[currentSheetKey] = []; renderSheet(currentSheetKey); sfx.pop();
+  sheetFills[currentSheetKey] = {}; sheetBrushStrokes[currentSheetKey] = [];
+  delete _sheetFillCanvasData[currentSheetKey];
+  renderSheet(currentSheetKey); sfx.pop();
 });
 
 document.getElementById('baca-finish-sheet-btn').addEventListener('click', () => {
@@ -484,6 +612,23 @@ document.getElementById('baca-finish-sheet-btn').addEventListener('click', () =>
 });
 
 document.getElementById('baca-save-art').addEventListener('click', () => {
+  const fCanvas = document.getElementById('baca-fill-canvas');
+  const oCanvas = document.getElementById('baca-outline-canvas');
+  if (fCanvas && oCanvas) {
+    const out = document.createElement('canvas'); out.width = FILL_W; out.height = FILL_H;
+    const octx = out.getContext('2d');
+    octx.fillStyle = '#F7F3EA'; octx.fillRect(0, 0, FILL_W, FILL_H);
+    octx.drawImage(fCanvas, 0, 0);
+    const bc = document.createElement('canvas'); bc.width = FILL_W; bc.height = FILL_H;
+    drawMagicStrokes(bc.getContext('2d'), FILL_W, FILL_H, sheetBrushStrokes[currentSheetKey] || []);
+    octx.save(); octx.globalCompositeOperation = 'multiply';
+    octx.drawImage(bc, 0, 0);
+    octx.drawImage(oCanvas, 0, 0);
+    octx.restore();
+    const a = document.createElement('a'); a.download = `antariksa-${currentSheetKey}.png`; a.href = out.toDataURL('image/png'); a.click();
+    sfx.success(); showToast('Gambar cat air tersimpan! 🎨');
+    return;
+  }
   const fillEl = document.getElementById('svg-fill-el'), outEl = document.getElementById('svg-outline-el');
   if (!fillEl || !outEl) return;
   const ser = new XMLSerializer();
