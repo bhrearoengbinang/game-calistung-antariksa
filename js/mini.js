@@ -276,9 +276,9 @@ const SHAPE_SVGS = {
   fin:       col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M18 14 L52 40 L52 54 L18 46 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
   dome:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M10 44 A22 22 0 0 1 54 44 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
   oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  star:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 39,24 58,26 43,39 48,58 32,48 16,58 21,39 6,26 25,24" fill="${col}" stroke="#2B3240" stroke-width="3" stroke-linejoin="round"/></svg>`,
-  diamond:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,32 32,58 10,32" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  hexagon:   col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,6 54,19 54,45 32,58 10,45 10,19" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
+  star:      () => `<img src="./assets/puzzle/pz_star.png" alt="Bintang" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
+  diamond:   () => `<img src="./assets/puzzle/pz_diamond.png" alt="Belah Ketupat" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
+  hexagon:   () => `<img src="./assets/puzzle/pz_hex.png" alt="Segi Enam" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
   ring:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-16 32 32)" fill="none" stroke="${col}" stroke-width="7"/></svg>`,
   blade:     col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="25" y="8" width="14" height="48" rx="7" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
   handle:    col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="24" y="10" width="16" height="44" rx="4" fill="${col}" stroke="#2B3240" stroke-width="3.5"/><line x1="24" y1="24" x2="40" y2="24" stroke="#2B3240" stroke-width="2.5"/><line x1="24" y1="38" x2="40" y2="38" stroke="#2B3240" stroke-width="2.5"/></svg>`,
@@ -447,16 +447,39 @@ function initPuzzleGame(randomize = false) {
   renderPuzzleTray();
 }
 
+const PUZZLE_HERO_IMG = {
+  rocket:     './assets/puzzle/pz_rocket.png',
+  house:      './assets/puzzle/pz_house.png',
+  ufo:        './assets/puzzle/pz_ufo.png',
+  saturn:     './assets/puzzle/pz_saturn.png',
+  lightsaber: './assets/puzzle/pz_lightsaber.png',
+  meteor:     './assets/stickers/meteor.png',
+  seamonster: './assets/stickers/seamonster.png',
+  satellite:  './assets/stickers/satellite.png',
+  robot:      './assets/stickers/robot.png'
+};
+
 function renderPuzzleSVG() {
   const wrap = document.getElementById('puzzle-svg-wrap');
   if (!wrap) return;
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const allDone = tpl.slots.every(s => puzzlePlaced.has(s.id));
+  const hero = PUZZLE_HERO_IMG[tpl.id];
+  if (allDone && hero) {
+    wrap.innerHTML = `
+      <div class="relative flex items-center justify-center anim-pop" style="width:220px;height:220px">
+        <img src="${hero}" alt="${tpl.title}" style="width:196px;height:196px;object-fit:contain;filter:drop-shadow(0 8px 18px rgba(43,50,64,0.22))" draggable="false" />
+      </div>`;
+    return;
+  }
   wrap.innerHTML = `
-    <svg id="puzzle-drop-svg" width="220" height="220" viewBox="0 0 200 220" fill="none">
-      ${tpl.slots.map(s => s.svg(puzzlePlaced.has(s.id), s.color)).join('\n')}
-      ${allDone ? tpl.doneExtra : ''}
-    </svg>`;
+    <div class="relative flex items-center justify-center" style="width:220px;height:220px">
+      ${hero ? `<img src="${hero}" alt="" aria-hidden="true" style="position:absolute;inset:12px;width:196px;height:196px;object-fit:contain;opacity:0.22;filter:grayscale(35%);pointer-events:none" draggable="false" />` : ''}
+      <svg id="puzzle-drop-svg" width="220" height="220" viewBox="0 0 200 220" fill="none" style="position:relative;z-index:1">
+        ${tpl.slots.map(s => s.svg(puzzlePlaced.has(s.id), s.color)).join('\n')}
+        ${allDone ? tpl.doneExtra : ''}
+      </svg>
+    </div>`;
 }
 
 function renderPuzzleTray() {
@@ -497,6 +520,8 @@ function attachPuzzleDrag(el, piece, tpl) {
     ghost.innerHTML = SHAPE_SVGS[piece.shape](piece.color);
     const svgEl = ghost.querySelector('svg');
     if (svgEl) { svgEl.setAttribute('width', '68'); svgEl.setAttribute('height', '68'); }
+    const imgEl = ghost.querySelector('img');
+    if (imgEl) { imgEl.style.width = '64px'; imgEl.style.height = '64px'; }
     ghost.style.position = 'fixed';
     ghost.style.left = `${e.clientX - 34}px`;
     ghost.style.top = `${e.clientY - 34}px`;

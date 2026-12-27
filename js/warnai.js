@@ -267,18 +267,41 @@ function updateBacaTargetBanner() {
   }
 }
 
+const COLORING_SHEET_IMG = {
+  roket:   './assets/coloring/col_rocket.png',
+  planet:  './assets/coloring/col_planet.png',
+  kucing:  './assets/coloring/col_astronaut.png',
+  ufo:     './assets/coloring/col_ufo.png',
+  monster: './assets/coloring/col_seamonster.png',
+  robot:   './assets/coloring/col_robot.png',
+  naga:    './assets/coloring/col_dragon.png',
+  kastil:  './assets/coloring/col_castle.png'
+};
+
 function renderSheet(key) {
   currentSheetKey = key;
-  document.getElementById('svg-fill-container').innerHTML = SHEETS[key].fill;
-  document.getElementById('svg-outline-container').innerHTML = SHEETS[key].outline;
+  const imgSrc = COLORING_SHEET_IMG[key];
+  const fillEl = document.getElementById('svg-fill-container');
+  const outEl = document.getElementById('svg-outline-container');
+  if (imgSrc) {
+    fillEl.innerHTML = `<div class="color-region w-full h-full cursor-pointer" data-rid="bg" style="background:transparent"></div>`;
+    outEl.innerHTML = `<img src="${imgSrc}" alt="${key}" class="w-full h-full object-contain p-3 pointer-events-none select-none" draggable="false" />`;
+  } else {
+    fillEl.innerHTML = SHEETS[key].fill;
+    outEl.innerHTML = SHEETS[key].outline;
+  }
   const fills = sheetFills[key];
-  document.getElementById('svg-fill-container').querySelectorAll('.color-region').forEach(el => {
+  fillEl.querySelectorAll('.color-region').forEach(el => {
     const rid = el.dataset.rid;
-    if (fills[rid]) el.setAttribute('fill', fills[rid]);
+    if (fills[rid]) {
+      if (el.tagName === 'DIV') el.style.background = fills[rid];
+      else el.setAttribute('fill', fills[rid]);
+    }
     el.addEventListener('click', () => {
       if (bacaTool !== 'fill') return;
       if (!consumePaintTank(6)) return;
-      el.setAttribute('fill', selectedPaintColor);
+      if (el.tagName === 'DIV') el.style.background = selectedPaintColor;
+      else el.setAttribute('fill', selectedPaintColor);
       fills[rid] = selectedPaintColor;
       sfx.paint(); updateColoredCount();
     });
