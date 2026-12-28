@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v67';
+const CACHE_NAME = 'misi-antariksa-pwa-v68';
 const ASSETS = [
   './',
   './index.html',
@@ -13,6 +13,7 @@ const ASSETS = [
   './js/mini.js',
   './js/jelajah.js',
   './js/init.js',
+  './js/auth-sync.js',
   './styles.css',
   './fonts/fredoka-latin.woff2',
   './manifest.webmanifest',

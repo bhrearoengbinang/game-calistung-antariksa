@@ -173,8 +173,11 @@ try {
   }
 } catch (_) {}
 
-function savePlayTimer() {
+function savePlayTimer(skipSync = false) {
   try { localStorage.setItem(TIMER_KEY, JSON.stringify(playTimerState)); } catch (_) {}
+  if (!skipSync && window.AuthSync && typeof window.AuthSync.scheduleTimerSync === 'function') {
+    window.AuthSync.scheduleTimerSync();
+  }
 }
 
 function fmtMMSS(sec) {
@@ -205,6 +208,7 @@ function setPageLocked(locked) {
 }
 
 function startPlayTimer(announce = true) {
+  if (window.AuthSync && !window.AuthSync.isApproved() && !window.AuthSync.isDemoMode()) return;
   if (playTimerState.remainingSec <= 0) return;
   playTimerState.running = true;
   playTimerState.cooldownEndAt = 0;

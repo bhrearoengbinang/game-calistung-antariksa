@@ -1,0 +1,168 @@
+rules_version = '2';
+
+// Shared Firestore Rules for database `jejakdino-db`:
+//   - Jejak Dino collections: allowedUsers/{email}, users/{userId}
+//   - Misi Antariksa collections: antariksa_allowedUsers/{email}, antariksa_users/{userId}
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isAuthenticated()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function callerEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    function isAdmin() {
+      return isVerifiedEmail() && callerEmail() == 'bhre.wij@gmail.com';
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAllowedCallerIn(allowCol) {
+      return isAdmin() || (
+        isVerifiedEmail()
+        && exists(/databases/$(database)/documents/$(allowCol)/$(callerEmail()))
+        && get(/databases/$(database)/documents/$(allowCol)/$(callerEmail())).data.active == true
+      );
+    }
+
+    function isValidEmail(email) {
+      return email is string
+        && email.size() <= 320
+        && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+[.][a-zA-Z]{2,}$");
+    }
+
+    function isValidAllowedUser(data, docEmail) {
+      return data.keys().hasAll(['email', 'active', 'deviceIds', 'updatedAt'])
+        && data.keys().hasOnly([
+          'email', 'active', 'name', 'whatsapp', 'paidDate', 'note',
+          'deviceIds', 'activeDeviceId', 'activeDeviceLabel', 'activeSessionAt', 'updatedAt'
+        ])
+        && isValidEmail(data.email)
+        && data.email == docEmail
+        && data.active is bool
+        && (!('name' in data) || (data.name is string && data.name.size() <= 100))
+        && (!('whatsapp' in data) || (data.whatsapp is string && data.whatsapp.size() <= 30))
+        && (!('paidDate' in data) || (data.paidDate is string && data.paidDate.size() <= 20))
+        && (!('note' in data) || (data.note is string && data.note.size() <= 300))
+        && data.deviceIds is list
+        && data.deviceIds.size() <= 3
+        && data.deviceIds.toSet().size() == data.deviceIds.size()
+        && (!('activeDeviceId' in data) || (data.activeDeviceId is string && data.activeDeviceId.size() <= 80))
+        && (!('activeDeviceLabel' in data) || (data.activeDeviceLabel is string && data.activeDeviceLabel.size() <= 80))
+        && (!('activeSessionAt' in data) || (data.activeSessionAt is number && data.activeSessionAt >= 0))
+        && data.updatedAt is number
+        && data.updatedAt >= 0;
+    }
+
+    function isAppendOnlyDevices(oldList, newList) {
+      return newList.size() >= oldList.size()
+        && newList.size() <= 3
+        && newList.toSet().size() == newList.size()
+        && newList.hasAll(oldList);
+    }
+
+    function isValidUserDoc(data, userId, maxStateKeys) {
+      return data.keys().hasAll(['uid', 'email', 'gameState', 'timerState', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'gameState', 'timerState', 'activeDeviceId', 'updatedAt'])
+        && data.uid is string
+        && data.uid == userId
+        && isValidEmail(data.email)
+        && data.gameState is map
+        && data.gameState.keys().size() <= maxStateKeys
+        && data.timerState is map
+        && data.timerState.keys().size() <= 10
+        && (!('activeDeviceId' in data) || (data.activeDeviceId is string && data.activeDeviceId.size() <= 80))
+        && data.updatedAt is number
+        && data.updatedAt >= 0;
+    }
+
+    // --- Jejak Dino ---
+    match /allowedUsers/{email} {
+      allow get: if isAdmin() || (isVerifiedEmail() && callerEmail() == email);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAllowedUser(request.resource.data, email);
+      allow update: if isValidAllowedUser(request.resource.data, email)
+        && request.resource.data.email == resource.data.email
+        && (
+          isAdmin()
+          || (
+            isVerifiedEmail()
+            && callerEmail() == email
+            && resource.data.active == true
+            && request.resource.data.active == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'deviceIds', 'activeDeviceId', 'activeDeviceLabel', 'activeSessionAt', 'updatedAt'
+            ])
+            && isAppendOnlyDevices(resource.data.deviceIds, request.resource.data.deviceIds)
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isAdmin() || (isOwner(userId) && isAllowedCallerIn('allowedUsers'));
+      allow list: if isAdmin();
+      allow create: if (isOwner(userId) && isAllowedCallerIn('allowedUsers'))
+        && isValidUserDoc(request.resource.data, userId, 45)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == callerEmail();
+      allow update: if (isOwner(userId) && isAllowedCallerIn('allowedUsers'))
+        && isValidUserDoc(request.resource.data, userId, 45)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin() || isOwner(userId);
+    }
+
+    // --- Misi Antariksa ---
+    match /antariksa_allowedUsers/{email} {
+      allow get: if isAdmin() || (isVerifiedEmail() && callerEmail() == email);
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidAllowedUser(request.resource.data, email);
+      allow update: if isValidAllowedUser(request.resource.data, email)
+        && request.resource.data.email == resource.data.email
+        && (
+          isAdmin()
+          || (
+            isVerifiedEmail()
+            && callerEmail() == email
+            && resource.data.active == true
+            && request.resource.data.active == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'deviceIds', 'activeDeviceId', 'activeDeviceLabel', 'activeSessionAt', 'updatedAt'
+            ])
+            && isAppendOnlyDevices(resource.data.deviceIds, request.resource.data.deviceIds)
+          )
+        );
+      allow delete: if isAdmin();
+    }
+
+    match /antariksa_users/{userId} {
+      allow get: if isAdmin() || (isOwner(userId) && isAllowedCallerIn('antariksa_allowedUsers'));
+      allow list: if isAdmin();
+      allow create: if (isOwner(userId) && isAllowedCallerIn('antariksa_allowedUsers'))
+        && isValidUserDoc(request.resource.data, userId, 60)
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.email == callerEmail();
+      allow update: if (isOwner(userId) && isAllowedCallerIn('antariksa_allowedUsers'))
+        && isValidUserDoc(request.resource.data, userId, 60)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.email == resource.data.email;
+      allow delete: if isAdmin() || isOwner(userId);
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

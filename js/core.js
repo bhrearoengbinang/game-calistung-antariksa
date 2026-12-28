@@ -330,6 +330,9 @@ function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   updateHeader();
   renderPetaMisi();
+  if (window.AuthSync && typeof window.AuthSync.scheduleSync === 'function') {
+    window.AuthSync.scheduleSync();
+  }
 }
 
 function childCallSuffix() {
@@ -726,6 +729,18 @@ function checkAchievements() {
 }
 
 function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = false) {
+  if (window.AuthSync && typeof window.AuthSync.isDemoMode === 'function' && window.AuthSync.isDemoMode()) {
+    const r = String(reason || '').toLowerCase();
+    let dk = null;
+    if (r.includes('jelajah')) dk = 'jelajah';
+    else if (r.includes('meteor')) dk = 'meteor';
+    else if (r.includes('hitung') || r.includes('roket') || r.includes('planet') || r.includes('jarimatika')) dk = 'hitung';
+    else if (r.includes('puzzle')) dk = 'puzzle';
+    else if (r.includes('warnai') || r.includes('cat') || r.includes('eja') || r.includes('baca') || r.includes('tulis')) dk = 'warnai';
+    if (dk && typeof window.AuthSync.checkDemoLimit === 'function') {
+      window.AuthSync.checkDemoLimit(dk);
+    }
+  }
   const prevLv = getCurrentLevelInfo().cur.lv;
   const prevSkills = BRUSH_SKILLS.filter(s => isBrushSkillUnlocked(s.id)).length;
   const prevChests = state.chestsReady || 0;

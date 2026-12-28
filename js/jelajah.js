@@ -123,6 +123,11 @@ function resizeJelajahCanvas() {
 }
 
 function openJelajahPlanet(idx) {
+  const pl = PLANETS[idx % PLANETS.length];
+  if (pl && pl.id !== 'jungle' && window.AuthSync && window.AuthSync.isDemoMode && window.AuthSync.isDemoMode()) {
+    window.AuthSync.openDemoLimitModal('Mode Demo hanya membuka Planet 1 (Hutan Belantara). Beli akses penuh Rp 49.000 untuk menjelajahi semua 8 planet & Stiker Rahasia!');
+    return;
+  }
   if (idx > (state.maxPlanetReached || 0) && !state.unlockAll) {
     sfx.softNo();
     showToast(`Mendaratlah di Planet ${idx + 1} dulu dengan roket!`);
@@ -148,16 +153,27 @@ function generateJelajahCard() {
   const entry = JELAJAH_CONSONANTS[Math.floor(Math.random() * JELAJAH_CONSONANTS.length)];
   const vowels = ['a', 'i', 'u', 'e', 'o'];
   let items = [];
+  const used = new Set();
+  const addItem = (text) => {
+    if (used.has(text)) return false;
+    used.add(text);
+    items.push({ text, spoken: text.replace(/\s+/g, ''), done: false });
+    return true;
+  };
   if (jelajahLevel === 'dasar') {
     const vPick = shuffleArr(vowels).slice(0, 4);
-    vPick.forEach(v => items.push({ text: `${entry.c}${v} ${entry.c}${v}`, spoken: `${entry.c}${v}${entry.c}${v}`, done: false }));
-    for (let i = 0; i < 4; i++) {
-      const pair = shuffleArr(vowels).slice(0, 2);
-      items.push({ text: `${entry.c}${pair[0]} ${entry.c}${pair[1]}`, spoken: `${entry.c}${pair[0]}${entry.c}${pair[1]}`, done: false });
+    vPick.forEach(v => addItem(`${entry.c}${v} ${entry.c}${v}`));
+    // Build all unique mixed pairs and shuffle them so no duplicates ever appear
+    const allMixed = [];
+    for (let i = 0; i < vowels.length; i++) {
+      for (let j = 0; j < vowels.length; j++) {
+        if (i !== j) allMixed.push(`${entry.c}${vowels[i]} ${entry.c}${vowels[j]}`);
+      }
     }
+    shuffleArr(allMixed).forEach(t => { if (items.length < 8) addItem(t); });
   } else {
-    shuffleArr(vowels).forEach(v => items.push({ text: `${entry.c}${v}`, spoken: `${entry.c}${v}`, done: false }));
-    shuffleArr(entry.words).slice(0, 3).forEach(w => items.push({ text: w, spoken: w.replace(/\s+/g, ''), done: false }));
+    shuffleArr(vowels).forEach(v => addItem(`${entry.c}${v}`));
+    shuffleArr(entry.words).forEach(w => { if (items.length < 8) addItem(w); });
   }
   jelajahCard = { c: entry.c, bg: jelajahLevel === 'dasar' ? '#FFFFFF' : entry.bg, items };
   jelajahItemIdx = 0;
@@ -436,19 +452,61 @@ function showJelajahDiscoveryModal(disc, pl) {
   modal.classList.remove('hidden');
 }
 
+const ID_LETTER_PHONETIC = {
+  a: 'a', b: 'be', c: 'ce', d: 'de', e: 'e', f: 'ef', g: 'ge', h: 'ha',
+  i: 'i', j: 'je', k: 'ka', l: 'el', m: 'em', n: 'en', o: 'o', p: 'pe',
+  q: 'ki', r: 'er', s: 'es', t: 'te', u: 'u', v: 've', w: 'we', x: 'eks',
+  y: 'ye', z: 'zet'
+};
+
+function expandIndonesianLetters(raw) {
+  // Replace standalone letters or consonant-only tokens (e.g. "PP.", "p p", "bb")
+  const tokens = String(raw || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  const out = [];
+  for (const tok of tokens) {
+    if (tok.length === 1 && ID_LETTER_PHONETIC[tok]) {
+      out.push(ID_LETTER_PHONETIC[tok]);
+    } else if (/^[bcdfghjklmnpqrstvwxyz]+$/.test(tok)) {
+      // Consonant-only string like "pp", "bb", "dd" -> "pepe", "bebe", "dede"
+      for (const ch of tok) out.push(ID_LETTER_PHONETIC[ch] || ch);
+    } else {
+      out.push(tok);
+    }
+  }
+  return out.join('');
+}
+
 function matchSpokenToTarget(transcript, target) {
   const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const said = norm(transcript);
+  const saidRaw = norm(transcript);
+  const saidExp = expandIndonesianLetters(transcript);
   const want = norm(target);
-  if (!said || !want) return false;
-  if (said.includes(want)) return true;
-  // Soft Indonesian STT endings (e.g., "ma" heard as "mah"/"mak"/"em")
-  if (want.length === 2) {
-    const alt = want + 'h';
-    if (said.includes(alt)) return true;
-    const parts = transcript.toLowerCase().trim().split(/\s+/);
-    if (parts.some(p => p.startsWith(want))) return true;
+  const wantExp = expandIndonesianLetters(target);
+  if (!saidRaw || !want) return false;
+
+  // Direct match (raw or expanded Indonesian letter names: "PP." -> "pepe" == "pepe")
+  if (saidRaw.includes(want) || saidExp.includes(want) || saidExp.includes(wantExp)) return true;
+
+  // Compare simplified phonetic form (remove trailing soft 'h' or 'k' added by STT, e.g. "peh" -> "pe")
+  const soften = s => s.replace(/([aiueo])[hk](?=[bcdfghjklmnpqrstvwxyz]|$)/g, '$1');
+  if (soften(saidRaw).includes(want) || soften(saidExp).includes(want)) return true;
+
+  // For repeated syllables like "pe pe" / "be be" where STT transcribes a single letter "p" or "pe"
+  const rawTokens = String(transcript || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (want.length === 4 && want.slice(0, 2) === want.slice(2, 4)) {
+    const syl = want.slice(0, 2);
+    const sylSoft = soften(saidExp);
+    if (sylSoft === syl + syl || saidRaw === syl[0] + syl[0]) return true;
   }
+
+  // Soft 2-letter syllable match (e.g., "ma" heard as "mah"/"mak"/"mak", or "pe" as "p")
+  if (want.length === 2) {
+    if (saidExp === want || saidRaw === want + 'h') return true;
+    if (rawTokens.some(p => p.startsWith(want) || expandIndonesianLetters(p) === want)) return true;
+  }
+
+  // Handle "p e" spelled out for "pe"
+  if (want.length === 2 && saidRaw === want) return true;
   return false;
 }
 

@@ -154,8 +154,12 @@
     @media (min-width: 1024px) {
       .garasi-badges-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
-    .jelajah-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+    .jelajah-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: stretch; }
     .jelajah-album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .jelajah-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 520px) {
+      .jelajah-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
     @media (min-width: 640px) {
       .jelajah-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -256,11 +260,23 @@
         <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
           <span id="voice-icon">🔊</span>
         </button>
+        <button id="hdr-admin-pill" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold items-center gap-1" style="background: rgba(242, 201, 76, 0.34); border-color: #C9A94E; color: #2B2208;" title="Panel Admin Pembeli">
+          <span>👑</span><span class="hidden sm:inline">Admin</span>
+        </button>
         <button id="btn-parent-modal" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] bg-[var(--card)] flex items-center gap-1" title="Pojok Orang Tua">
           <span>📋</span><span class="hidden sm:inline">Orang Tua</span>
         </button>
       </div>
     </header>
+
+    <!-- Demo Mode Banner (shown only while trying Demo Mode) -->
+    <div id="demo-mode-banner" class="hidden rounded-2xl border-2 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background: #FFF6DC; border-color: #D4B45C; color: #5C440C;">
+      <span>✨ Mode Demo · Planet Hutan &amp; maks 2× per game</span>
+      <div class="flex items-center gap-1.5">
+        <button id="demo-banner-login" type="button" class="px-2.5 py-1 rounded-lg border border-[#5D90B5] bg-white text-[#36648B] font-bold cursor-pointer">Login Pembeli</button>
+        <button id="demo-banner-buy" type="button" class="px-2.5 py-1 rounded-lg text-white font-bold cursor-pointer" style="background: #3F7D55; border: none;">Beli Rp 49.000</button>
+      </div>
+    </div>
 
     <!-- Main 7-Tab Navigation (Clean Nano Banana Icons + Clear Labels) -->
     <nav class="main-nav-grid" aria-label="Pilih Permainan">
@@ -545,26 +561,26 @@
           </div>
 
           <!-- Right: Compact Reading Card (NO auto-read!) -->
-          <div class="space-y-2.5">
+          <div class="flex flex-col justify-between gap-2.5 h-full">
             <div class="flex items-center justify-between gap-2">
               <div class="flex gap-1.5">
-                <button id="jelajah-lvl-dasar" type="button" class="game-btn px-3 py-1 rounded-xl border-2 text-xs font-bold">Dasar (Putih)</button>
-                <button id="jelajah-lvl-lanjut" type="button" class="game-btn px-3 py-1 rounded-xl border-2 text-xs font-bold">Lanjut (Warna)</button>
+                <button id="jelajah-lvl-dasar" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Dasar (Putih)</button>
+                <button id="jelajah-lvl-lanjut" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Lanjut (Warna)</button>
               </div>
-              <button id="jelajah-new-card" type="button" class="game-btn px-2.5 py-1 rounded-xl border text-xs font-bold bg-[var(--background)]">↺ Acak</button>
+              <button id="jelajah-new-card" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">↺ Acak</button>
             </div>
 
-            <div id="jelajah-card-box" class="rounded-2xl border-2 border-[var(--border)] p-3 space-y-2.5" style="background: #FFFFFF;">
+            <div id="jelajah-card-box" class="flex-1 flex flex-col justify-center rounded-2xl border-2 border-[var(--border)] p-3 sm:p-4 space-y-3" style="background: #FFFFFF;">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-stone-600">Baca kartu untuk melangkah!</span>
                 <span id="jelajah-card-letter" class="text-2xl font-extrabold text-stone-800 leading-none">Ma</span>
               </div>
-              <div id="jelajah-card-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+              <div id="jelajah-card-grid" class="jelajah-card-grid"></div>
             </div>
 
-            <div class="flex flex-wrap items-center gap-2">
-              <button id="jelajah-mic-btn" type="button" class="game-btn flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-white" style="background: #5D90B5;">🎤 Baca</button>
-              <button id="jelajah-manual-ok" type="button" class="game-btn py-2.5 px-3 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(126,168,134,0.24);">✅ Terbaca</button>
+            <div class="flex items-center gap-2">
+              <button id="jelajah-mic-btn" type="button" class="game-btn flex-1 py-2.5 px-4 rounded-xl border-2 text-sm font-bold text-white" style="background: #5D90B5; border-color: #467396;">🎤 Baca</button>
+              <button id="jelajah-manual-ok" type="button" class="game-btn py-2.5 px-3.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold shrink-0" style="background: rgba(126,168,134,0.24);">✅ Terbaca</button>
             </div>
           </div>
         </div>
@@ -1227,6 +1243,17 @@
               Reset Progres
             </button>
           </div>
+          <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold">Akun Google</span>
+              <span id="parent-auth-email" class="font-semibold opacity-80 truncate max-w-[170px]">Belum login</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button id="parent-auth-signin" type="button" class="px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(93,144,181,0.18); border-color: #5D90B5;">Login Google</button>
+              <button id="parent-auth-signout" type="button" class="hidden px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(201,116,94,0.14); border-color: #C9745E;">Keluar Akun</button>
+              <button id="btn-open-admin" type="button" class="hidden px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(242,201,76,0.34); border-color: #C9A94E;">👑 Kelola Pembeli</button>
+            </div>
+          </div>
           <p class="text-[11px] opacity-75 pt-1">
             📲 <strong>Pasang di HP/PC (Offline):</strong> Klik tombol <em>Pasang App</em> di Chrome/Edge, atau di Safari iPhone/iPad ketuk <em>Bagikan → Tambah ke Layar Utama</em>.
           </p>
@@ -1235,24 +1262,120 @@
     </div>
 
     <!-- =========================================================
-         CENTERED "SIAP BERMAIN?" START / RESUME MODAL (Misi Antariksa Theme)
+         CENTERED "SIAP BERMAIN?" START / AUTH GATE MODAL (Misi Antariksa Theme)
          ========================================================= -->
     <div id="ready-timer-modal" class="hidden fixed inset-0 z-[65] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px); padding: 20px;">
-      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 370px; padding: 28px 24px 24px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34); display: flex; flex-direction: column; gap: 16px; box-sizing: border-box;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D5DCE6; border-radius: 26px; width: 100%; max-width: 390px; padding: 26px 22px 22px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.34); display: flex; flex-direction: column; gap: 14px; box-sizing: border-box;">
         <div style="display: flex; justify-content: center;">
-          <img src="./assets/stickers/astronaut.png" alt="Astronot" style="width: 96px; height: 96px; object-fit: contain; display: block;" draggable="false" />
+          <img src="./assets/stickers/astronaut.png" alt="Astronot" style="width: 88px; height: 88px; object-fit: contain; display: block;" draggable="false" />
         </div>
-        <div style="display: flex; flex-direction: column; gap: 6px;">
-          <h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: #243044;">Siap Bermain?</h2>
-          <p style="margin: 0; font-size: 13.5px; line-height: 1.5; color: #566375;">Tekan tombol <strong>Mulai</strong> untuk mulai bermain. Waktu bermain akan berjalan otomatis.</p>
+        <div style="display: flex; flex-direction: column; gap: 5px;">
+          <h2 style="margin: 0; font-size: 24px; font-weight: 800; line-height: 1.2; color: #243044;">Misi Antariksa</h2>
+          <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #566375;">Petualangan Calistung luar angkasa untuk anak usia 5–6 tahun.</p>
         </div>
-        <div style="background: rgba(93, 144, 181, 0.12); border: 1.5px solid rgba(93, 144, 181, 0.34); border-radius: 18px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px;">
+
+        <!-- Logged-in account bar -->
+        <div id="auth-account-bar" style="display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; border-radius: 12px; background: rgba(93,144,181,0.10); border: 1px solid rgba(93,144,181,0.28); font-size: 11.5px;">
+          <span id="auth-account-email" style="font-weight: 700; color: #36648B; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"></span>
+          <button id="auth-account-signout" type="button" style="border: none; background: transparent; color: #9E4E3A; font-weight: 700; cursor: pointer; white-space: nowrap;">Keluar</button>
+        </div>
+
+        <!-- Auth Gate Box (shown when signed out / unregistered / device limit) -->
+        <div id="auth-gate-box" style="display: flex; flex-direction: column; gap: 9px; background: #FFFFFF; border: 1.5px solid #D5DCE6; border-radius: 18px; padding: 14px;">
+          <p id="auth-gate-status" style="margin: 0; font-size: 12.5px; line-height: 1.45; color: #445063;">Memeriksa status akun...</p>
+          <button id="auth-btn-google" type="button" class="game-btn" style="display: none; width: 100%; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border: 1.5px solid #CFD7E2; border-radius: 12px; background: #FFFFFF; color: #243044; font-size: 14px; font-weight: 700; cursor: pointer;">
+            <span>🔐</span><span>Masuk dengan Google</span>
+          </button>
+          <button id="auth-btn-demo" type="button" class="game-btn" style="display: none; width: 100%; padding: 10px 14px; border: none; border-radius: 12px; background: #F2C94C; color: #2B2208; font-size: 13.5px; font-weight: 800; cursor: pointer;">
+            Coba Mode Demo (Gratis)
+          </button>
+          <button id="auth-btn-buy" type="button" class="game-btn" style="display: none; width: 100%; padding: 10px 14px; border: none; border-radius: 12px; background: #3F7D55; color: #FFFFFF; font-size: 13.5px; font-weight: 700; cursor: pointer;">
+            Beli Akses Penuh · Rp 49.000 (WA)
+          </button>
+          <button id="auth-btn-signout" type="button" style="display: none; width: 100%; padding: 8px 12px; border: 1px solid #CFD7E2; border-radius: 10px; background: transparent; color: #566375; font-size: 12px; font-weight: 700; cursor: pointer;">
+            Ganti Akun Google
+          </button>
+        </div>
+
+        <!-- Timer Box (shown only when approved) -->
+        <div id="ready-timer-remaining-wrap" style="display: none; background: rgba(93, 144, 181, 0.12); border: 1.5px solid rgba(93, 144, 181, 0.34); border-radius: 18px; padding: 14px 16px; flex-direction: column; gap: 4px;">
           <div style="font-size: 12px; font-weight: 600; color: #526B82;">Sisa waktu bermain</div>
           <div id="ready-timer-display" style="font-size: 32px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; color: #36648B;">10:00</div>
         </div>
-        <button id="ready-timer-start-btn" type="button" class="game-btn" style="width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: #5D90B5; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3E6787;">
+        <button id="ready-timer-start-btn" type="button" class="game-btn" style="display: none; width: 100%; padding: 13px 16px; border: none; border-radius: 14px; background: #5D90B5; color: #FFFFFF; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #3E6787;">
           Mulai Bermain
         </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         DEMO LIMIT MODAL
+         ========================================================= -->
+    <div id="demo-limit-modal" class="hidden fixed inset-0 z-[72] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.78); backdrop-filter: blur(4px); padding: 20px;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #D4B45C; border-radius: 24px; width: 100%; max-width: 370px; padding: 24px 20px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.36); display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 42px; line-height: 1;">✨</div>
+        <h3 style="margin: 0; font-size: 20px; font-weight: 800; color: #243044;">Batas Mode Demo</h3>
+        <p id="demo-limit-desc" style="margin: 0; font-size: 13px; line-height: 1.5; color: #566375;">Kuota Mode Demo sudah habis. Beli akses penuh sekali bayar Rp 49.000 untuk bermain tanpa batas!</p>
+        <button id="demo-limit-buy" type="button" class="game-btn" style="width: 100%; padding: 11px 14px; border: none; border-radius: 12px; background: #3F7D55; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer;">
+          Beli Akses Penuh · Rp 49.000 (WA)
+        </button>
+        <button id="demo-limit-login" type="button" class="game-btn" style="width: 100%; padding: 10px 14px; border: 1.5px solid #5D90B5; border-radius: 12px; background: #FFFFFF; color: #36648B; font-size: 13px; font-weight: 700; cursor: pointer;">
+          Sudah Beli? Login Google
+        </button>
+        <button id="demo-limit-close" type="button" style="padding: 6px; border: none; background: transparent; color: #566375; font-size: 12px; font-weight: 700; cursor: pointer;">Tutup</button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         SINGLE-SESSION DEVICE CONFLICT MODAL
+         ========================================================= -->
+    <div id="device-conflict-modal" class="hidden fixed inset-0 z-[74] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(5px); padding: 20px;">
+      <div style="background: #FAF8F3; color: #243044; border: 2px solid #CFD7E2; border-radius: 24px; width: 100%; max-width: 370px; padding: 24px 20px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38); display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-size: 38px; line-height: 1;">📱</div>
+        <h3 style="margin: 0; font-size: 19px; font-weight: 800;">Akun Sedang Dipakai</h3>
+        <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #566375;">Akun ini sedang aktif di <strong id="device-conflict-label">perangkat lain</strong>. Pindahkan sesi ke perangkat ini?</p>
+        <button id="device-takeover-btn" type="button" class="game-btn" style="width: 100%; padding: 11px 14px; border: none; border-radius: 12px; background: #5D90B5; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer;">
+          Pindahkan ke Perangkat Ini
+        </button>
+        <button id="device-conflict-signout" type="button" style="padding: 8px; border: 1px solid #CFD7E2; border-radius: 10px; background: transparent; color: #566375; font-size: 12px; font-weight: 700; cursor: pointer;">
+          Keluar Akun
+        </button>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         SECRET ADMIN PANEL (ONLY VISIBLE FOR bhre.wij@gmail.com)
+         ========================================================= -->
+    <div id="admin-panel-modal" class="hidden fixed inset-0 z-[76] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.80); backdrop-filter: blur(4px); padding: 16px;">
+      <div style="background: #FFFFFF; color: #243044; border: 2px solid #CFD7E2; border-radius: 22px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 22px 48px rgba(15,23,42,0.35);">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 style="margin: 0; font-size: 18px; font-weight: 800;">👑 Admin Pembeli · Misi Antariksa</h3>
+            <p style="margin: 0; font-size: 11.5px; color: #566375;">Koleksi: <code>antariksa_allowedUsers</code> (jejakdino-db)</p>
+          </div>
+          <button id="admin-close" type="button" class="px-2.5 py-1 rounded-lg border text-xs font-bold" style="border-color: #CFD7E2;">Tutup</button>
+        </div>
+
+        <form id="admin-add-form" class="space-y-2 p-3 rounded-xl border" style="border-color: #CFD7E2; background: #FAF8F3;">
+          <div class="text-xs font-extrabold" style="color: #36648B;">Tambah / Aktifkan Pembeli</div>
+          <input id="admin-add-email" type="email" required placeholder="Email Gmail pembeli (contoh: bunda@gmail.com)" class="w-full px-3 py-2 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="admin-add-name" type="text" placeholder="Nama pembeli" class="px-3 py-2 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+            <input id="admin-add-wa" type="text" placeholder="No. WA" class="px-3 py-2 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="admin-add-date" type="text" placeholder="dd/mm/yyyy" class="px-3 py-2 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+            <input id="admin-add-note" type="text" placeholder="Catatan" class="px-3 py-2 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+          </div>
+          <button type="submit" class="w-full py-2 rounded-xl text-xs font-extrabold text-white" style="background: #3F7D55; border: none; cursor: pointer;">Simpan &amp; Aktifkan Pembeli</button>
+        </form>
+
+        <div class="flex items-center gap-2">
+          <input id="admin-search-input" type="text" placeholder="Cari email / nama / WA..." class="flex-1 px-3 py-1.5 rounded-lg border text-xs" style="border-color: #CFD7E2;" />
+          <button id="admin-refresh-btn" type="button" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold" style="border-color: #CFD7E2;">Refresh</button>
+        </div>
+        <div id="admin-users-count" class="text-[11px] font-bold" style="color: #566375;">0 akun</div>
+        <div id="admin-users-list" class="space-y-2"></div>
       </div>
     </div>
 
@@ -1298,5 +1421,6 @@
   <script src="./js/mini.js"></script>
   <script src="./js/jelajah.js"></script>
   <script src="./js/init.js"></script>
+  <script type="module" src="./js/auth-sync.js"></script>
 </body>
 </html>
