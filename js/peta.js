@@ -78,11 +78,16 @@ function renderPetaMisi() {
         ${!isReached ? '<div class="absolute inset-0 flex items-center justify-center"><span class="w-9 h-9 rounded-full bg-white/90 border border-[var(--border)] flex items-center justify-center text-lg shadow">🔒</span></div>' : ''}
         ${allDone ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-[#2B2208] shadow" style="background:#F2C94C;">★ Selesai</span>' : ''}
       </div>
-      <div class="w-full px-2.5 py-2 flex items-center justify-between gap-1 bg-[var(--card)]">
-        <span class="text-xs font-extrabold leading-tight truncate">${isReached ? pl.short : `Planet ${idx + 1}`}</span>
-        <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg border shrink-0" style="border-color:${allDone ? '#C9A94E' : isReached ? '#5B8C68' : 'var(--border)'};background:${allDone ? 'rgba(242,201,76,0.22)' : isReached ? 'rgba(126,168,134,0.16)' : 'var(--background)'}">
-          ${isReached ? `👣 ${stepsDone}/5` : 'Terkunci'}
-        </span>
+      <div class="w-full px-2.5 py-2 flex flex-col gap-1.5 bg-[var(--card)]">
+        <div class="flex items-center justify-between gap-1">
+          <span class="text-xs font-extrabold leading-tight truncate">${isReached ? pl.short : `Planet ${idx + 1}`}</span>
+          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg border shrink-0" style="border-color:${allDone ? '#C9A94E' : isReached ? '#5B8C68' : 'var(--border)'};background:${allDone ? 'rgba(242,201,76,0.22)' : isReached ? 'rgba(126,168,134,0.16)' : 'var(--background)'}">
+            ${isReached ? `👣 ${stepsDone}/5` : 'Terkunci'}
+          </span>
+        </div>
+        ${isReached
+          ? `<div class="w-full py-1 px-2 rounded-lg text-[10.5px] font-extrabold text-center" style="background:${allDone ? 'rgba(242,201,76,0.26)' : isCurrent ? '#5D90B5' : 'rgba(91,140,104,0.16)'};color:${isCurrent && !allDone ? '#FFFFFF' : allDone ? '#6E4C0E' : '#2E5438'}">${allDone ? '★ Baca Lagi →' : '📖 Jelajah →'}</div>`
+          : `<div class="w-full py-1 px-2 rounded-lg text-[10.5px] font-bold text-center text-[var(--muted-foreground)] bg-[var(--background)]">Terbuka nanti</div>`}
       </div>
     `;
     if (isReached) {
@@ -98,7 +103,7 @@ function renderPetaMisi() {
     grid.appendChild(card);
   });
 
-  // Visual-First Main Quest Board
+  // Visual-First Main Quest Board (4 Misi)
   const curPlanet = PLANETS[curIdx];
   const nextPlanet = PLANETS[(curIdx + 1) % PLANETS.length];
   document.getElementById('quest-board-title').textContent = `Misi ${curPlanet.short}`;
@@ -130,9 +135,27 @@ function renderPetaMisi() {
   document.getElementById('quest-fuel-bar').style.width = `${fuelPct}%`;
   document.getElementById('quest-fuel-btn').textContent = fuel >= 4 ? `🚀 Terbang! →` : `🚀 Isi Bahan Bakar →`;
 
-  const completedQuests = (paintDone ? 1 : 0) + (meteorDone ? 1 : 0) + (fuel >= 5 || fuelDone ? 1 : 0);
-  document.getElementById('quest-board-summary').textContent = `${completedQuests} / 3 ✅`;
-  document.getElementById('quest-board-bar').style.width = `${Math.round((completedQuests / 3) * 100)}%`;
+  const jSteps = Math.min(5, Number((state.exploredSteps || {})[curPlanet.id]) || 0);
+  const jDone = jSteps >= 5;
+  const jBadge = document.getElementById('quest-jelajah-badge');
+  const jTitle = document.getElementById('quest-jelajah-title');
+  const jProg = document.getElementById('quest-jelajah-prog');
+  const jBar = document.getElementById('quest-jelajah-bar');
+  const jBtn = document.getElementById('quest-jelajah-btn');
+  if (jBadge) jBadge.textContent = jDone ? '✅' : `${jSteps} / 5`;
+  if (jTitle) jTitle.textContent = `Jelajah ${curPlanet.short}`;
+  if (jProg) jProg.textContent = makeIconPips(jSteps, 5, '👣', '○');
+  if (jBar) jBar.style.width = `${Math.round((jSteps / 5) * 100)}%`;
+  if (jBtn) {
+    jBtn.textContent = jDone ? `★ Baca Lagi →` : `📖 Jelajah ${curPlanet.short} →`;
+    jBtn.onclick = () => {
+      if (typeof openJelajahPlanet === 'function') openJelajahPlanet(curIdx);
+    };
+  }
+
+  const completedQuests = (paintDone ? 1 : 0) + (meteorDone ? 1 : 0) + (fuel >= 5 || fuelDone ? 1 : 0) + (jDone ? 1 : 0);
+  document.getElementById('quest-board-summary').textContent = `${completedQuests} / 4 ✅`;
+  document.getElementById('quest-board-bar').style.width = `${Math.round((completedQuests / 4) * 100)}%`;
 }
 
 // =========================================================================

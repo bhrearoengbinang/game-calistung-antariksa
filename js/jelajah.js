@@ -195,11 +195,20 @@ function renderJelajahUI() {
     jelajahCard.items.forEach((it, i) => {
       const cell = document.createElement('div');
       const isCur = i === jelajahItemIdx && !it.done;
-      cell.className = 'rounded-xl border-2 px-2 py-3 text-center font-extrabold text-xl sm:text-2xl tracking-wide transition select-none';
+      cell.className = 'rounded-xl border-2 px-1.5 py-2.5 text-center font-extrabold text-lg sm:text-xl tracking-wide transition select-none';
+      cell.style.position = 'relative';
+      cell.style.minHeight = '52px';
+      cell.style.display = 'flex';
+      cell.style.alignItems = 'center';
+      cell.style.justifyContent = 'center';
+      cell.style.whiteSpace = 'nowrap';
+      cell.style.overflow = 'hidden';
       cell.style.borderColor = it.done ? '#5B8C68' : isCur ? '#D99B26' : 'rgba(51,59,72,0.18)';
       cell.style.background = it.done ? 'rgba(126,168,134,0.26)' : isCur ? 'rgba(242,201,76,0.42)' : 'rgba(255,255,255,0.75)';
       cell.style.color = it.done ? '#2E5438' : '#232B38';
-      cell.textContent = it.done ? `✓ ${it.text}` : it.text;
+      cell.innerHTML = it.done
+        ? `<span style="white-space:nowrap">${it.text}</span><span aria-hidden="true" style="position:absolute;top:3px;right:5px;font-size:11px;font-weight:900;color:#2E5438;line-height:1">✓</span>`
+        : `<span style="white-space:nowrap">${it.text}</span>`;
       grid.appendChild(cell);
     });
   }

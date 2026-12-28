@@ -369,14 +369,14 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span id="quest-board-summary" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 3 ✅</span>
+            <span id="quest-board-summary" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 4 ✅</span>
             <div class="w-24 h-3 rounded-full border-2 border-[var(--border)] overflow-hidden bg-[var(--background)]">
               <div id="quest-board-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
             </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <!-- QUEST 1: WARNAI GALAKSI -->
           <div id="quest-card-paint" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(93, 144, 181, 0.48); background: rgba(111, 163, 199, 0.10);">
             <div class="space-y-2.5">
@@ -470,6 +470,37 @@
             </div>
             <button id="quest-fuel-btn" data-goto="hitung" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #5B8C68;">
               🚀 Isi Bahan Bakar →
+            </button>
+          </div>
+
+          <!-- QUEST 4: JELAJAH PLANET (KARTU BACA) -->
+          <div id="quest-card-jelajah" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(201, 169, 78, 0.65); background: rgba(242, 201, 76, 0.12);">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-[#2B2208]" style="background: #F2C94C;">MISI 4</span>
+                <span id="quest-jelajah-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                  <img src="./assets/ui/ui_jelajah.png" alt="Jelajah Planet" class="w-full h-full object-contain" draggable="false" />
+                </div>
+                <div class="min-w-0">
+                  <div id="quest-jelajah-title" class="text-sm sm:text-base font-bold leading-tight">Jelajah Planet</div>
+                  <div class="flex flex-wrap items-center gap-1 mt-1 text-xs font-bold">
+                    <span class="px-1.5 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]">📖 Kartu Baca</span>
+                    <span class="px-1.5 py-0.5 rounded-lg border border-[#C9A94E] bg-[#FFF8E1] text-[#6E4C0E]">🎁 Stiker</span>
+                  </div>
+                </div>
+              </div>
+              <div class="space-y-1">
+                <div id="quest-jelajah-prog" class="flex items-center justify-center gap-1 text-sm leading-none">○ ○ ○ ○ ○</div>
+                <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+                  <div id="quest-jelajah-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C9A94E;"></div>
+                </div>
+              </div>
+            </div>
+            <button id="quest-jelajah-btn" type="button" class="game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-[#2B2208]" style="background: #F2C94C;">
+              📖 Jelajah Sekarang →
             </button>
           </div>
         </div>
