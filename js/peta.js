@@ -15,18 +15,14 @@ function renderPetaMisi() {
   document.getElementById('peta-captain-title').textContent = name ? `Kapten ${name}!` : 'Kapten Astronot!';
   document.getElementById('peta-rank-label').textContent = `Lv.${lvInfo.cur.lv} · ${lvInfo.cur.title}`;
 
-  if (lvInfo.next) {
-    const span = lvInfo.next.minStars - lvInfo.cur.minStars;
-    const prog = Math.max(0, state.stars - lvInfo.cur.minStars);
-    const pct = Math.min(100, Math.round((prog / span) * 100));
-    document.getElementById('peta-xp-text').textContent = `⭐ ${state.stars} / ${lvInfo.next.minStars}`;
-    document.getElementById('peta-xp-bar').style.width = `${pct}%`;
-  } else {
-    document.getElementById('peta-xp-text').textContent = `⭐ ${state.stars} MAX!`;
-    document.getElementById('peta-xp-bar').style.width = '100%';
-  }
+  document.getElementById('peta-xp-text').innerHTML = lvInfo.next
+    ? `<span style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('star', 16)}<span>${state.stars} / ${lvInfo.next.minStars}</span></span>`
+    : `<span style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('star', 16)}<span>${state.stars} MAX!</span></span>`;
+  document.getElementById('peta-xp-bar').style.width = lvInfo.next
+    ? `${Math.min(100, Math.round((Math.max(0, state.stars - lvInfo.cur.minStars) / (lvInfo.next.minStars - lvInfo.cur.minStars)) * 100))}%`
+    : '100%';
 
-  // Animated SVG Treasure Chest Box
+  // Animated Treasure Chest Box
   const cBtn = document.getElementById('peta-open-chest-btn');
   const cLbl = document.getElementById('peta-chest-label');
   const cIcon = document.getElementById('peta-chest-icon');
@@ -36,14 +32,14 @@ function renderPetaMisi() {
     cBtn.style.borderColor = '#C9A94E';
     cIcon.classList.add('anim-chest');
     cLbl.textContent = `Buka ${state.chestsReady} Peti!`;
-    if (cPips) cPips.textContent = '✨ 🎁 ✨';
+    if (cPips) cPips.innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('sparkle', 14)}${uiIcon('chest', 16)}${uiIcon('sparkle', 14)}</span>`;
   } else {
     const curStars = Math.min(2, Math.max(0, state.chestStarCounter || 0));
     cBtn.style.background = 'var(--background)';
     cBtn.style.borderColor = 'var(--border)';
     cIcon.classList.remove('anim-chest');
     cLbl.textContent = 'Peti Hadiah';
-    if (cPips) cPips.textContent = makeIconPips(curStars, 3, '⭐', '○');
+    if (cPips) cPips.innerHTML = makeIconPips(curStars, 3, uiIcon('star', 14));
   }
 
   // World Map 8 Planets (Nano Banana Scenic Cards!)
@@ -74,19 +70,19 @@ function renderPetaMisi() {
     card.innerHTML = `
       <div class="relative w-full overflow-hidden" style="height:82px;background:#223047;">
         <img src="./assets/jelajah/${pl.id}.jpg" alt="${pl.short}" class="w-full h-full object-cover block" style="${bgFilter}" draggable="false" />
-        ${isCurrent ? '<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-white shadow" style="background:#5D90B5;">🚀 Di Sini</span>' : ''}
-        ${!isReached ? '<div class="absolute inset-0 flex items-center justify-center"><span class="w-9 h-9 rounded-full bg-white/90 border border-[var(--border)] flex items-center justify-center text-lg shadow">🔒</span></div>' : ''}
-        ${allDone ? '<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-[#2B2208] shadow" style="background:#F2C94C;">★ Selesai</span>' : ''}
+        ${isCurrent ? `<span class="absolute top-1.5 right-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-white shadow inline-flex items-center gap-1" style="background:#5D90B5;">${stickerIcon('rocket', 12)}Di Sini</span>` : ''}
+        ${!isReached ? `<div class="absolute inset-0 flex items-center justify-center"><span class="w-9 h-9 rounded-full bg-white/95 border border-[var(--border)] flex items-center justify-center shadow">${uiIcon('lock', 18)}</span></div>` : ''}
+        ${allDone ? `<span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded-lg text-[10px] font-extrabold text-[#2B2208] shadow inline-flex items-center gap-1" style="background:#F2C94C;">${uiIcon('star', 11)}Selesai</span>` : ''}
       </div>
       <div class="w-full px-2.5 py-2 flex flex-col gap-1.5 bg-[var(--card)]">
         <div class="flex items-center justify-between gap-1">
           <span class="text-xs font-extrabold leading-tight truncate">${isReached ? pl.short : `Planet ${idx + 1}`}</span>
-          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg border shrink-0" style="border-color:${allDone ? '#C9A94E' : isReached ? '#5B8C68' : 'var(--border)'};background:${allDone ? 'rgba(242,201,76,0.22)' : isReached ? 'rgba(126,168,134,0.16)' : 'var(--background)'}">
-            ${isReached ? `👣 ${stepsDone}/5` : 'Terkunci'}
+          <span class="text-[11px] font-bold px-1.5 py-0.5 rounded-lg border shrink-0 inline-flex items-center gap-1" style="border-color:${allDone ? '#C9A94E' : isReached ? '#5B8C68' : 'var(--border)'};background:${allDone ? 'rgba(242,201,76,0.22)' : isReached ? 'rgba(126,168,134,0.16)' : 'var(--background)'}">
+            ${isReached ? `${uiIcon('footprint', 12)}${stepsDone}/5` : 'Terkunci'}
           </span>
         </div>
         ${isReached
-          ? `<div class="w-full py-1 px-2 rounded-lg text-[10.5px] font-extrabold text-center" style="background:${allDone ? 'rgba(242,201,76,0.26)' : isCurrent ? '#5D90B5' : 'rgba(91,140,104,0.16)'};color:${isCurrent && !allDone ? '#FFFFFF' : allDone ? '#6E4C0E' : '#2E5438'}">${allDone ? '★ Baca Lagi →' : '📖 Jelajah →'}</div>`
+          ? `<div class="w-full py-1 px-2 rounded-lg text-[10.5px] font-extrabold text-center inline-flex items-center justify-center gap-1" style="background:${allDone ? 'rgba(242,201,76,0.26)' : isCurrent ? '#5D90B5' : 'rgba(91,140,104,0.16)'};color:${isCurrent && !allDone ? '#FFFFFF' : allDone ? '#6E4C0E' : '#2E5438'}">${allDone ? `${uiIcon('star', 11)}Baca Lagi →` : `${uiIcon('book', 12)}Jelajah →`}</div>`
           : `<div class="w-full py-1 px-2 rounded-lg text-[10.5px] font-bold text-center text-[var(--muted-foreground)] bg-[var(--background)]">Terbuka nanti</div>`}
       </div>
     `;
@@ -107,33 +103,33 @@ function renderPetaMisi() {
   const curPlanet = PLANETS[curIdx];
   const nextPlanet = PLANETS[(curIdx + 1) % PLANETS.length];
   document.getElementById('quest-board-title').textContent = `Misi ${curPlanet.short}`;
-  document.getElementById('quest-board-sub').innerHTML = `🚀 Menuju <strong>${nextPlanet.short}</strong>`;
+  document.getElementById('quest-board-sub').innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;">${stickerIcon('rocket', 14)}Menuju <strong>${nextPlanet.short}</strong></span>`;
 
   const tier1Done = ['roket','planet','kucing','ufo'].filter(k => state.completedSheets.includes(k)).length;
   const paintPct = Math.min(100, Math.round((tier1Done / 4) * 100));
   const paintDone = tier1Done >= 4;
-  document.getElementById('quest-paint-badge').textContent = paintDone ? '✅' : `${tier1Done} / 4`;
-  document.getElementById('quest-paint-prog').textContent = makeIconPips(tier1Done, 4, '🎨', '○');
+  document.getElementById('quest-paint-badge').innerHTML = paintDone ? uiIcon('check', 15) : `${tier1Done} / 4`;
+  document.getElementById('quest-paint-prog').innerHTML = makeIconPips(tier1Done, 4, uiIcon('sparkle', 15));
   document.getElementById('quest-paint-bar').style.width = `${paintPct}%`;
-  document.getElementById('quest-paint-btn').textContent = paintDone ? '🎨 Gambar Rahasia →' : '🎨 Main Warnai →';
+  document.getElementById('quest-paint-btn').textContent = paintDone ? 'Gambar Rahasia →' : 'Main Warnai →';
 
   const meteorTarget = 5;
   const meteorProg = Math.min(meteorTarget, state.stats.meteorHits);
   const meteorPct = Math.min(100, Math.round((meteorProg / meteorTarget) * 100));
   const meteorDone = state.stats.meteorHits >= meteorTarget;
-  document.getElementById('quest-meteor-badge').textContent = meteorDone ? '✅' : `${meteorProg} / ${meteorTarget}`;
-  document.getElementById('quest-meteor-prog').textContent = makeIconPips(meteorProg, meteorTarget, '☄️', '○');
+  document.getElementById('quest-meteor-badge').innerHTML = meteorDone ? uiIcon('check', 15) : `${meteorProg} / ${meteorTarget}`;
+  document.getElementById('quest-meteor-prog').innerHTML = makeIconPips(meteorProg, meteorTarget, uiIcon('comet', 15));
   document.getElementById('quest-meteor-bar').style.width = `${meteorPct}%`;
-  document.getElementById('quest-meteor-btn').textContent = meteorDone ? '☄️ Main Lagi →' : '☄️ Tembak Meteor →';
+  document.getElementById('quest-meteor-btn').textContent = meteorDone ? 'Main Lagi →' : 'Tembak Meteor →';
 
   const fuel = Math.min(5, state.mathFuel);
   const fuelPct = Math.min(100, Math.round((fuel / 5) * 100));
   const fuelDone = (state.maxPlanetReached || 0) > curIdx;
-  document.getElementById('quest-fuel-badge').textContent = fuelDone ? '✅' : `${fuel} / 5`;
+  document.getElementById('quest-fuel-badge').innerHTML = fuelDone ? uiIcon('check', 15) : `${fuel} / 5`;
   document.getElementById('quest-fuel-title').textContent = `Ke ${nextPlanet.short}!`;
-  document.getElementById('quest-fuel-prog').textContent = makeIconPips(fuel, 5, '⛽', '○');
+  document.getElementById('quest-fuel-prog').innerHTML = makeIconPips(fuel, 5, uiIcon('flame', 15));
   document.getElementById('quest-fuel-bar').style.width = `${fuelPct}%`;
-  document.getElementById('quest-fuel-btn').textContent = fuel >= 4 ? `🚀 Terbang! →` : `🚀 Isi Bahan Bakar →`;
+  document.getElementById('quest-fuel-btn').textContent = fuel >= 4 ? 'Terbang! →' : 'Isi Bahan Bakar →';
 
   const jSteps = Math.min(5, Number((state.exploredSteps || {})[curPlanet.id]) || 0);
   const jDone = jSteps >= 5;
@@ -142,19 +138,19 @@ function renderPetaMisi() {
   const jProg = document.getElementById('quest-jelajah-prog');
   const jBar = document.getElementById('quest-jelajah-bar');
   const jBtn = document.getElementById('quest-jelajah-btn');
-  if (jBadge) jBadge.textContent = jDone ? '✅' : `${jSteps} / 5`;
+  if (jBadge) jBadge.innerHTML = jDone ? uiIcon('check', 15) : `${jSteps} / 5`;
   if (jTitle) jTitle.textContent = `Jelajah ${curPlanet.short}`;
-  if (jProg) jProg.textContent = makeIconPips(jSteps, 5, '👣', '○');
+  if (jProg) jProg.innerHTML = makeIconPips(jSteps, 5, uiIcon('footprint', 15));
   if (jBar) jBar.style.width = `${Math.round((jSteps / 5) * 100)}%`;
   if (jBtn) {
-    jBtn.textContent = jDone ? `★ Baca Lagi →` : `📖 Jelajah ${curPlanet.short} →`;
+    jBtn.textContent = jDone ? 'Baca Lagi →' : `Jelajah ${curPlanet.short} →`;
     jBtn.onclick = () => {
       if (typeof openJelajahPlanet === 'function') openJelajahPlanet(curIdx);
     };
   }
 
   const completedQuests = (paintDone ? 1 : 0) + (meteorDone ? 1 : 0) + (fuel >= 5 || fuelDone ? 1 : 0) + (jDone ? 1 : 0);
-  document.getElementById('quest-board-summary').textContent = `${completedQuests} / 4 ✅`;
+  document.getElementById('quest-board-summary').innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;"><span>${completedQuests} / 4</span>${uiIcon('check', 14)}</span>`;
   document.getElementById('quest-board-bar').style.width = `${Math.round((completedQuests / 4) * 100)}%`;
 }
 

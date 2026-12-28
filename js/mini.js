@@ -39,12 +39,12 @@ function switchMiniGame(name) {
 // MINI-GAME 1: RAKIT JEMBATAN BINTANG (POLA VARIATIF: ABAB, AAB, ABB, ABC, AABB)
 // -------------------------------------------------------------------------
 const BRIDGE_ITEMS = [
-  { id: 'star_y',   icon: '⭐', name: 'Bintang Kuning', bg: '#F7EBC6' },
-  { id: 'moon_b',   icon: '🌙', name: 'Bulan Biru',     bg: '#DCEAF4' },
-  { id: 'planet_r', icon: '🪐', name: 'Planet Cincin',  bg: '#F4DFD8' },
-  { id: 'heart_p',  icon: '💜', name: 'Hati Ungu',      bg: '#E9E2F2' },
-  { id: 'leaf_g',   icon: '🍀', name: 'Daun Hijau',     bg: '#DCEFE3' },
-  { id: 'gem_c',    icon: '💎', name: 'Kristal Biru',   bg: '#CFE8F5' }
+  { id: 'star_y',   sticker: 'star_smile', name: 'Bintang Kuning', bg: '#F7EBC6' },
+  { id: 'moon_b',   sticker: 'moon',       name: 'Bulan Biru',     bg: '#DCEAF4' },
+  { id: 'planet_r', sticker: 'planet',     name: 'Planet Cincin',  bg: '#F4DFD8' },
+  { id: 'heart_p',  sticker: 'heart',      name: 'Hati Pink',      bg: '#F6E0EA' },
+  { id: 'leaf_g',   sticker: 'aurora',     name: 'Aurora Hijau',   bg: '#DCEFE3' },
+  { id: 'gem_c',    sticker: 'crystal',    name: 'Kristal Biru',   bg: '#CFE8F5' }
 ];
 const BRIDGE_PATTERNS = [
   { id: 'abab', make: (a, b) => [a, b, a, b, a, b],            label: 'Selang-seling' },
@@ -84,14 +84,16 @@ function initJembatanGame() {
     const slot = document.createElement('div');
     if (idx === missIdx) {
       slot.id = 'bridge-missing-slot';
-      slot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-dashed flex items-center justify-center text-2xl font-extrabold anim-float';
-      slot.style.borderColor = '#5D90B5';
-      slot.style.background = 'rgba(111, 163, 199, 0.12)';
-      slot.textContent = '❓';
+      slot.className = 'bridge-tile rounded-2xl border-2 border-dashed flex items-center justify-center anim-float';
+      slot.style.borderColor = '#FFD15C';
+      slot.style.background = 'rgba(255, 240, 178, 0.24)';
+      slot.style.boxShadow = '0 0 14px rgba(255, 209, 92, 0.45)';
+      slot.innerHTML = uiIcon('question', 28);
     } else {
-      slot.className = 'w-14 h-14 sm:w-16 sm:h-16 rounded-2xl border-2 border-[var(--border)] flex items-center justify-center text-3xl shadow-sm';
+      slot.className = 'bridge-tile rounded-2xl border-2 flex items-center justify-center shadow-md';
+      slot.style.borderColor = 'rgba(255, 255, 255, 0.72)';
       slot.style.background = item.bg;
-      slot.textContent = item.icon;
+      slot.innerHTML = stickerIcon(item.sticker, 34);
     }
     rowEl.appendChild(slot);
   });
@@ -99,29 +101,31 @@ function initJembatanGame() {
   // 3 choices (1 correct + 2 distractors)
   const opts = [bridgeAnswer, ...pool.filter(x => x.id !== bridgeAnswer.id).slice(0, 2)].sort(() => Math.random() - 0.5);
   choicesEl.innerHTML = '';
-  fbEl.textContent = `Pola: ${pat.label} · Lengkapi kotak ❓ ya!`;
+  fbEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;"><span>Pola: <strong>${pat.label}</strong> · Lengkapi kotak</span>${uiIcon('question', 16)}<span>untuk menyambung jembatan!</span></span>`;
   fbEl.style.color = 'var(--muted-foreground)';
 
   opts.forEach(opt => {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'game-btn w-20 h-20 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-4xl transition hover:opacity-90';
+    btn.className = 'game-btn w-20 h-20 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center transition hover:opacity-90';
     btn.style.background = opt.bg;
-    btn.textContent = opt.icon;
+    btn.innerHTML = stickerIcon(opt.sticker, 48);
     btn.addEventListener('click', () => {
       if (bridgeLocked) return;
       if (opt.id === bridgeAnswer.id) {
         bridgeLocked = true;
         const miss = document.getElementById('bridge-missing-slot');
         if (miss) {
-          miss.textContent = opt.icon;
+          miss.innerHTML = stickerIcon(opt.sticker, 34);
           miss.style.borderStyle = 'solid';
           miss.style.borderColor = '#5B8C68';
           miss.style.background = opt.bg;
+          miss.style.boxShadow = '0 0 16px rgba(110, 230, 155, 0.65)';
+          miss.classList.remove('anim-float');
         }
         sfx.success();
-        fbEl.textContent = '✨ Jembatan tersambung! Hebat!';
-        fbEl.style.color = '#5B8C68';
+        fbEl.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon('sparkle', 18)}<span>Jembatan bintang tersambung! Hebat!</span></span>`;
+        fbEl.style.color = '#3F7D55';
         state.stats.bridgeWins = (state.stats.bridgeWins || 0) + 1;
         awardMissionReward('Jembatan Bintang', 1, 2);
 

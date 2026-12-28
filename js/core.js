@@ -821,7 +821,8 @@ function updateHeader() {
   document.getElementById('hdr-level-badge').textContent = `Lv.${lvInfo.cur.lv}`;
   document.getElementById('hdr-stars').textContent = String(state.stars);
   document.getElementById('hdr-coins').textContent = String(state.coins);
-  document.getElementById('voice-icon').textContent = state.voiceEnabled ? '🔊' : '🔇';
+  const vImg = document.getElementById('voice-icon-img');
+  if (vImg) vImg.src = state.voiceEnabled ? './assets/ui/ui_speaker.png' : './assets/ui/ui_speaker_mute.png';
 
   const chestBtn = document.getElementById('btn-chest-hdr');
   if (state.chestsReady > 0) {
@@ -859,6 +860,13 @@ document.getElementById('btn-voice-toggle').addEventListener('click', () => {
 // =========================================================================
 // 6. TAB NAVIGATION
 // =========================================================================
+function uiIcon(name, sz = 16, cls = '') {
+  return `<img src="./assets/ui/ui_${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;pointer-events:none" draggable="false" />`;
+}
+function stickerIcon(name, sz = 18, cls = '') {
+  return `<img src="./assets/stickers/${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;pointer-events:none" draggable="false" />`;
+}
+
 let activeTab = 'peta';
 function switchTab(tab) {
   if (activeTab === 'jelajah' && tab !== 'jelajah' && typeof stopJelajahMic === 'function') stopJelajahMic();
@@ -879,7 +887,8 @@ function switchTab(tab) {
     if (tab === 'hitung') { resizePlanetCanvas(); if (typeof syncMathStartUI === 'function') syncMathStartUI(); if (typeof mathStarted !== 'undefined' && mathStarted && mathProblem) speak(mathProblem.spoken, { rate: 0.86 }); }
     if (tab === 'galaksi') resizeGalaxyCanvas();
     if (tab === 'main') { if (typeof renderArcadeHub === 'function') renderArcadeHub(); }
-    if (tab === 'garasi') { renderGarasi(); renderAchievements(); drawGarasiRocket(); }
+    if (tab === 'garasi') { renderGarasi(); drawGarasiRocket(); }
+    if (tab === 'medali') { renderAchievements(); }
   });
 }
 document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
@@ -904,12 +913,23 @@ const PLANET_SVGS = [
   // 7: Istana Awan Pelangi
   `<svg width="58" height="58" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="34" r="21" fill="#EFEAE1" stroke="#333B48" stroke-width="2.8"/><path d="M16 42 A16 16 0 0 1 48 42" fill="none" stroke="#D97766" stroke-width="3.5" stroke-linecap="round"/><path d="M21 42 A11 11 0 0 1 43 42" fill="none" stroke="#E6C567" stroke-width="3.5" stroke-linecap="round"/><path d="M26 42 A6 6 0 0 1 38 42" fill="none" stroke="#6FA3C7" stroke-width="3.5" stroke-linecap="round"/><polygon points="32,12 34,17 39,18 35,21 36,26 32,23 28,26 29,21 25,18 30,17" fill="#E6C567"/></svg>`
 ];
-const PLANET_REWARD_ICONS = ['🖌️', '✨', '🌈', '💫', '🎁', coinSVG(14), '❄️', '👑'];
+const PLANET_REWARD_ICONS = [
+  uiIcon('sparkle', 14),
+  uiIcon('sparkle', 14),
+  stickerIcon('rainbow', 16),
+  uiIcon('comet', 15),
+  uiIcon('chest', 15),
+  coinSVG(14),
+  stickerIcon('snowflake', 15),
+  uiIcon('crown', 15)
+];
 
-function makeIconPips(filled, total, onIcon, offIcon = '○') {
-  let s = '';
-  for (let i = 0; i < total; i++) s += (i < filled ? onIcon : offIcon) + (i < total - 1 ? ' ' : '');
-  return s;
+function makeIconPips(filled, total, onIcon, offIcon = '<span style="display:inline-block;width:11px;height:11px;border-radius:999px;border:1.8px solid rgba(51,59,72,0.28);background:rgba(255,255,255,0.55);vertical-align:middle;"></span>') {
+  let out = [];
+  for (let i = 0; i < total; i++) {
+    out.push(i < filled ? `<span style="display:inline-flex;align-items:center;justify-content:center;">${onIcon}</span>` : offIcon);
+  }
+  return `<span style="display:inline-flex;align-items:center;justify-content:center;gap:5px;">${out.join('')}</span>`;
 }
 
 function renderPetWithAccessorySVG(petId, accId, sizePx = 80) {

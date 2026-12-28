@@ -225,18 +225,24 @@ function renderGarasi() {
   drawGarasiRocket();
 }
 
+const BADGE_CUSTOM_ICONS = ['medal', 'star', 'comet', 'trophy', 'sparkle', 'crown', 'shield', 'footprint', 'book', 'bridge', 'puzzle', 'flame'];
+
 function renderAchievements() {
-  const grid = document.getElementById('achievements-grid'); grid.innerHTML = '';
-  document.getElementById('badge-progress-pill').textContent = `${state.unlockedBadges.length} / ${ACHIEVEMENTS.length}`;
-  ACHIEVEMENTS.forEach(a => {
+  const grid = document.getElementById('achievements-grid');
+  if (!grid) return;
+  grid.innerHTML = '';
+  const pill = document.getElementById('badge-progress-pill');
+  if (pill) pill.textContent = `${state.unlockedBadges.length} / ${ACHIEVEMENTS.length}`;
+  ACHIEVEMENTS.forEach((a, idx) => {
     const done = state.unlockedBadges.includes(a.id);
+    const iconName = BADGE_CUSTOM_ICONS[idx % BADGE_CUSTOM_ICONS.length];
     const card = document.createElement('div');
-    card.className = 'rounded-2xl border p-2.5 flex flex-col items-center text-center gap-1 transition';
-    card.style.borderColor = done ? '#7EA886' : 'var(--border)';
-    card.style.background = done ? 'rgba(126, 168, 134, 0.16)' : '';
-    card.style.opacity = done ? '1' : '0.52';
+    card.className = 'rounded-2xl border-2 p-3 flex flex-col items-center text-center gap-1.5 transition';
+    card.style.borderColor = done ? '#C9A94E' : 'var(--border)';
+    card.style.background = done ? 'rgba(242, 201, 76, 0.16)' : 'rgba(255,255,255,0.55)';
+    card.style.opacity = done ? '1' : '0.68';
     card.innerHTML = `
-      <div class="text-2xl leading-none">${done ? a.icon : '🔒'}</div>
+      <div class="w-12 h-12 flex items-center justify-center">${uiIcon(done ? iconName : 'lock', 42)}</div>
       <div class="text-xs font-extrabold leading-tight">${a.title}</div>
       <div class="text-[10px] text-[var(--muted-foreground)] leading-snug">${a.desc}</div>
     `;

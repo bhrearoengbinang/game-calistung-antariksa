@@ -248,14 +248,16 @@ function renderJelajahUI() {
       box.style.opacity = got ? '1' : '0.72';
       box.innerHTML = got
         ? `${d.svg}<span class="text-[11px] font-bold leading-tight">${d.name}</span>${d.isSecret ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#F2C94C] text-[#2B2208]">STIKER GALAKSI</span>' : ''}`
-        : `<div class="w-12 h-12 rounded-2xl border-2 border-dashed ${d.isSecret ? 'border-[#C9A94E] bg-[#FFF8E1]' : 'border-[var(--border)] bg-white/70'} flex items-center justify-center text-xl">${d.isSecret ? '🎁' : '?'}</div><span class="text-[10px] font-bold leading-tight ${d.isSecret ? 'text-[#8C6214]' : 'text-[var(--muted-foreground)]'}">${d.isSecret ? 'Rahasia 5/5' : `Langkah ${idx + 1}`}</span>`;
+        : `<div class="w-12 h-12 rounded-2xl border-2 border-dashed ${d.isSecret ? 'border-[#C9A94E] bg-[#FFF8E1]' : 'border-[var(--border)] bg-white/70'} flex items-center justify-center">${d.isSecret ? uiIcon('chest', 26) : uiIcon('question', 24)}</div><span class="text-[10px] font-bold leading-tight ${d.isSecret ? 'text-[#8C6214]' : 'text-[var(--muted-foreground)]'}">${d.isSecret ? 'Rahasia 5/5' : `Langkah ${idx + 1}`}</span>`;
       album.appendChild(box);
     });
   }
 
   const micBtn = document.getElementById('jelajah-mic-btn');
   if (micBtn) {
-    micBtn.textContent = jelajahListening ? '🛑 Berhenti' : '🎤 Baca';
+    micBtn.innerHTML = jelajahListening
+      ? `<span style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${uiIcon('speaker_mute', 18)}<span>Berhenti</span></span>`
+      : `<span style="display:inline-flex;align-items:center;justify-content:center;gap:6px;">${uiIcon('mic', 18)}<span>Baca</span></span>`;
     micBtn.style.background = jelajahListening ? '#D97766' : '#5D90B5';
   }
 }
@@ -421,16 +423,16 @@ function completeJelajahStep() {
 
   const fb = document.getElementById('jelajah-feedback');
   if (newDisc && newDisc.isSecret) {
-    if (fb) fb.textContent = `🎁 STIKER RAHASIA! ${newDisc.name} masuk ke Stiker Galaksi!`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('chest', 16)}<span>STIKER RAHASIA! ${newDisc.name} masuk ke Stiker Galaksi!</span></span>`;
     showJelajahDiscoveryModal(newDisc, pl);
     if (typeof renderStickers === 'function') renderStickers();
   } else if (newDisc) {
-    if (fb) fb.textContent = `🎉 Menemukan: ${newDisc.name}! (${nextSteps}/${JELAJAH_MAX_STEPS})`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('sparkle', 16)}<span>Menemukan: ${newDisc.name}! (${nextSteps}/${JELAJAH_MAX_STEPS})</span></span>`;
     showJelajahDiscoveryModal(newDisc, pl);
   } else if (finishedAll) {
-    if (fb) fb.textContent = `🏁 Jelajah ${pl.short} selesai 5/5! +8 Koin & +1 Peti!`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('trophy', 16)}<span>Jelajah ${pl.short} selesai 5/5! +8 Koin &amp; +1 Peti!</span></span>`;
   } else {
-    if (fb) fb.textContent = `👣 Langkah ${nextSteps}/${JELAJAH_MAX_STEPS} berhasil! +2 Koin!`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('footprint', 16)}<span>Langkah ${nextSteps}/${JELAJAH_MAX_STEPS} berhasil! +2 Koin!</span></span>`;
   }
 
   generateJelajahCard();

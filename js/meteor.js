@@ -22,8 +22,8 @@ function shuffle(arr) {
   return a;
 }
 
-function formatHearts(lives) {
-  return [0, 1, 2].map(i => (i < lives ? '❤️' : '🤍')).join(' ');
+function formatHearts(lives, sz = 16) {
+  return `<span style="display:inline-flex;align-items:center;gap:3px;vertical-align:middle;">${[0, 1, 2].map(i => uiIcon(i < lives ? 'heart' : 'heart_empty', sz)).join('')}</span>`;
 }
 
 function syncMeteorOverlays() {
@@ -34,12 +34,11 @@ function syncMeteorOverlays() {
 }
 
 function updateMeteorStatsUI() {
-  const heartsStr = formatHearts(meteorLives);
-  document.getElementById('meteor-lives-pill').textContent = heartsStr;
-  document.getElementById('meteor-hearts-big').textContent = heartsStr;
-  document.getElementById('meteor-combo-pill').textContent = `🔥 ×${meteorCombo}`;
-  document.getElementById('meteor-wave-pill').textContent = `⭐ ${meteorWaveHits}/5`;
-  document.getElementById('meteor-wave-stars').textContent = makeIconPips(meteorWaveHits, 5, '⭐', '○');
+  document.getElementById('meteor-lives-pill').innerHTML = formatHearts(meteorLives, 15);
+  document.getElementById('meteor-hearts-big').innerHTML = formatHearts(meteorLives, 28);
+  document.getElementById('meteor-combo-pill').innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('flame', 15)}<span>×${meteorCombo}</span></span>`;
+  document.getElementById('meteor-wave-pill').innerHTML = `<span style="display:inline-flex;align-items:center;gap:4px;">${uiIcon('star', 15)}<span>${meteorWaveHits}/5</span></span>`;
+  document.getElementById('meteor-wave-stars').innerHTML = makeIconPips(meteorWaveHits, 5, uiIcon('star', 20));
   document.getElementById('meteor-total-hits').textContent = String(state.stats.meteorHits);
   document.getElementById('meteor-best-combo').textContent = String(state.stats.bestCombo);
 }
@@ -73,7 +72,7 @@ function setMeteorMode(m) {
     spawnMeteorWave(true);
   } else {
     meteorEntities = [];
-    document.getElementById('meteor-target-icon').textContent = m === 'syl' ? '🔤' : '🔢';
+    document.getElementById('meteor-target-icon').innerHTML = uiIcon(m === 'syl' ? 'abc' : '123', 32);
     document.getElementById('meteor-target-text').textContent = 'SIAP!';
     meteorPromptSpoken = 'Tekan tombol mulai untuk menangkis meteor!';
     syncMeteorOverlays();
@@ -95,7 +94,7 @@ function updateMeteorWordBanner() {
   if (meteorMode !== 'syl' || !meteorTargetParts.length) return;
   document.getElementById('meteor-target-text').innerHTML = meteorTargetParts
     .map((p, i) => (i < meteorPartIdx
-      ? `<span class="inline-flex items-center gap-1" style="color:#1B5E20;">${p}<span style="display:inline-flex;align-items:center;justify-content:center;width:1.05em;height:1.05em;border-radius:999px;background:#2E7D32;color:#FFFFFF;font-size:0.68em;font-weight:900;line-height:1;">✓</span></span>`
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;color:#1B5E20;">${p}${uiIcon('check', 18)}</span>`
       : `<span>${p}</span>`))
     .join('<span class="mx-2 opacity-60">—</span>');
 }
@@ -112,7 +111,8 @@ function spawnMeteorWave(shouldSpeak = false) {
     const partSet = new Set(meteorTargetParts);
     const others = shuffle(BASIC_SYLS.filter(s => !partSet.has(s))).slice(0, 2);
     options = shuffle([...meteorTargetParts, ...others]);
-    document.getElementById('meteor-target-icon').textContent = word.emoji;
+    const wIcon = word.id && typeof stickerImgCache !== 'undefined' && stickerImgCache[word.id] ? stickerIcon(word.id, 34) : uiIcon('abc', 32);
+    document.getElementById('meteor-target-icon').innerHTML = wIcon;
     updateMeteorWordBanner();
     meteorPromptSpoken = word.spoken;
   } else {
@@ -128,7 +128,7 @@ function spawnMeteorWave(shouldSpeak = false) {
     meteorTargetAnswer = String(ans);
     meteorLastTarget = String(ans);
     options = pickMathChoices(ans, 1, 10, 4).map(String);
-    document.getElementById('meteor-target-icon').textContent = '🔢';
+    document.getElementById('meteor-target-icon').innerHTML = uiIcon('123', 32);
     document.getElementById('meteor-target-text').textContent = `${a} + ${b} = ?`;
     meteorPromptSpoken = `${a} tambah ${b}`;
   }
@@ -170,13 +170,13 @@ function handleMeteorShieldBreach(breached) {
   if (meteorLives <= 0) {
     meteorGameState = 'gameover';
     document.getElementById('meteor-gameover-score').innerHTML = `
-      <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">☄️ ${meteorRunHits}</span>
-      <span class="px-3 py-1 rounded-xl" style="background: rgba(255,255,255,0.14);">🔥 ×${meteorRunBestCombo}</span>
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;">${uiIcon('comet', 18)}<span>${meteorRunHits}</span></span>
+      <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;">${uiIcon('flame', 18)}<span>×${meteorRunBestCombo}</span></span>
     `;
-    document.getElementById('meteor-feedback').textContent = '🛡️ Perisai habis!';
+    document.getElementById('meteor-feedback').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon('shield', 16)}<span>Perisai habis!</span></span>`;
     syncMeteorOverlays();
   } else {
-    document.getElementById('meteor-feedback').textContent = `💥 Sisa nyawa: ${formatHearts(meteorLives)}`;
+    document.getElementById('meteor-feedback').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span>Sisa nyawa:</span>${formatHearts(meteorLives, 16)}</span>`;
     meteorSpawnTimer = setTimeout(() => {
       if (meteorGameState === 'playing') spawnMeteorWave(true);
     }, 550);
@@ -210,7 +210,7 @@ meteorCanvas.addEventListener('pointerdown', e => {
       meteorEntities = meteorEntities.filter(m => m !== hitObj);
       meteorEntities.forEach(m => { m.isTarget = (m.label === meteorTargetAnswer); });
       updateMeteorWordBanner();
-      document.getElementById('meteor-feedback').textContent = `💥 Lanjut suku kata ke-2!`;
+      document.getElementById('meteor-feedback').textContent = 'Lanjut suku kata ke-2!';
       return;
     }
 
@@ -232,13 +232,17 @@ meteorCanvas.addEventListener('pointerdown', e => {
     if (meteorWaveHits >= 5) {
       sfx.success();
       meteorGameState = 'wave_clear';
-      fb.textContent = '🎉 Roket selamat! Gelombang selesai!';
+      fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon('sparkle', 16)}<span>Roket selamat! Gelombang selesai!</span></span>`;
       awardMissionReward('Berhasil menangkis 5 meteor!', 2, 4);
-      document.getElementById('meteor-wave-reward').innerHTML = `⭐ +2 · ${coinSVG(14)} +4`;
+      document.getElementById('meteor-wave-reward').innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">${uiIcon('star', 20)}<span>+2</span></span>
+        <span style="opacity:0.45;">•</span>
+        <span style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap;">${coinSVG(20)}<span>+4</span></span>
+      `;
       syncMeteorOverlays();
       speak('Hebat!', { excited: true });
     } else {
-      fb.textContent = `💥 Kena! Combo ×${meteorCombo}!`;
+      fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('comet', 16)}<span>Kena! Combo ×${meteorCombo}!</span></span>`;
       checkAchievements(); saveState();
       meteorSpawnTimer = setTimeout(() => {
         if (meteorGameState === 'playing') spawnMeteorWave(true);
