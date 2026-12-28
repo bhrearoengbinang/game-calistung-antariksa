@@ -347,7 +347,7 @@ if (hdrTimerPill) {
   });
 }
 
-// Secret parent unlock on Break overlay: 5x quick tap on title OR 1.5s long-press on moon
+// Secret parent unlock on Break overlay: tap the moon 10x
 function showSecretParentPanel() {
   const secretPanel = document.getElementById('break-parent-secret');
   if (secretPanel) {
@@ -355,28 +355,24 @@ function showSecretParentPanel() {
     if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
   }
 }
-let _secretTaps = 0, _secretTapReset = null;
-const breakTitleEl = document.getElementById('break-secret-title');
-if (breakTitleEl) {
-  breakTitleEl.addEventListener('click', () => {
-    _secretTaps += 1;
-    clearTimeout(_secretTapReset);
-    _secretTapReset = setTimeout(() => { _secretTaps = 0; }, 1400);
-    if (_secretTaps >= 5) {
-      _secretTaps = 0;
-      showSecretParentPanel();
-    }
-  });
-}
-let _moonHoldTimer = null;
+let _moonTaps = 0, _moonTapReset = null;
 const breakMoonEl = document.getElementById('break-secret-moon');
 if (breakMoonEl) {
-  breakMoonEl.addEventListener('pointerdown', () => {
-    clearTimeout(_moonHoldTimer);
-    _moonHoldTimer = setTimeout(showSecretParentPanel, 1500);
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-    breakMoonEl.addEventListener(ev, () => clearTimeout(_moonHoldTimer));
+  breakMoonEl.style.cursor = 'pointer';
+  breakMoonEl.addEventListener('click', (e) => {
+    e.preventDefault();
+    _moonTaps += 1;
+    clearTimeout(_moonTapReset);
+    _moonTapReset = setTimeout(() => { _moonTaps = 0; }, 2200);
+    // Subtle tactile bounce so parent knows each tap registered
+    breakMoonEl.style.transition = 'transform 0.1s ease';
+    breakMoonEl.style.transform = 'scale(0.90)';
+    setTimeout(() => { breakMoonEl.style.transform = 'scale(1)'; }, 95);
+    if (_moonTaps >= 10) {
+      _moonTaps = 0;
+      clearTimeout(_moonTapReset);
+      showSecretParentPanel();
+    }
   });
 }
 document.querySelectorAll('.secret-add-btn').forEach(btn => {
