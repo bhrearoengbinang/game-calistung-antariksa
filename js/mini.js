@@ -480,7 +480,7 @@ function initPuzzleGame(randomize = false) {
   shufflePuzzleTray();
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const titleEl = document.querySelector('#mini-puzzle h2');
-  if (titleEl) titleEl.innerHTML = `<span class="inline-flex items-center gap-1.5 justify-center">${uiIcon('puzzle', 20)}<span>${tpl.title} — Seret Bentuk yang Pas!</span></span>`;
+  if (titleEl) titleEl.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;">${uiIcon('puzzle', 26)}<span>${tpl.title} — Seret Bentuk yang Pas!</span></span>`;
   const fbEl = document.getElementById('puzzle-feedback');
   if (fbEl) {
     fbEl.textContent = 'Seret (drag) balok yang bentuknya pas ke gambar di atas!';

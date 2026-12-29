@@ -262,6 +262,24 @@
       object-fit: contain;
       display: block !important;
     }
+    .scat-btn {
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 3px !important;
+      min-height: 52px;
+      padding: 6px 2px !important;
+      line-height: 1.1;
+      text-align: center;
+    }
+    .scat-btn img {
+      width: 20px !important;
+      height: 20px !important;
+      object-fit: contain !important;
+      display: block !important;
+      margin: 0 auto !important;
+    }
     .bridge-sky-rail {
       position: relative;
       display: flex;
@@ -1150,7 +1168,7 @@
         <div class="gal-sticker-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Stiker (56)</h2>
-            <span class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> = 15 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> = 15 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
           </div>
 
           <div class="grid grid-cols-5 gap-1 text-[10px]">
@@ -1251,7 +1269,7 @@
          ========================================================= -->
     <section id="tab-medali" class="tab-panel hidden space-y-3">
       <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]" style="padding-bottom:14px;margin-bottom:4px;align-items:center;">
           <div class="flex items-center gap-3">
             <img src="./assets/ui/ui_medal.png" alt="Medali" class="w-11 h-11 object-contain shrink-0" draggable="false" />
             <div>

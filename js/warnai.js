@@ -261,7 +261,7 @@ function updateBacaTargetBanner() {
   const sw = document.getElementById('baca-reward-swatch'), tx = document.getElementById('baca-reward-text');
   if (targetUnlockColorId) {
     const col = PALETTE.find(c => c.id === targetUnlockColorId);
-    sw.style.background = col.hex; tx.textContent = `Tulis kata untuk +3 Koin · Cat ${col.name} = ${COLOR_COST} Koin`;
+    sw.style.background = col.hex; tx.innerHTML = `Tulis kata untuk +3 Koin<br/>Cat ${col.name} = ${COLOR_COST} Koin`;
   } else {
     sw.style.background = '#E6C567'; tx.textContent = 'Semua cat terbuka! Tulis untuk bintang & koin!';
   }
