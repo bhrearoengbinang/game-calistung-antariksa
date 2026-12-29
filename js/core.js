@@ -767,7 +767,6 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
   if (coinsGain > 0) spawnFloatingGain('hdr-coins-pill', `+${coinsGain}`, '#C26D27', 120);
   if (chestsGained > 0) {
     spawnFloatingGain('btn-chest-hdr', `+${chestsGained} Peti`, '#B58414', 220);
-    spawnFloatingGain('peta-open-chest-btn', `+${chestsGained} Peti`, '#B58414', 220);
   }
 
   // Only show compact banner for Level Up
@@ -800,7 +799,6 @@ function openTreasureChest() {
   saveState();
   renderGarasi();
   spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
-  spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} Koin`, '#C26D27', 120);
   document.getElementById('chest-reward-icon').innerHTML = coinSVG(58);
   document.getElementById('chest-reward-title').textContent = title;
   document.getElementById('chest-reward-desc').textContent = desc;
@@ -809,17 +807,26 @@ function openTreasureChest() {
 }
 
 document.getElementById('btn-chest-hdr').addEventListener('click', openTreasureChest);
-document.getElementById('peta-open-chest-btn').addEventListener('click', openTreasureChest);
 document.getElementById('chest-close-btn').addEventListener('click', () => {
   document.getElementById('chest-modal').classList.add('hidden');
 });
 
 function updateHeader() {
   const pet = PET_SPECIES.find(p => p.id === state.petSpecies) || PET_SPECIES[0];
+  const acc = PET_ACCESSORIES.find(a => a.id === state.petAccessory) || PET_ACCESSORIES[0];
   const lvInfo = getCurrentLevelInfo();
-  document.getElementById('hdr-pet-emoji').textContent = pet.emoji;
+  const petEl = document.getElementById('hdr-pet-emoji');
+  if (petEl) {
+    if (typeof renderPetWithAccessorySVG === 'function') {
+      petEl.innerHTML = renderPetWithAccessorySVG(pet.id, acc.id, 32);
+    } else {
+      petEl.textContent = pet.emoji;
+    }
+  }
   document.getElementById('hdr-level-badge').textContent = `Lv.${lvInfo.cur.lv}`;
-  document.getElementById('hdr-stars').textContent = String(state.stars);
+  document.getElementById('hdr-stars').textContent = lvInfo.next
+    ? `${state.stars}/${lvInfo.next.minStars}`
+    : String(state.stars);
   document.getElementById('hdr-coins').textContent = String(state.coins);
   const vImg = document.getElementById('voice-icon-img');
   if (vImg) vImg.src = state.voiceEnabled ? './assets/ui/ui_speaker.png' : './assets/ui/ui_speaker_mute.png';
@@ -836,17 +843,17 @@ function updateHeader() {
 
   const name = (state.childName || '').trim();
   const age = String(state.childAge || '').trim();
+  const titleEl = document.getElementById('hdr-title');
   const pillLabel = document.getElementById('hdr-profile-label');
   const subEl = document.getElementById('hdr-subtitle');
-  if (name && age) {
-    pillLabel.textContent = `${name} · ${age} thn`;
-    subEl.textContent = `Kapten ${name} (${age} thn) · ${lvInfo.cur.title}`;
-  } else if (name) {
-    pillLabel.textContent = name;
-    subEl.textContent = `Kapten ${name} · ${lvInfo.cur.title}`;
+  if (name) {
+    if (titleEl) titleEl.textContent = `Kapten ${name}`;
+    if (pillLabel) pillLabel.textContent = age ? `${name} · ${age} thn` : name;
+    if (subEl) subEl.textContent = age ? `${lvInfo.cur.title} · ${age} thn` : lvInfo.cur.title;
   } else {
-    pillLabel.textContent = 'Isi Nama';
-    subEl.textContent = `${lvInfo.cur.title} · Baca · Tulis · Hitung`;
+    if (titleEl) titleEl.textContent = 'Misi Antariksa';
+    if (pillLabel) pillLabel.textContent = 'Isi Nama';
+    if (subEl) subEl.textContent = `${lvInfo.cur.title} · Isi Nama`;
   }
 }
 
@@ -876,12 +883,16 @@ function switchTab(tab) {
   activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(`tab-${tab}`).classList.remove('hidden');
+  const backHomeBtn = document.getElementById('btn-back-home');
+  if (backHomeBtn) backHomeBtn.classList.toggle('hidden', tab === 'peta');
   document.querySelectorAll('.nav-tab').forEach(btn => {
-    const isActive = btn.dataset.tab === tab || (tab === 'jelajah' && btn.dataset.tab === 'peta');
-    btn.style.background = isActive ? 'rgba(111, 163, 199, 0.26)' : 'var(--card)';
-    btn.style.borderColor = isActive ? '#5D90B5' : '';
+    const isActive = btn.dataset.tab === tab;
+    btn.style.background = isActive ? 'rgba(93, 144, 181, 0.22)' : 'transparent';
+    btn.style.borderColor = isActive ? '#5D90B5' : 'transparent';
+    btn.style.color = isActive ? '#1F4363' : '';
   });
   sfx.pop();
+  window.scrollTo(0, 0);
   requestAnimationFrame(() => {
     if (tab === 'peta') renderPetaMisi();
     if (tab === 'jelajah') { if (typeof resizeJelajahCanvas === 'function') resizeJelajahCanvas(); }
@@ -894,8 +905,14 @@ function switchTab(tab) {
     if (tab === 'medali') { renderAchievements(); }
   });
 }
-document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => {
+  const next = activeTab === b.dataset.tab ? 'peta' : b.dataset.tab;
+  if (next === 'peta') b.blur();
+  switchTab(next);
+}));
 document.querySelectorAll('.goto-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
+const btnBackHome = document.getElementById('btn-back-home');
+if (btnBackHome) btnBackHome.addEventListener('click', () => switchTab('peta'));
 
 // Custom Illustrated SVG Medallions for the 5 Planets (Visual-First Map!)
 const PLANET_SVGS = [

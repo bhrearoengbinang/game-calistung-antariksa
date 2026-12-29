@@ -115,6 +115,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 window.addEventListener('themechange', () => { syncOpaqueModalTheme(); bacaTracer.draw(); drawGalaxyCanvas(); redrawBacaBrush(); });
 window.addEventListener('resize', () => {
   if (activeTab === 'baca') { resizeBacaBrushCanvas(); bacaTracer.resize(); }
+  if (activeTab === 'jelajah' && typeof resizeJelajahCanvas === 'function') resizeJelajahCanvas();
   if (activeTab === 'meteor') resizeMeteorCanvas();
   if (activeTab === 'hitung') resizePlanetCanvas();
   if (activeTab === 'galaksi') resizeGalaxyCanvas();
@@ -199,7 +200,7 @@ function setPageLocked(locked) {
   const nav = document.querySelector('nav[aria-label="Pilih Permainan"]');
   if (nav) nav.classList.toggle('timer-locked', locked);
   document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.toggle('timer-locked', locked));
-  ['btn-chest-hdr', 'btn-profile-pill'].forEach(id => {
+  ['btn-back-home', 'btn-chest-hdr', 'btn-profile-pill'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle('timer-locked', locked);

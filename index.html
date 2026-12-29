@@ -154,47 +154,139 @@
     @media (min-width: 1024px) {
       .garasi-badges-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     }
-    .jelajah-grid { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: stretch; }
-    .jelajah-album-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .jelajah-grid { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: stretch; }
+    .jelajah-album-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
     .jelajah-card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     @media (min-width: 520px) {
       .jelajah-card-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-    @media (min-width: 640px) {
-      .jelajah-album-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
     @media (min-width: 768px) {
       .jelajah-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
-      .jelajah-album-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+      .jelajah-album-grid { gap: 8px; }
     }
-    .main-nav-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .page-shell {
+      padding-bottom: 82px !important;
+    }
+    .app-header {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 0 rgba(35, 43, 56, 0.05);
+    }
+    .app-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       gap: 8px;
+      min-width: 0;
+    }
+    .app-header-stats {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 5px;
+      border-top: 1px dashed rgba(217, 210, 196, 0.85);
     }
     @media (min-width: 768px) {
-      .main-nav-grid {
+      .app-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 14px;
+        gap: 12px;
+      }
+      .app-header-top {
+        flex: 1 1 auto;
+      }
+      .app-header-stats {
+        padding-top: 0;
+        border-top: none;
+        justify-content: flex-end;
+        gap: 8px;
+      }
+    }
+    .hdr-pill:not(.hidden) {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .hdr-icon-btn:not(.hidden) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 7px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .planet-compact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    @media (min-width: 640px) {
+      .planet-compact-grid {
         grid-template-columns: repeat(8, minmax(0, 1fr));
       }
     }
-    .main-nav-grid .nav-tab {
-      min-height: 74px;
-      padding: 8px 4px;
-      gap: 3px;
+    .bottom-taskbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background: rgba(255, 254, 250, 0.96);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 2px solid var(--border);
+      box-shadow: 0 -4px 16px rgba(35, 43, 56, 0.08);
+      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .bottom-taskbar-inner {
+      max-width: 600px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .bottom-taskbar .nav-tab {
+      min-height: 50px;
+      padding: 5px 4px;
+      gap: 2px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+    .bottom-taskbar .nav-tab:active {
+      transform: scale(0.96);
     }
     .nav-tab-icon {
-      width: 32px;
-      height: 32px;
+      width: 24px;
+      height: 24px;
       object-fit: contain;
       display: block;
       pointer-events: none;
-    }
-    .nav-tab-sub {
-      font-size: 9.5px;
-      font-weight: 600;
-      opacity: 0.72;
-      line-height: 1.05;
-      white-space: nowrap;
     }
     .bridge-sky-stage {
       position: relative;
@@ -232,13 +324,8 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       white-space: nowrap;
-    }
-    #hdr-admin-pill:not(.hidden),
-    #btn-parent-modal,
-    #btn-voice-toggle {
-      height: 36px;
     }
     img.inline-block {
       display: inline-block !important;
@@ -343,11 +430,48 @@
     .quest-cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
+      gap: 10px;
     }
-    @media (max-width: 420px) {
+    @media (min-width: 640px) {
       .quest-cards-grid {
-        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+    }
+    .mission-card {
+      border-radius: 18px;
+      border: 2px solid var(--border);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 9px;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+      box-shadow: 0 3px 0 rgba(35, 43, 56, 0.07);
+    }
+    .mission-card:active {
+      transform: translateY(1px);
+    }
+    .mission-card-icon-wrap {
+      width: 60px;
+      height: 60px;
+      margin: 2px auto;
+      border-radius: 16px;
+      border: 1.5px solid var(--border);
+      background: var(--card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+    @media (min-width: 640px) {
+      .mission-card {
+        padding: 16px;
+        gap: 11px;
+      }
+      .mission-card-icon-wrap {
+        width: 72px;
+        height: 72px;
       }
     }
     .timer-locked { opacity: 0.38; pointer-events: none; filter: grayscale(0.3); transition: opacity .25s ease, filter .25s ease; }
@@ -364,58 +488,67 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
-  <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3 sm:py-4 flex flex-col gap-3">
+  <div class="page-shell max-w-5xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3.5 flex flex-col gap-2.5">
 
-    <!-- Top Header (Clean Visual Storybook Bar) -->
-    <header class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 border-2 border-[var(--border)] relative anim-float" style="background: rgba(111, 163, 199, 0.18);">
-          <span id="hdr-pet-emoji" class="text-2xl leading-none" aria-hidden="true">🐱</span>
+    <!-- Compact Top Header -->
+    <header class="app-header">
+      <div class="app-header-top">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-back-home" type="button" class="game-btn hidden hdr-icon-btn shrink-0" style="background: rgba(93, 144, 181, 0.22); border-color: #5D90B5; color: #234969;" title="Kembali ke Misi Utama">
+            <span>← Misi</span>
+          </button>
+          <button id="btn-profile-pill" type="button" class="flex items-center gap-2 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer" title="Ketuk untuk ubah profil anak">
+            <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] relative overflow-hidden" style="background: rgba(111, 163, 199, 0.18);">
+              <span id="hdr-pet-emoji" class="text-lg leading-none flex items-center justify-center" aria-hidden="true">🐱</span>
+            </span>
+            <span class="min-w-0 block">
+              <span class="flex items-center gap-1.5">
+                <span id="hdr-title" class="text-sm sm:text-base font-extrabold tracking-tight leading-tight truncate">Misi Antariksa</span>
+                <span id="hdr-level-badge" class="px-1.5 py-0.5 rounded-lg text-[11px] font-extrabold border border-[var(--border)] shrink-0 leading-none" style="background: rgba(155, 137, 179, 0.22);">Lv.1</span>
+              </span>
+              <span id="hdr-subtitle" class="block text-[11px] text-[var(--muted-foreground)] font-semibold leading-tight truncate">Kadet Bintang</span>
+              <span id="hdr-profile-label" class="hidden"></span>
+            </span>
+          </button>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 class="text-lg sm:text-xl font-bold tracking-tight leading-tight truncate">Misi Antariksa</h1>
-            <span id="hdr-level-badge" class="px-2 py-0.5 rounded-xl text-xs font-bold border border-[var(--border)] shrink-0" style="background: rgba(155, 137, 179, 0.22);">Lv.1</span>
-          </div>
-          <p id="hdr-subtitle" class="text-xs text-[var(--muted-foreground)] font-medium truncate">Kadet Bintang</p>
+
+        <div class="flex items-center gap-1 shrink-0">
+          <button id="btn-install-pwa" type="button" class="game-btn hidden hdr-icon-btn" style="background: rgba(111, 163, 199, 0.22);" title="Pasang App">
+            <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" style="width:14px;height:14px;object-fit:contain;" draggable="false" /><span class="hidden sm:inline">Pasang</span>
+          </button>
+          <button id="btn-voice-toggle" type="button" class="game-btn hdr-icon-btn" title="Suara">
+            <img id="voice-icon-img" src="./assets/ui/ui_speaker.png" alt="suara" class="w-4 h-4 object-contain shrink-0" draggable="false" />
+            <span id="voice-icon" class="hidden"></span>
+          </button>
+          <button id="hdr-admin-pill" type="button" class="game-btn hidden hdr-icon-btn" style="background: rgba(242, 201, 76, 0.34); border-color: #C9A94E; color: #2B2208;" title="Panel Admin Pembeli">
+            <img src="./assets/ui/ui_crown.png" alt="admin" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span class="hidden sm:inline">Admin</span>
+          </button>
+          <button id="btn-parent-modal" type="button" class="game-btn hdr-icon-btn text-[var(--muted-foreground)]" title="Pojok Orang Tua">
+            <img src="./assets/ui/ui_clipboard.png" alt="orang tua" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span class="hidden sm:inline">Orang Tua</span>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-        <button id="btn-install-pwa" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold items-center gap-1" style="background: rgba(111, 163, 199, 0.22);" title="Pasang App">
-          <img src="./assets/ui/ui_shield.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /><span class="hidden sm:inline">Pasang</span>
-        </button>
-        <button id="btn-chest-hdr" type="button" class="game-btn relative hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-bold items-center gap-1 anim-chest" style="background: rgba(230, 197, 103, 0.38); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
-          <img src="./assets/ui/ui_chest.png" alt="peti" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-chest-count">1</span>
-        </button>
-        <button id="btn-profile-pill" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold flex items-center gap-1" style="background: rgba(126, 168, 134, 0.16);" title="Profil Anak">
-          <img src="./assets/stickers/astronaut.png" alt="profil" class="w-4 h-4 object-contain shrink-0" draggable="false" />
-          <span id="hdr-profile-label">Nama</span>
-        </button>
-        <div id="hdr-stars-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(230, 197, 103, 0.22);" title="Bintang XP">
-          <img src="./assets/ui/ui_star.png" alt="bintang" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-stars" class="tabular-nums">0</span>
+      <div class="app-header-stats">
+        <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+          <div id="hdr-stars-pill" class="hdr-pill relative" style="background: rgba(230, 197, 103, 0.22);" title="Bintang XP">
+            <img src="./assets/ui/ui_star.png" alt="bintang" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-stars" class="tabular-nums">0</span>
+          </div>
+          <div id="hdr-coins-pill" class="hdr-pill relative" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
+            <img src="./assets/ui/ui_coin.png" alt="koin" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-coins" class="tabular-nums">0</span>
+          </div>
+          <button id="btn-chest-hdr" type="button" class="game-btn hdr-pill relative hidden anim-chest" style="background: rgba(230, 197, 103, 0.42); border-color: #C9A94E;" title="Buka Peti Harta Karun!">
+            <img src="./assets/ui/ui_chest.png" alt="peti" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-chest-count">1</span>
+          </button>
         </div>
-        <div id="hdr-coins-pill" class="relative flex items-center gap-1 px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold" style="background: rgba(224, 159, 90, 0.22);" title="Koin Bintang">
-          <img src="./assets/ui/ui_coin.png" alt="koin" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-coins" class="tabular-nums">0</span>
-        </div>
-        <button id="hdr-timer-pill" type="button" class="game-btn timer-start-glow flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 text-xs font-extrabold tabular-nums" title="Klik untuk mulai timer 10 menit">
-          <img src="./assets/ui/ui_timer.png" alt="timer" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span id="hdr-timer-text">Mulai 10:00</span>
-        </button>
-        <button id="btn-voice-toggle" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm flex items-center justify-center bg-[var(--card)]" title="Suara">
-          <img id="voice-icon-img" src="./assets/ui/ui_speaker.png" alt="suara" class="w-4 h-4 object-contain shrink-0" draggable="false" />
-          <span id="voice-icon" class="hidden"></span>
-        </button>
-        <button id="hdr-admin-pill" type="button" class="game-btn hidden px-2.5 py-1.5 rounded-xl border-2 text-xs font-extrabold items-center gap-1" style="background: rgba(242, 201, 76, 0.34); border-color: #C9A94E; color: #2B2208;" title="Panel Admin Pembeli">
-          <img src="./assets/ui/ui_crown.png" alt="admin" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span class="hidden sm:inline">Admin</span>
-        </button>
-        <button id="btn-parent-modal" type="button" class="game-btn px-2.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] bg-[var(--card)] flex items-center gap-1" title="Pojok Orang Tua">
-          <img src="./assets/ui/ui_clipboard.png" alt="orang tua" class="w-4 h-4 object-contain shrink-0" draggable="false" /><span class="hidden sm:inline">Orang Tua</span>
+        <button id="hdr-timer-pill" type="button" class="game-btn hdr-pill timer-start-glow shrink-0 tabular-nums" title="Klik untuk mulai timer 10 menit">
+          <img src="./assets/ui/ui_timer.png" alt="timer" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-timer-text">10:00</span>
         </button>
       </div>
     </header>
 
     <!-- Demo Mode Banner (shown only while trying Demo Mode) -->
-    <div id="demo-mode-banner" class="hidden rounded-2xl border-2 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background: #FFF6DC; border-color: #D4B45C; color: #5C440C;">
+    <div id="demo-mode-banner" class="hidden rounded-xl border-2 px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-xs font-bold" style="background: #FFF6DC; border-color: #D4B45C; color: #5C440C;">
       <span class="inline-flex items-center gap-1.5"><img src="./assets/ui/ui_sparkle.png" alt="" class="w-4 h-4 object-contain" draggable="false" />Mode Demo · Planet Hutan &amp; maks 2× per game</span>
       <div class="flex items-center gap-1.5">
         <button id="demo-banner-login" type="button" class="px-2.5 py-1 rounded-lg border border-[#5D90B5] bg-white text-[#36648B] font-bold cursor-pointer">Login Pembeli</button>
@@ -423,279 +556,130 @@
       </div>
     </div>
 
-    <!-- Main 8-Tab Navigation (Balanced 4+4 Mobile / 8 Desktop!) -->
-    <nav class="main-nav-grid" aria-label="Pilih Permainan">
-      <button data-tab="peta" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/ui_peta.png" alt="Peta" class="nav-tab-icon" draggable="false" />
-        <span>Peta</span>
-        <span class="nav-tab-sub">8 Planet</span>
-      </button>
-      <button data-tab="baca" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/misi_warnai.png" alt="Warnai" class="nav-tab-icon" draggable="false" />
-        <span>Warnai</span>
-        <span class="nav-tab-sub">Cat &amp; Eja</span>
-      </button>
-      <button data-tab="meteor" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/misi_meteor.png" alt="Meteor" class="nav-tab-icon" draggable="false" />
-        <span>Meteor</span>
-        <span class="nav-tab-sub">Tangkis</span>
-      </button>
-      <button data-tab="hitung" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/ui_hitung.png" alt="Hitung" class="nav-tab-icon" draggable="false" />
-        <span>Hitung</span>
-        <span class="nav-tab-sub">Jarimatika</span>
-      </button>
-      <button data-tab="galaksi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/ui_galaksi.png" alt="Galaksi" class="nav-tab-icon" draggable="false" />
-        <span>Galaksi</span>
-        <span class="nav-tab-sub">Stiker</span>
-      </button>
-      <button data-tab="main" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/misi_puzzle.png" alt="Main" class="nav-tab-icon" draggable="false" />
-        <span>Main</span>
-        <span class="nav-tab-sub">Puzzle</span>
-      </button>
-      <button data-tab="garasi" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/ui_garasi.png" alt="Garasi" class="nav-tab-icon" draggable="false" />
-        <span>Garasi</span>
-        <span class="nav-tab-sub">Roket</span>
-      </button>
-      <button data-tab="medali" type="button" class="nav-tab game-btn rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center text-xs font-bold bg-[var(--card)]">
-        <img src="./assets/ui/ui_medal.png" alt="Medali" class="nav-tab-icon" draggable="false" />
-        <span>Medali</span>
-        <span class="nav-tab-sub">Lencana</span>
-      </button>
-    </nav>
-
     <!-- Gentle Toast / Reward Banner -->
-    <div id="toast-banner" class="hidden rounded-2xl border-2 border-[var(--border)] px-4 py-2.5 text-sm font-bold flex items-center justify-between gap-2 anim-pop" style="background: rgba(126, 168, 134, 0.24);">
+    <div id="toast-banner" class="hidden rounded-xl border-2 border-[var(--border)] px-3.5 py-2 text-xs sm:text-sm font-bold flex items-center justify-between gap-2 anim-pop" style="background: rgba(126, 168, 134, 0.24);">
       <span id="toast-text">Hebat!</span>
       <button id="toast-close" type="button" class="text-xs text-[var(--muted-foreground)] px-2 py-0.5 rounded-lg">✕</button>
     </div>
 
     <!-- =========================================================
-         TAB 1: PETA MISI (VISUAL-FIRST ILLUSTRATED STORYBOOK MAP)
+         TAB 1: HALAMAN UTAMA — 4 MISI UTAMA (2x2 HERO GRID)
          ========================================================= -->
-    <section id="tab-peta" class="tab-panel space-y-3">
-      <!-- Top Captain Status + Animated Treasure Chest -->
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="md:col-span-8 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 flex flex-col sm:flex-row items-center gap-4">
-          <!-- Pet Companion Avatar with Equipped Accessory -->
-          <div class="relative w-24 h-24 rounded-3xl border-2 border-[var(--border)] flex items-center justify-center shrink-0 anim-float" style="background: linear-gradient(180deg, rgba(111,163,199,0.20), rgba(230,197,103,0.16));">
-            <span id="peta-pet-main" class="text-5xl leading-none">🐱</span>
-            <span id="peta-pet-acc" class="absolute -top-2 -right-2 text-2xl leading-none"></span>
-          </div>
-          <div class="flex-1 w-full space-y-2.5 text-center sm:text-left">
-            <div class="flex flex-wrap items-center justify-center sm:justify-between gap-2">
-              <div>
-                <h2 id="peta-captain-title" class="text-xl sm:text-2xl font-bold leading-tight">Halo, Kapten!</h2>
-                <p id="peta-rank-label" class="text-xs sm:text-sm text-[var(--muted-foreground)] font-semibold">Lv.1 · Kadet Bintang</p>
-              </div>
-              <span id="peta-xp-text" class="text-sm font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(230, 197, 103, 0.24);">⭐ 0 / 5</span>
-            </div>
-            <div class="w-full h-4 rounded-full border-2 border-[var(--border)] overflow-hidden bg-[var(--background)]">
-              <div id="peta-xp-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: linear-gradient(90deg, #7EA886, #5D90B5);"></div>
-            </div>
-            <span id="peta-pet-speech" class="hidden"></span>
-          </div>
+    <section id="tab-peta" class="tab-panel space-y-2.5">
+      <!-- Slim Planet Mission Context Strip -->
+      <div class="flex items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <img src="./assets/stickers/planet.png" alt="" width="18" height="18" class="shrink-0 object-contain" style="width:18px;height:18px;" draggable="false" />
+          <span id="quest-board-title" class="text-xs sm:text-sm font-extrabold truncate">Planet 1: Hutan</span>
+          <span id="quest-board-sub" class="text-[11px] text-[var(--muted-foreground)] font-semibold truncate">→ Danau</span>
         </div>
-
-        <!-- Animated Illustrated SVG Treasure Chest Box -->
-        <div class="md:col-span-4 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3.5 flex flex-col items-center justify-center text-center gap-2">
-          <button id="peta-open-chest-btn" type="button" class="game-btn w-full py-2.5 px-3 rounded-2xl border-2 font-bold text-sm flex items-center justify-center gap-3">
-            <span id="peta-chest-icon" class="shrink-0 inline-flex items-center justify-center">
-              <svg width="46" height="42" viewBox="0 0 56 50" fill="none" aria-hidden="true">
-                <rect x="6" y="18" width="44" height="26" rx="6" fill="#C98A4B" stroke="#333B48" stroke-width="2.8"/>
-                <path d="M6 21 C6 11, 50 11, 50 21 Z" fill="#E0A55F" stroke="#333B48" stroke-width="2.8"/>
-                <rect x="6" y="21" width="44" height="5" fill="#E6C567" stroke="#333B48" stroke-width="2.2"/>
-                <rect x="23" y="19" width="10" height="12" rx="3" fill="#E6C567" stroke="#333B48" stroke-width="2.4"/>
-                <circle cx="28" cy="25" r="2" fill="#333B48"/>
-                <polygon points="48,4 49.5,8 54,8.5 50.5,11 51.5,15 48,12.5 44.5,15 45.5,11 42,8.5 46.5,8" fill="#E6C567"/>
-              </svg>
-            </span>
-            <div class="text-left">
-              <div id="peta-chest-label" class="text-sm font-bold leading-tight">Peti Hadiah</div>
-              <div id="peta-chest-pips" class="flex items-center gap-1 mt-1 text-sm leading-none">⭐ ○ ○</div>
-            </div>
-          </button>
-          <span id="peta-chest-sub" class="hidden"></span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="quest-board-summary" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.20);">0 / 4</span>
+          <div class="hidden sm:block w-16 h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+            <div id="quest-board-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
+          </div>
         </div>
       </div>
 
-      <!-- 8-Planet Illustrated World Map -->
-      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-base sm:text-lg font-bold flex items-center gap-2"><img src="./assets/ui/ui_peta.png" alt="" class="w-5 h-5 object-contain" draggable="false" /> <span>Peta 8 Planet</span></h3>
-            <p class="text-[11px] font-semibold text-[var(--muted-foreground)]">Ketuk planet yang terbuka untuk Jelajah 5 langkah &amp; buka Stiker Rahasia!</p>
+      <!-- 4 Main Missions Grid -->
+      <div class="quest-cards-grid">
+        <!-- MISI 1: WARNAI -->
+        <div id="quest-card-paint" data-goto="baca" class="goto-btn mission-card" style="border-color: rgba(93, 144, 181, 0.52); background: rgba(111, 163, 199, 0.12);">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Cat &amp; Eja</span>
+            <span id="quest-paint-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/4</span>
           </div>
-          <span id="peta-planet-progress" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)]" style="background: rgba(111, 163, 199, 0.18);">Planet 1 / 8</span>
-        </div>
-        <div id="world-map-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
-      </div>
-
-      <!-- Visual-First Main Quest Board (3 Big Illustrated Quests!) -->
-      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-4 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b-2 border-[var(--border)]">
-          <div class="flex items-center gap-2.5">
-            <img src="./assets/ui/ui_peta.png" alt="" width="28" height="28" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:28px;height:28px;object-fit:contain;" draggable="false" />
-            <div>
-              <h3 id="quest-board-title" class="text-base sm:text-lg font-bold leading-tight">Misi Planet 1</h3>
-              <p id="quest-board-sub" class="text-xs text-[var(--muted-foreground)] font-medium">Menuju Planet 2!</p>
+          <div class="mission-card-icon-wrap anim-float">
+            <img src="./assets/ui/misi_warnai.png" alt="Warnai" class="w-full h-full object-contain pointer-events-none" draggable="false" />
+          </div>
+          <div class="text-center space-y-1.5">
+            <div class="text-sm sm:text-base font-extrabold leading-tight">Warnai</div>
+            <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+              <div id="quest-paint-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5D90B5;"></div>
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span id="quest-board-summary" class="text-xs font-bold px-3 py-1 rounded-xl border-2 border-[var(--border)] tabular-nums" style="background: rgba(126, 168, 134, 0.2);">0 / 4 <img src="./assets/ui/ui_check.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /></span>
-            <div class="w-24 h-3 rounded-full border-2 border-[var(--border)] overflow-hidden bg-[var(--background)]">
-              <div id="quest-board-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
-            </div>
-          </div>
+          <button id="quest-paint-btn" type="button" class="game-btn w-full py-1.5 px-2.5 rounded-xl text-xs font-extrabold text-white" style="background: #5D90B5;">Main →</button>
         </div>
 
-        <div class="quest-cards-grid">
-          <!-- QUEST 1: WARNAI GALAKSI -->
-          <div id="quest-card-paint" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(93, 144, 181, 0.48); background: rgba(111, 163, 199, 0.10);">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #5D90B5;">MISI 1</span>
-                <span id="quest-paint-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 4</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 p-1 anim-float">
-                  <img src="./assets/ui/misi_warnai.png" alt="Warnai Galaksi" class="w-full h-full object-contain pointer-events-none" draggable="false" />
-                </div>
-                <div class="min-w-0">
-                  <div class="text-base font-bold leading-tight">Warnai Galaksi</div>
-                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" />+1</span>
-                    <span class="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_coin.png" alt="koin" class="w-4 h-4 object-contain shrink-0" draggable="false" />+2</span>
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" />+4</span>
-                  </div>
-                </div>
-              </div>
-              <div class="space-y-1">
-                <div id="quest-paint-prog" class="flex justify-center gap-1.5 text-base leading-none"><img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> ○ ○ ○</div>
-                <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-                  <div id="quest-paint-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5D90B5;"></div>
-                </div>
-              </div>
-            </div>
-            <button id="quest-paint-btn" data-goto="baca" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #5D90B5;">
-              <img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Main Warnai →
-            </button>
+        <!-- MISI 2: METEOR -->
+        <div id="quest-card-meteor" data-goto="meteor" class="goto-btn mission-card" style="border-color: rgba(201, 111, 94, 0.52); background: rgba(217, 119, 102, 0.12);">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Tangkis</span>
+            <span id="quest-meteor-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
+          <div class="mission-card-icon-wrap anim-float">
+            <img src="./assets/ui/misi_meteor.png" alt="Tangkis Meteor" class="w-full h-full object-contain pointer-events-none" draggable="false" />
+          </div>
+          <div class="text-center space-y-1.5">
+            <div class="text-sm sm:text-base font-extrabold leading-tight">Meteor</div>
+            <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+              <div id="quest-meteor-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C96F5E;"></div>
+            </div>
+          </div>
+          <button id="quest-meteor-btn" type="button" class="game-btn w-full py-1.5 px-2.5 rounded-xl text-xs font-extrabold text-white" style="background: #C96F5E;">Main →</button>
+        </div>
 
-          <!-- QUEST 2: TANGKIS METEOR -->
-          <div id="quest-card-meteor" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(201, 111, 94, 0.48); background: rgba(217, 119, 102, 0.10);">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #C96F5E;">MISI 2</span>
-                <span id="quest-meteor-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 p-1 anim-float">
-                  <img src="./assets/ui/misi_meteor.png" alt="Tangkis Meteor" class="w-full h-full object-contain pointer-events-none" draggable="false" />
-                </div>
-                <div class="min-w-0">
-                  <div class="text-base font-bold leading-tight">Tangkis Meteor</div>
-                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" />+2</span>
-                    <span class="inline-flex items-center gap-1 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_coin.png" alt="koin" class="w-4 h-4 object-contain shrink-0" draggable="false" />+4</span>
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_heart.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_heart.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_heart.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /></span>
-                  </div>
-                </div>
-              </div>
-              <div class="space-y-1">
-                <div id="quest-meteor-prog" class="flex justify-center gap-1.5 text-base leading-none"><img src="./assets/ui/ui_comet.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> ○ ○ ○ ○</div>
-                <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-                  <div id="quest-meteor-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C96F5E;"></div>
-                </div>
-              </div>
-            </div>
-            <button id="quest-meteor-btn" data-goto="meteor" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #C96F5E;">
-              <img src="./assets/ui/ui_comet.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Tembak Meteor →
-            </button>
+        <!-- MISI 3: HITUNG ROKET -->
+        <div id="quest-card-fuel" data-goto="hitung" class="goto-btn mission-card" style="border-color: rgba(91, 140, 104, 0.54); background: rgba(126, 168, 134, 0.13);">
+          <div class="flex items-center justify-between gap-1">
+            <span id="quest-fuel-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Ke Danau</span>
+            <span id="quest-fuel-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
+          <div class="mission-card-icon-wrap anim-float">
+            <img src="./assets/ui/ui_hitung.png" alt="Hitung Roket" class="w-full h-full object-contain pointer-events-none" draggable="false" />
+          </div>
+          <div class="text-center space-y-1.5">
+            <div id="quest-fuel-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Hitung Roket</div>
+            <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+              <div id="quest-fuel-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
+            </div>
+          </div>
+          <button id="quest-fuel-btn" type="button" class="game-btn w-full py-1.5 px-2.5 rounded-xl text-xs font-extrabold text-white" style="background: #5B8C68;">Main →</button>
+        </div>
 
-          <!-- QUEST 3: TERBANG KE PLANET BARU -->
-          <div id="quest-card-fuel" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(91, 140, 104, 0.52); background: rgba(126, 168, 134, 0.12);">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-white" style="background: #5B8C68;">MISI 3</span>
-                <span id="quest-fuel-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 p-1 anim-float">
-                  <img src="./assets/ui/misi_mars.png" alt="Ke Mars" class="w-full h-full object-contain pointer-events-none" draggable="false" />
-                </div>
-                <div class="min-w-0">
-                  <div id="quest-fuel-title" class="text-base font-bold leading-tight">Terbang ke Danau!</div>
-                  <div class="flex flex-wrap gap-1 mt-1.5 text-xs font-bold">
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/stickers/planet.png" alt="" width="15" height="15" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Baru</span>
-                    <span class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-0.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><img src="./assets/ui/ui_chest.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> +1 Peti</span>
-                  </div>
-                </div>
-              </div>
-              <span id="quest-fuel-desc" class="hidden"></span>
-              <div class="space-y-1">
-                <div id="quest-fuel-prog" class="flex justify-center gap-1.5 text-base leading-none"><img src="./assets/ui/ui_flame.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> ○ ○ ○ ○</div>
-                <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-                  <div id="quest-fuel-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
-                </div>
-              </div>
-            </div>
-            <button id="quest-fuel-btn" data-goto="hitung" type="button" class="goto-btn game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-white" style="background: #5B8C68;">
-              <img src="./assets/stickers/rocket.png" alt="" width="16" height="16" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Isi Bahan Bakar →
-            </button>
+        <!-- MISI 4: JELAJAH & PETA 8 PLANET -->
+        <div id="quest-card-jelajah" class="mission-card" style="border-color: rgba(201, 169, 78, 0.68); background: rgba(242, 201, 76, 0.14);">
+          <div class="flex items-center justify-between gap-1">
+            <span id="quest-jelajah-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">8 Planet</span>
+            <span id="quest-jelajah-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
-
-          <!-- QUEST 4: JELAJAH PLANET (KARTU BACA) -->
-          <div id="quest-card-jelajah" class="rounded-2xl border-2 p-3.5 flex flex-col justify-between gap-3 transition" style="border-color: rgba(201, 169, 78, 0.65); background: rgba(242, 201, 76, 0.12);">
-            <div class="space-y-2.5">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded-xl text-[#2B2208]" style="background: #F2C94C;">MISI 4</span>
-                <span id="quest-jelajah-badge" class="text-xs font-bold px-2 py-0.5 rounded-xl border border-[var(--border)] bg-[var(--card)]">0 / 5</span>
-              </div>
-              <div class="flex items-center gap-3">
-                <div class="w-16 h-16 rounded-2xl border-2 border-[var(--border)] bg-[var(--card)] flex items-center justify-center shrink-0 overflow-hidden p-1">
-                  <img src="./assets/ui/ui_jelajah.png" alt="Jelajah Planet" class="w-full h-full object-contain" draggable="false" />
-                </div>
-                <div class="min-w-0">
-                  <div id="quest-jelajah-title" class="text-sm sm:text-base font-bold leading-tight">Jelajah Planet</div>
-                  <div class="flex flex-wrap items-center gap-1 mt-1 text-xs font-bold">
-                    <span class="px-1.5 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)]"><img src="./assets/ui/ui_book.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Kartu Baca</span>
-                    <span class="px-1.5 py-0.5 rounded-lg border border-[#C9A94E] bg-[#FFF8E1] text-[#6E4C0E]"><img src="./assets/ui/ui_chest.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Stiker</span>
-                  </div>
-                </div>
-              </div>
-              <div class="space-y-1">
-                <div id="quest-jelajah-prog" class="flex items-center justify-center gap-1 text-sm leading-none">○ ○ ○ ○ ○</div>
-                <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
-                  <div id="quest-jelajah-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C9A94E;"></div>
-                </div>
-              </div>
-            </div>
-            <button id="quest-jelajah-btn" type="button" class="game-btn w-full py-2.5 px-3 rounded-xl text-sm font-bold text-[#2B2208]" style="background: #F2C94C;">
-              <img src="./assets/ui/ui_book.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Jelajah Sekarang →
-            </button>
+          <div class="mission-card-icon-wrap anim-float">
+            <img src="./assets/ui/ui_jelajah.png" alt="Jelajah Planet" class="w-full h-full object-contain pointer-events-none" draggable="false" />
           </div>
+          <div class="text-center space-y-1.5">
+            <div id="quest-jelajah-title" class="text-sm sm:text-base font-extrabold leading-tight truncate">Jelajah Hutan</div>
+            <div class="w-full h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--card)]">
+              <div id="quest-jelajah-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #C9A94E;"></div>
+            </div>
+          </div>
+          <button id="quest-jelajah-btn" type="button" class="game-btn w-full py-1.5 px-2.5 rounded-xl text-xs font-extrabold text-[#2B2208]" style="background: #F2C94C;">Jelajah →</button>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         TAB 1B: JELAJAH PLANET (10 LANGKAH + KARTU BACA SUARA)
+         TAB 1B: JELAJAH PLANET + PETA 8 PLANET RINGKAS
          ========================================================= -->
-    <section id="tab-jelajah" class="tab-panel hidden space-y-3">
-      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)]" style="padding-bottom:12px;margin-bottom:4px;align-items:center;">
-          <div class="flex items-center gap-2.5" style="display:inline-flex;align-items:center;gap:10px;">
-            <button id="jelajah-back-btn" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]" style="display:inline-flex;align-items:center;justify-content:center;line-height:1;">← Peta</button>
-            <h2 id="jelajah-title" class="text-base sm:text-lg font-bold" style="display:inline-flex;align-items:center;gap:6px;line-height:1.15;margin:0;"><img src="./assets/ui/ui_jelajah.png" alt="" width="20" height="20" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:20px;height:20px;object-fit:contain;" draggable="false" /> Jelajah Hutan</h2>
+    <section id="tab-jelajah" class="tab-panel hidden space-y-2.5">
+      <!-- Compact Merged 8-Planet Selector -->
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-2.5 sm:p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <img src="./assets/ui/ui_peta.png" alt="" class="w-4 h-4 object-contain shrink-0" draggable="false" />
+            <span class="text-xs sm:text-sm font-extrabold truncate">Peta 8 Planet</span>
+            <span class="text-[11px] text-[var(--muted-foreground)] font-semibold hidden sm:inline">· Ketuk planet terbuka untuk jelajah</span>
           </div>
+          <span id="peta-planet-progress" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] shrink-0 tabular-nums" style="background: rgba(111, 163, 199, 0.18);">1 / 8 Terbuka</span>
+        </div>
+        <div id="world-map-grid" class="planet-compact-grid"></div>
+      </div>
+
+      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2" style="padding-bottom:8px;border-bottom:1px solid var(--border);align-items:center;">
+          <h2 id="jelajah-title" class="text-sm sm:text-base font-extrabold" style="display:inline-flex;align-items:center;gap:6px;line-height:1.15;margin:0;"><img src="./assets/ui/ui_jelajah.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:18px;height:18px;object-fit:contain;" draggable="false" /> Jelajah Hutan</h2>
           <div class="flex items-center gap-2" style="display:inline-flex;align-items:center;gap:8px;">
-            <span id="jelajah-steps-label" class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)] tabular-nums" style="background: rgba(230,197,103,0.22);display:inline-flex;align-items:center;gap:4px;line-height:1;"><img src="./assets/ui/ui_footprint.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> 0 / 5</span>
-            <div class="w-24 h-3 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
+            <span id="jelajah-steps-label" class="text-xs font-bold px-2 py-0.5 rounded-lg border border-[var(--border)] tabular-nums" style="background: rgba(230,197,103,0.22);display:inline-flex;align-items:center;gap:4px;line-height:1;"><img src="./assets/ui/ui_footprint.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> 0 / 5</span>
+            <div class="w-24 h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
               <div id="jelajah-steps-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
             </div>
           </div>
@@ -703,46 +687,46 @@
 
         <div class="jelajah-grid">
           <!-- Left: Walking Canvas -->
-          <div class="space-y-2">
+          <div class="space-y-1.5">
             <div class="relative w-full aspect-[4/3] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
               <canvas id="jelajah-canvas" class="w-full h-full block"></canvas>
             </div>
-            <p id="jelajah-feedback" class="text-xs sm:text-sm font-bold text-center min-h-[22px] text-[var(--muted-foreground)]">Ketuk <img src="./assets/ui/ui_mic.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Baca, lalu ucapkan kotak kuning!</p>
+            <p id="jelajah-feedback" class="text-xs font-bold text-center min-h-[20px] text-[var(--muted-foreground)]">Ketuk <img src="./assets/ui/ui_mic.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> Baca, lalu ucapkan kotak kuning!</p>
           </div>
 
           <!-- Right: Compact Reading Card (NO auto-read!) -->
-          <div class="flex flex-col justify-between gap-2.5 h-full">
-            <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-col justify-between gap-2 h-full">
+            <div class="flex items-center justify-between gap-1.5">
               <div class="flex gap-1.5">
-                <button id="jelajah-lvl-dasar" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Dasar (Putih)</button>
-                <button id="jelajah-lvl-lanjut" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Lanjut (Warna)</button>
+                <button id="jelajah-lvl-dasar" type="button" class="game-btn px-2.5 py-1 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Dasar</button>
+                <button id="jelajah-lvl-lanjut" type="button" class="game-btn px-2.5 py-1 rounded-xl border-2 border-[var(--border)] text-xs font-bold">Lanjut</button>
               </div>
-              <button id="jelajah-new-card" type="button" class="game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">↺ Acak</button>
+              <button id="jelajah-new-card" type="button" class="game-btn px-2.5 py-1 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">↺ Acak</button>
             </div>
 
-            <div id="jelajah-card-box" class="flex-1 flex flex-col justify-center rounded-2xl border-2 border-[var(--border)] p-3 sm:p-4 space-y-3" style="background: #FFFFFF;">
+            <div id="jelajah-card-box" class="flex-1 flex flex-col justify-center rounded-2xl border-2 border-[var(--border)] p-2.5 sm:p-3.5 space-y-2.5" style="background: #FFFFFF;">
               <div class="flex items-center justify-between">
                 <span class="text-xs font-bold text-stone-600">Baca kartu untuk melangkah!</span>
-                <span id="jelajah-card-letter" class="text-2xl font-extrabold text-stone-800 leading-none">Ma</span>
+                <span id="jelajah-card-letter" class="text-xl font-extrabold text-stone-800 leading-none">Ma</span>
               </div>
               <div id="jelajah-card-grid" class="jelajah-card-grid"></div>
             </div>
 
             <div class="flex items-center gap-2">
-              <button id="jelajah-mic-btn" type="button" class="game-btn flex-1 py-2.5 px-4 rounded-xl border-2 text-sm font-bold text-white" style="background: #5D90B5; border-color: #467396;"><img src="./assets/ui/ui_mic.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Baca</button>
-              <button id="jelajah-manual-ok" type="button" class="game-btn py-2.5 px-3.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold shrink-0" style="background: rgba(126,168,134,0.24);"><img src="./assets/ui/ui_check.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Terbaca</button>
+              <button id="jelajah-mic-btn" type="button" class="game-btn flex-1 py-2 px-3.5 rounded-xl border-2 text-sm font-bold text-white" style="background: #5D90B5; border-color: #467396;"><img src="./assets/ui/ui_mic.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Baca</button>
+              <button id="jelajah-manual-ok" type="button" class="game-btn py-2 px-3 rounded-xl border-2 border-[var(--border)] text-xs font-bold shrink-0" style="background: rgba(126,168,134,0.24);"><img src="./assets/ui/ui_check.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Terbaca</button>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Album Penemuan Planet -->
-      <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-2">
-        <div class="flex flex-wrap items-center justify-between gap-1.5">
-          <div class="text-xs sm:text-sm font-bold" style="display:inline-flex;align-items:center;gap:6px;"><img src="./assets/ui/ui_book.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Album Penemuan Planet (5 Langkah)</div>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1] text-[#8C6214]">Langkah 5/5 = Stiker Rahasia Galaksi!</span>
+        <!-- Compact Inline 5-Step Discovery Strip -->
+        <div style="padding-top:8px;border-top:1px dashed var(--border);" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-xs font-extrabold inline-flex items-center gap-1"><img src="./assets/ui/ui_book.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Penemuan (5 Langkah)</span>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1] text-[#8C6214]">5/5 = Stiker Rahasia!</span>
+          </div>
+          <div id="jelajah-album-grid" class="jelajah-album-grid"></div>
         </div>
-        <div id="jelajah-album-grid" class="jelajah-album-grid"></div>
       </div>
     </section>
 
@@ -1593,6 +1577,28 @@
     </div>
 
   </div>
+
+  <!-- Fixed Bottom Taskbar (4 Secondary Features: Galaksi, Main, Garasi, Medali) -->
+  <nav class="bottom-taskbar" aria-label="Pilih Permainan">
+    <div class="bottom-taskbar-inner">
+      <button data-tab="galaksi" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
+        <img src="./assets/ui/ui_galaksi.png" alt="Galaksi" class="nav-tab-icon" draggable="false" />
+        <span>Galaksi</span>
+      </button>
+      <button data-tab="main" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
+        <img src="./assets/ui/misi_puzzle.png" alt="Main" class="nav-tab-icon" draggable="false" />
+        <span>Main</span>
+      </button>
+      <button data-tab="garasi" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
+        <img src="./assets/ui/ui_garasi.png" alt="Garasi" class="nav-tab-icon" draggable="false" />
+        <span>Garasi</span>
+      </button>
+      <button data-tab="medali" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
+        <img src="./assets/ui/ui_medal.png" alt="Medali" class="nav-tab-icon" draggable="false" />
+        <span>Medali</span>
+      </button>
+    </div>
+  </nav>
 
   <script src="./js/core.js"></script>
   <script src="./js/peta.js"></script>

@@ -28,7 +28,7 @@ const JELAJAH_CONSONANTS = [
 ];
 
 function discIMG(stickerId, alt = '') {
-  return `<img src="./assets/stickers/${stickerId}.png" alt="${alt}" width="48" height="48" style="width:46px;height:46px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(35,43,56,0.18))" draggable="false" />`;
+  return `<img src="./assets/stickers/${stickerId}.png" alt="${alt}" width="36" height="36" style="width:36px;height:36px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(35,43,56,0.18))" draggable="false" />`;
 }
 
 // 5 penemuan unik per planet: langkah 1-4 objek planet, langkah 5 = STIKER RAHASIA GALAKSI!
@@ -183,10 +183,11 @@ function renderJelajahUI() {
   const pl = PLANETS[jelajahPlanetIdx % PLANETS.length];
   const steps = Math.min(JELAJAH_MAX_STEPS, Number((state.exploredSteps || {})[pl.id]) || 0);
   const found = (state.discoveries || {})[pl.id] || [];
+  if (typeof renderWorldMapCompact === 'function') renderWorldMapCompact(jelajahPlanetIdx);
   const elTitle = document.getElementById('jelajah-title');
   const elSteps = document.getElementById('jelajah-steps-label');
   const elBar = document.getElementById('jelajah-steps-bar');
-  if (elTitle) elTitle.textContent = `Jelajah ${pl.short}`;
+  if (elTitle) elTitle.innerHTML = `${uiIcon('jelajah', 18)}<span>Jelajah ${pl.short}</span>`;
   if (elSteps) elSteps.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('footprint', 14)}<span>${steps} / ${JELAJAH_MAX_STEPS}</span></span>`;
   if (elBar) elBar.style.width = `${Math.round((steps / JELAJAH_MAX_STEPS) * 100)}%`;
 
@@ -211,9 +212,9 @@ function renderJelajahUI() {
     jelajahCard.items.forEach((it, i) => {
       const cell = document.createElement('div');
       const isCur = i === jelajahItemIdx && !it.done;
-      cell.className = 'rounded-xl border-2 px-1.5 py-2.5 text-center font-extrabold text-lg sm:text-xl tracking-wide transition select-none';
+      cell.className = 'rounded-xl border-2 px-1.5 py-2 text-center font-extrabold text-base sm:text-xl tracking-wide transition select-none';
       cell.style.position = 'relative';
-      cell.style.minHeight = '52px';
+      cell.style.minHeight = '46px';
       cell.style.display = 'flex';
       cell.style.alignItems = 'center';
       cell.style.justifyContent = 'center';
@@ -237,7 +238,7 @@ function renderJelajahUI() {
     list.forEach((d, idx) => {
       const got = found.includes(d.id) || (d.stickerId && (state.unlockedStickers || []).includes(d.stickerId));
       const box = document.createElement('div');
-      box.className = 'rounded-2xl border-2 p-2 flex flex-col items-center justify-center text-center gap-1 transition';
+      box.className = 'rounded-xl border-2 p-1.5 flex flex-col items-center justify-center text-center gap-1 transition min-w-0';
       if (d.isSecret) {
         box.style.borderColor = got ? '#C9A94E' : '#D9B96A';
         box.style.background = got ? 'rgba(242, 201, 76, 0.22)' : 'rgba(242, 201, 76, 0.08)';
@@ -247,8 +248,8 @@ function renderJelajahUI() {
       }
       box.style.opacity = got ? '1' : '0.72';
       box.innerHTML = got
-        ? `${d.svg}<span class="text-[11px] font-bold leading-tight">${d.name}</span>${d.isSecret ? '<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded-full bg-[#F2C94C] text-[#2B2208]">STIKER GALAKSI</span>' : ''}`
-        : `<div class="w-12 h-12 rounded-2xl border-2 border-dashed ${d.isSecret ? 'border-[#C9A94E] bg-[#FFF8E1]' : 'border-[var(--border)] bg-white/70'} flex items-center justify-center">${d.isSecret ? uiIcon('chest', 26) : uiIcon('question', 24)}</div><span class="text-[10px] font-bold leading-tight ${d.isSecret ? 'text-[#8C6214]' : 'text-[var(--muted-foreground)]'}">${d.isSecret ? 'Rahasia 5/5' : `Langkah ${idx + 1}`}</span>`;
+        ? `${d.svg}<span class="text-[10px] font-bold leading-tight truncate w-full">${d.name}</span>`
+        : `<div class="w-8 h-8 rounded-xl border border-dashed ${d.isSecret ? 'border-[#C9A94E] bg-[#FFF8E1]' : 'border-[var(--border)] bg-white/70'} flex items-center justify-center">${d.isSecret ? uiIcon('chest', 18) : uiIcon('question', 16)}</div><span class="text-[10px] font-bold leading-tight ${d.isSecret ? 'text-[#8C6214]' : 'text-[var(--muted-foreground)]'}">${d.isSecret ? '5/5' : `#${idx + 1}`}</span>`;
       album.appendChild(box);
     });
   }
