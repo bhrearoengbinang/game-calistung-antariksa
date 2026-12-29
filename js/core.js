@@ -150,35 +150,35 @@ const ACHIEVEMENTS = [
 ];
 
 const PLANETS = [
-  { id: 'jungle', icon: '🌿', short: 'Hutan', title: 'Planet 1: Hutan Belantara',
+  { id: 'jungle', icon: '🌿', sticker: 'secret_jungle', short: 'Hutan', title: 'Planet 1: Hutan Belantara',
     rewardText: 'Mulai petualangan! Cat Air aktif.',
     desc: 'Hutan hijau lebat penuh kunang-kunang & burung! Isi 5 bahan bakar untuk terbang!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Hutan Belantara!' },
-  { id: 'ocean', icon: '🌊', short: 'Danau', title: 'Planet 2: Danau Monster Laut',
+  { id: 'ocean', icon: '🌊', sticker: 'secret_ocean', short: 'Danau', title: 'Planet 2: Danau Monster Laut',
     rewardText: 'Buka ✨ Kuas Glitter & Latar Danau!',
     desc: 'Wah, ada danau luas dan monster laut lucu melambai! Isi 5 bahan bakar lagi!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Danau Monster Laut!' },
-  { id: 'mars', icon: '🔴', short: 'Mars', title: 'Planet 3: Mars Gersang',
+  { id: 'mars', icon: '🔴', sticker: 'mars', short: 'Mars', title: 'Planet 3: Mars Gersang',
     rewardText: 'Buka 🌈 Kuas Pelangi & Latar Mars!',
     desc: 'Planet merah berpasir dengan badai debu lembut & 2 bulan kecil!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Mars!' },
-  { id: 'war', icon: '⚡', short: 'Perang', title: 'Planet 4: Perang Antar Galaksi!',
+  { id: 'war', icon: '⚡', sticker: 'laser', short: 'Perang', title: 'Planet 4: Perang Antar Galaksi!',
     rewardText: 'Buka 💫 Kuas Cahaya Nebula!',
     desc: 'Awas ada perang laser di langit! Cepat isi 5 bahan bakar supaya roket bisa kabur!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Perang Antar Galaksi!' },
-  { id: 'crystal', icon: '💎', short: 'Kristal', title: 'Planet 5: Planet Kristal Aurora',
+  { id: 'crystal', icon: '💎', sticker: 'crystal', short: 'Kristal', title: 'Planet 5: Planet Kristal Aurora',
     rewardText: 'Hadiah Peti Harta Karun Emas!',
     desc: 'Hore! Kita selamat tiba di Planet Kristal yang indah dengan cahaya aurora!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kristal Aurora!' },
-  { id: 'candy', icon: '🍭', short: 'Permen', title: 'Planet 6: Pulau Awan Permen',
+  { id: 'candy', icon: '🍭', sticker: 'candyplanet', short: 'Permen', title: 'Planet 6: Pulau Awan Permen',
     rewardText: 'Bonus +3 Koin Bintang!',
     desc: 'Awan lembut berwarna merah muda dan gunung permen raksasa!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Pulau Awan Permen!' },
-  { id: 'ice', icon: '❄️', short: 'Salju', title: 'Planet 7: Kutub Es Bintang',
+  { id: 'ice', icon: '❄️', sticker: 'iceplanet', short: 'Salju', title: 'Planet 7: Kutub Es Bintang',
     rewardText: 'Hadiah Peti Kristal Dingin!',
     desc: 'Salju berkilau dan danau es yang bisa dipantuli cahaya bintang!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kutub Es Bintang!' },
-  { id: 'rainbow', icon: '🌈', short: 'Istana', title: 'Planet 8: Istana Awan Pelangi',
+  { id: 'rainbow', icon: '🌈', sticker: 'rainbowplanet', short: 'Istana', title: 'Planet 8: Istana Awan Pelangi',
     rewardText: 'Mahkota Penakluk 8 Planet!',
     desc: 'Puncak petualangan! Istana megah di atas jembatan pelangi!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Istana Awan Pelangi!' }
@@ -722,8 +722,8 @@ function checkAchievements() {
     const first = newlyUnlocked[0];
     setTimeout(() => {
       sfx.chest();
-      spawnFloatingGain('hdr-coins-pill', `+${newlyUnlocked.length * 2} 🪙`, '#C26D27', 0);
-      showToast(`🏅 Lencana Baru: ${first.icon} ${first.title}!`);
+      spawnFloatingGain('hdr-coins-pill', `+${newlyUnlocked.length * 2} Koin`, '#C26D27', 0);
+      showToast(`Lencana Baru: ${first.title}!`);
     }, 550);
   }
 }
@@ -766,14 +766,14 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
   if (starsGain > 0) spawnFloatingGain('hdr-stars-pill', `+${starsGain}`, '#B58414', 0);
   if (coinsGain > 0) spawnFloatingGain('hdr-coins-pill', `+${coinsGain}`, '#C26D27', 120);
   if (chestsGained > 0) {
-    spawnFloatingGain('btn-chest-hdr', `+${chestsGained} 🎁`, '#B58414', 220);
-    spawnFloatingGain('peta-open-chest-btn', `+${chestsGained} 🎁`, '#B58414', 220);
+    spawnFloatingGain('btn-chest-hdr', `+${chestsGained} Peti`, '#B58414', 220);
+    spawnFloatingGain('peta-open-chest-btn', `+${chestsGained} Peti`, '#B58414', 220);
   }
 
   // Only show compact banner for Level Up
   const newLv = getCurrentLevelInfo().cur;
   if (newLv.lv > prevLv) {
-    showToast(`🎖️ Naik ke Level ${newLv.lv}: ${newLv.title}!`);
+    showToast(`Naik ke Level ${newLv.lv}: ${newLv.title}!`);
   }
 }
 
@@ -800,7 +800,7 @@ function openTreasureChest() {
   saveState();
   renderGarasi();
   spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
-  spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} 🪙`, '#C26D27', 120);
+  spawnFloatingGain('peta-open-chest-btn', `+${bonusCoins} Koin`, '#C26D27', 120);
   document.getElementById('chest-reward-icon').innerHTML = coinSVG(58);
   document.getElementById('chest-reward-title').textContent = title;
   document.getElementById('chest-reward-desc').textContent = desc;
@@ -861,10 +861,13 @@ document.getElementById('btn-voice-toggle').addEventListener('click', () => {
 // 6. TAB NAVIGATION
 // =========================================================================
 function uiIcon(name, sz = 16, cls = '') {
-  return `<img src="./assets/ui/ui_${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;pointer-events:none" draggable="false" />`;
+  return `<img src="./assets/ui/ui_${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;object-fit:contain;pointer-events:none" draggable="false" />`;
 }
 function stickerIcon(name, sz = 18, cls = '') {
-  return `<img src="./assets/stickers/${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;pointer-events:none" draggable="false" />`;
+  return `<img src="./assets/stickers/${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;object-fit:contain;pointer-events:none" draggable="false" />`;
+}
+function vocabIcon(name, sz = 40, cls = '') {
+  return `<img src="./assets/vocab/v_${name}.png" alt="" width="${sz}" height="${sz}" class="inline-block align-[-0.18em] shrink-0 object-contain ${cls}" style="width:${sz}px;height:${sz}px;object-fit:contain;pointer-events:none" draggable="false" />`;
 }
 
 let activeTab = 'peta';

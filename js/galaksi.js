@@ -47,7 +47,7 @@ function renderGalBgBar() {
     b.style.background = active ? 'rgba(111,163,199,0.22)' : '';
     b.style.borderColor = active ? '#6FA3C7' : '';
     b.style.opacity = unlocked ? '1' : '0.72';
-    b.innerHTML = unlocked ? bg.label : `<span class="inline-flex items-center gap-1 whitespace-nowrap">🔒 ${bg.label} ${coinSVG(11)}${bg.cost}</span>`;
+    b.innerHTML = unlocked ? bg.label : `<span class="inline-flex items-center gap-1 whitespace-nowrap">${uiIcon('lock', 12)} ${bg.label} ${coinSVG(11)}${bg.cost}</span>`;
     b.addEventListener('click', () => {
       if (!unlocked) {
         if (state.coins >= bg.cost) {
@@ -56,7 +56,7 @@ function renderGalBgBar() {
           if (!state.ownedBgs.includes(bg.id)) state.ownedBgs.push(bg.id);
           galBg = bg.id; saveState(); sfx.chest();
           renderGalBgBar(); drawGalaxyCanvas();
-          showToast(`🌌 Latar ${bg.label} berhasil dibeli (${bg.cost} Koin)!`);
+          showToast(`Latar ${bg.label} berhasil dibeli (${bg.cost} Koin)!`);
         } else {
           sfx.softNo(); showToast(`Butuh ${bg.cost} Koin untuk membeli latar ${bg.label}!`);
         }
@@ -318,13 +318,13 @@ function renderStickers() {
     btn.innerHTML = unlocked
       ? `<div class="w-10 h-10">${st.svg}</div><span class="text-[10px] font-bold tracking-tight leading-tight text-center">${st.label}</span>`
       : isSecret
-        ? `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-80">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="text-[9px] font-bold text-center text-[#8C6214] mt-0.5 px-1.5 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1]">${st.secretHint || 'Jelajah 5/5'}</span>`
-        : `<div class="w-9 h-9 flex items-center justify-center text-lg opacity-75">🔒</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-extrabold text-[var(--muted-foreground)] mt-0.5 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)]">${coinSVG(11)}<span>${STICKER_COST}</span></span>`;
+        ? `<div class="w-9 h-9 flex items-center justify-center opacity-80">${uiIcon('lock', 22)}</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="text-[9px] font-bold text-center text-[#8C6214] mt-0.5 px-1.5 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1]">${st.secretHint || 'Jelajah 5/5'}</span>`
+        : `<div class="w-9 h-9 flex items-center justify-center opacity-75">${uiIcon('lock', 22)}</div><span class="text-[10px] font-bold leading-tight text-center text-[var(--foreground)]">${st.label}</span><span class="inline-flex items-center gap-0.5 whitespace-nowrap text-[10px] font-extrabold text-[var(--muted-foreground)] mt-0.5 px-1.5 py-0.5 rounded-full border border-[var(--border)] bg-[var(--card)]">${coinSVG(11)}<span>${STICKER_COST}</span></span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
         if (isSecret) {
           sfx.softNo();
-          showToast(`✨ Stiker rahasia! Selesaikan ${st.secretHint || 'Jelajah Planet 5/5'} untuk mendapatkannya!`);
+          showToast(`Stiker rahasia! Selesaikan ${st.secretHint || 'Jelajah Planet 5/5'} untuk mendapatkannya!`);
           return;
         }
         if (state.coins >= STICKER_COST) {
@@ -360,50 +360,50 @@ document.getElementById('gal-save-btn').addEventListener('click', () => {
   octx.fillStyle = '#F7F3EA'; octx.font = 'bold 22px system-ui, sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
   octx.fillText(getStorySpoken(), 480, 690);
   const a = document.createElement('a'); a.download = `galaksi-imajinasiku-${formatDateDDMMYYYY().replace(/\//g, '-')}.png`; a.href = out.toDataURL('image/png'); a.click();
-  sfx.success(); showToast('Karya Galaksiku berhasil disimpan! 🌌');
+  sfx.success(); showToast('Karya Galaksiku berhasil disimpan!');
 });
 
 const STORY_WHO = [
-  { label: '🧑‍🚀 As-tro-not', plain: 'Astronot' },
-  { label: '🐱 Ku-cing As-tro-not', plain: 'Kucing Astronot' },
-  { label: '🐶 An-jing As-tro-not', plain: 'Anjing Astronot' },
-  { label: '🐯 Ha-ri-mau Ang-ka-sa', plain: 'Harimau Angkasa' },
-  { label: '🐧 Pe-nguin An-ta-rik-sa', plain: 'Penguin Antariksa' },
-  { label: '🤖 Ro-bot Mi-ni', plain: 'Robot Mini' },
-  { label: '👾 A-li-en Ra-mah', plain: 'Alien Ramah' },
-  { label: '🐉 Na-ga Ang-ka-sa', plain: 'Naga Angkasa' },
-  { label: '🦄 U-ni-corn A-wan', plain: 'Unicorn Awan' },
-  { label: '🐙 Gu-ri-ta Pla-net', plain: 'Gurita Planet' },
-  { label: '🪼 U-bur-u-bur Bin-tang', plain: 'Ubur-ubur Bintang' },
-  { label: '🦕 Mons-ter Laut', plain: 'Monster Laut' }
+  { label: 'As-tro-not', plain: 'Astronot' },
+  { label: 'Ku-cing As-tro-not', plain: 'Kucing Astronot' },
+  { label: 'An-jing As-tro-not', plain: 'Anjing Astronot' },
+  { label: 'Ha-ri-mau Ang-ka-sa', plain: 'Harimau Angkasa' },
+  { label: 'Pe-nguin An-ta-rik-sa', plain: 'Penguin Antariksa' },
+  { label: 'Ro-bot Mi-ni', plain: 'Robot Mini' },
+  { label: 'A-li-en Ra-mah', plain: 'Alien Ramah' },
+  { label: 'Na-ga Ang-ka-sa', plain: 'Naga Angkasa' },
+  { label: 'U-ni-corn A-wan', plain: 'Unicorn Awan' },
+  { label: 'Gu-ri-ta Pla-net', plain: 'Gurita Planet' },
+  { label: 'U-bur-u-bur Bin-tang', plain: 'Ubur-ubur Bintang' },
+  { label: 'Mons-ter Laut', plain: 'Monster Laut' }
 ];
 const STORY_WHERE = [
-  { label: '🌿 Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' },
-  { label: '🌊 Da-nau Mon-ster', plain: 'Danau Monster Laut' },
-  { label: '🔴 Pla-net Mars', plain: 'Planet Mars' },
-  { label: '🪐 Pla-net Cin-cin', plain: 'Planet Cincin' },
-  { label: '💎 Pla-net Kris-tal', plain: 'Planet Kristal' },
-  { label: '🍭 Pu-lau Per-men', plain: 'Pulau Awan Permen' },
-  { label: '❄️ Ku-tub Es', plain: 'Kutub Es Bintang' },
-  { label: '🌈 Is-ta-na Pe-la-ngi', plain: 'Istana Awan Pelangi' },
-  { label: '🛰️ Sta-si-un Ang-ka-sa', plain: 'Stasiun Luar Angkasa' },
-  { label: '🌙 Bu-lan Sa-bit', plain: 'Bulan Sabit' },
-  { label: '🌍 Pla-net Bu-mi', plain: 'Planet Bumi' },
-  { label: '✨ Pla-net E-mas', plain: 'Planet Emas' }
+  { label: 'Hu-tan Be-lan-ta-ra', plain: 'Planet Hutan Belantara' },
+  { label: 'Da-nau Mon-ster', plain: 'Danau Monster Laut' },
+  { label: 'Pla-net Mars', plain: 'Planet Mars' },
+  { label: 'Pla-net Cin-cin', plain: 'Planet Cincin' },
+  { label: 'Pla-net Kris-tal', plain: 'Planet Kristal' },
+  { label: 'Pu-lau Per-men', plain: 'Pulau Awan Permen' },
+  { label: 'Ku-tub Es', plain: 'Kutub Es Bintang' },
+  { label: 'Is-ta-na Pe-la-ngi', plain: 'Istana Awan Pelangi' },
+  { label: 'Sta-si-un Ang-ka-sa', plain: 'Stasiun Luar Angkasa' },
+  { label: 'Bu-lan Sa-bit', plain: 'Bulan Sabit' },
+  { label: 'Pla-net Bu-mi', plain: 'Planet Bumi' },
+  { label: 'Pla-net E-mas', plain: 'Planet Emas' }
 ];
 const STORY_DO = [
-  { label: '☄️ me-nge-jar ko-met', plain: 'mengejar komet' },
-  { label: '🎨 me-war-nai bin-tang', plain: 'mewarnai bintang' },
-  { label: '🚀 ka-bur da-ri la-ser', plain: 'kabur dari sinar laser' },
-  { label: '🐙 ber-te-man gu-ri-ta', plain: 'berteman dengan gurita planet' },
-  { label: '💎 men-ca-ri kris-tal', plain: 'mencari kristal ajaib' },
-  { label: '🌌 me-li-hat au-ro-ra', plain: 'melihat cahaya aurora' },
-  { label: '🍄 me-na-nam ja-mur', plain: 'menanam jamur bintang' },
-  { label: '🤿 na-ik ka-pal se-lam', plain: 'naik kapal selam kuning' },
-  { label: '🔭 me-ne-ro-pong me-te-or', plain: 'meneropong meteor jatuh' },
-  { label: '🚩 me-ma-sang ben-de-ra', plain: 'memasang bendera baru' },
-  { label: '❄️ ber-ma-in sal-ju', plain: 'bermain salju berkilau' },
-  { label: '🛸 me-na-ik-i U-FO', plain: 'menaiki pesawat UFO' }
+  { label: 'me-nge-jar ko-met', plain: 'mengejar komet' },
+  { label: 'me-war-nai bin-tang', plain: 'mewarnai bintang' },
+  { label: 'ka-bur da-ri la-ser', plain: 'kabur dari sinar laser' },
+  { label: 'ber-te-man gu-ri-ta', plain: 'berteman dengan gurita planet' },
+  { label: 'men-ca-ri kris-tal', plain: 'mencari kristal ajaib' },
+  { label: 'me-li-hat au-ro-ra', plain: 'melihat cahaya aurora' },
+  { label: 'me-na-nam ja-mur', plain: 'menanam jamur bintang' },
+  { label: 'na-ik ka-pal se-lam', plain: 'naik kapal selam kuning' },
+  { label: 'me-ne-ro-pong me-te-or', plain: 'meneropong meteor jatuh' },
+  { label: 'me-ma-sang ben-de-ra', plain: 'memasang bendera baru' },
+  { label: 'ber-ma-in sal-ju', plain: 'bermain salju berkilau' },
+  { label: 'me-na-ik-i U-FO', plain: 'menaiki pesawat UFO' }
 ];
 let storyIdx = { who: 0, where: 0, do: 0 };
 const getStorySpoken = () => `${STORY_WHO[storyIdx.who].plain} pergi ke ${STORY_WHERE[storyIdx.where].plain} untuk ${STORY_DO[storyIdx.do].plain}.`;

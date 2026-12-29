@@ -767,7 +767,7 @@ function drawPlanetScene(dt) {
       state.mathFuel = 0;
       state.chestsReady += 1; // Bonus Treasure Chest every new planet!
       checkAchievements(); saveState(); updatePlanetUI(); renderMagicSkillBar(); renderGalBgBar();
-      spawnFloatingGain('btn-chest-hdr', '+1 🎁', '#B58414', 120);
+      spawnFloatingGain('btn-chest-hdr', '+1 Peti', '#B58414', 120);
       launchPhase = 'landing'; launchProgress = 0;
       mathStarted = false;
       syncMathStartUI();
@@ -811,19 +811,19 @@ function updatePlanetUI() {
   PLANETS.forEach((pl, idx) => {
     const el = document.createElement('div');
     el.className = 'py-1.5 px-1 rounded-xl border border-[var(--border)] text-[10px] font-bold flex flex-col items-center leading-tight select-none';
-    if (idx === ci) { el.style.background = 'rgba(111,163,199,0.26)'; el.style.borderColor = '#6FA3C7'; el.innerHTML = `<span class="text-sm">${pl.icon}</span><span>${pl.short}</span>`; }
-    else if (idx <= (state.maxPlanetReached || 0)) { el.style.background = 'rgba(126,168,134,0.16)'; el.style.borderColor = '#7EA886'; el.innerHTML = `<span class="text-sm">${pl.icon}</span><span>${pl.short} ✓</span>`; }
-    else { el.style.opacity = '0.48'; el.innerHTML = `<span class="text-sm">🔒</span><span>Planet ${idx + 1}</span>`; }
+    if (idx === ci) { el.style.background = 'rgba(111,163,199,0.26)'; el.style.borderColor = '#6FA3C7'; el.innerHTML = `<span>${stickerIcon(pl.sticker || 'planet', 18)}</span><span>${pl.short}</span>`; }
+    else if (idx <= (state.maxPlanetReached || 0)) { el.style.background = 'rgba(126,168,134,0.16)'; el.style.borderColor = '#7EA886'; el.innerHTML = `<span>${stickerIcon(pl.sticker || 'planet', 18)}</span><span>${pl.short} ✓</span>`; }
+    else { el.style.opacity = '0.48'; el.innerHTML = `<span>${uiIcon('lock', 16)}</span><span>Planet ${idx + 1}</span>`; }
     pills.appendChild(el);
   });
 }
 
 const MATH_OBJECTS = [
-  { emoji: '⭐', name: 'bintang' }, { emoji: '🪐', name: 'planet' },
-  { emoji: '🚀', name: 'roket mini' }, { emoji: '🌙', name: 'bulan' },
-  { emoji: '☄️', name: 'komet' }, { emoji: '🛸', name: 'UFO' },
-  { emoji: '👽', name: 'alien' }, { emoji: '🛰️', name: 'satelit' },
-  { emoji: '🔭', name: 'teleskop' }, { emoji: '💎', name: 'kristal' }
+  { emoji: stickerIcon('star_smile', 28), name: 'bintang' }, { emoji: stickerIcon('planet', 28), name: 'planet' },
+  { emoji: stickerIcon('rocket', 28), name: 'roket mini' }, { emoji: stickerIcon('moon', 28), name: 'bulan' },
+  { emoji: stickerIcon('comet', 28), name: 'komet' }, { emoji: stickerIcon('ufo', 28), name: 'UFO' },
+  { emoji: stickerIcon('alien', 28), name: 'alien' }, { emoji: stickerIcon('satellite', 28), name: 'satelit' },
+  { emoji: stickerIcon('telescope', 28), name: 'teleskop' }, { emoji: stickerIcon('crystal', 28), name: 'kristal' }
 ];
 let mathMode = 'add', mathProblem = null, mathTappedCount = 0, mathSolved = false, lastMathKey = '';
 let mathStarted = false;
@@ -871,7 +871,7 @@ function newMathProblem(shouldSpeak = true) {
       answer: cur,
       nums,
       ops,
-      story: `🖐️ Jarimatika:  ${exprText}  =  ?`,
+      story: `Jarimatika:  ${exprText}  =  ?`,
       spoken: `Berapa kode peluncuran... ${spokenParts}?`
     };
     lastMathKey = `jbank:${expr}`;
@@ -887,7 +887,7 @@ function newMathProblem(shouldSpeak = true) {
         answer: ans,
         nums: [a, b],
         ops: ['+'],
-        story: `➕ Penjumlahan:  ${a}  +  ${b}  =  ?`,
+        story: `Penjumlahan:  ${a}  +  ${b}  =  ?`,
         spoken: `Berapa ${a} tambah ${b}?`
       };
     } else {
@@ -901,7 +901,7 @@ function newMathProblem(shouldSpeak = true) {
         answer: ans,
         nums: [a, b],
         ops: ['−'],
-        story: `➖ Pengurangan:  ${a}  −  ${b}  =  ?`,
+        story: `Pengurangan:  ${a}  −  ${b}  =  ?`,
         spoken: `Berapa ${a} kurang ${b}?`
       };
     }
@@ -985,10 +985,10 @@ function handleMathAnswer(num, btn) {
     if (readyLaunch) {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       sfx.launch(); launchPhase = 'launching'; launchProgress = 0;
-      fb.textContent = '🚀 Roket meluncur! 🎁';
+      fb.innerHTML = `<span class="inline-flex items-center gap-1.5">${stickerIcon('rocket', 18)}<span>Roket meluncur!</span>${uiIcon('chest', 18)}</span>`;
       awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
     } else {
-      sfx.success(); fb.textContent = `🎉 Benar! ⛽ +1`;
+      sfx.success(); fb.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('check', 16)}<span>Benar!</span>${uiIcon('flame', 15)}<span>+1</span></span>`;
       speak('Benar sekali!', { excited: true });
       checkAchievements(); saveState();
     }

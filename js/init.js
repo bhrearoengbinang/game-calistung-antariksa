@@ -45,7 +45,7 @@ document.getElementById('parent-save-profile-btn').addEventListener('click', () 
   const ra = document.getElementById('parent-child-age').value.trim();
   state.childAge = ra ? String(Math.max(3, Math.min(10, parseInt(ra, 10) || 5))) : '';
   saveState(); sfx.success(); parentModal.classList.add('hidden');
-  showToast(state.childName ? `Halo Kapten ${state.childName}! Selamat bertualang! 🚀` : 'Profil anak diperbarui!');
+  showToast(state.childName ? `Halo Kapten ${state.childName}! Selamat bertualang!` : 'Profil anak diperbarui!');
   speak('Profil astronot berhasil disimpan! Ayo bertualang ke luar angkasa!');
 });
 
@@ -67,7 +67,7 @@ document.getElementById('parent-cert-btn').addEventListener('click', () => {
   ctx.strokeStyle = '#6FA3C7'; ctx.lineWidth = 10; ctx.strokeRect(24, 24, 852, 552);
   ctx.strokeStyle = '#E6C567'; ctx.lineWidth = 3; ctx.strokeRect(38, 38, 824, 524);
   ctx.fillStyle = '#2F3A4C'; ctx.textAlign = 'center';
-  ctx.font = '44px system-ui, sans-serif'; ctx.fillText('🚀 ⭐ 🏅 🪐', 450, 104);
+  ctx.font = 'bold 26px Fredoka, system-ui, sans-serif'; ctx.fillStyle = '#B58414'; ctx.fillText('MISI ANTARIKSA', 450, 102);
   ctx.font = 'bold 34px system-ui, sans-serif'; ctx.fillText('SERTIFIKAT KAPTEN ANTARIKSA', 450, 164);
   const childTitle = state.childName
     ? `${state.childName.toUpperCase()}${state.childAge ? ` (${state.childAge} Tahun)` : ''}`
@@ -77,7 +77,7 @@ document.getElementById('parent-cert-btn').addEventListener('click', () => {
   ctx.font = '19px system-ui, sans-serif'; ctx.fillStyle = '#5B677A';
   ctx.fillText(`Pangkat: Level ${lv.lv} — ${lv.title}`, 450, 266);
   ctx.fillStyle = '#2F3A4C'; ctx.font = 'bold 26px system-ui, sans-serif';
-  ctx.fillText(`⭐ ${state.stars} Bintang  ·  🏅 ${state.unlockedBadges.length}/${ACHIEVEMENTS.length} Lencana`, 450, 334);
+  ctx.fillText(`${state.stars} Bintang  ·  ${state.unlockedBadges.length}/${ACHIEVEMENTS.length} Lencana`, 450, 334);
   ctx.font = '18px system-ui, sans-serif'; ctx.fillStyle = '#4A5C7A';
   ctx.fillText(`Kata Ditulis: ${state.stats.readCount}  ·  Meteor Ditangkis: ${state.stats.meteorHits}  ·  Misi Hitung: ${state.stats.mathCount}`, 450, 388);
   ctx.font = '18px system-ui, sans-serif'; ctx.fillStyle = '#6B7280';
@@ -104,7 +104,7 @@ if (installBtn) {
     const ch = await deferredInstallPrompt.userChoice;
     deferredInstallPrompt = null;
     installBtn.classList.add('hidden'); installBtn.classList.remove('inline-flex');
-    if (ch && ch.outcome === 'accepted') { sfx.success(); showToast('Misi Warna Antariksa sedang dipasang! 🚀'); }
+    if (ch && ch.outcome === 'accepted') { sfx.success(); showToast('Misi Warna Antariksa sedang dipasang!'); }
   });
 }
 window.addEventListener('appinstalled', () => { if (installBtn) installBtn.classList.add('hidden'); });

@@ -188,8 +188,8 @@ function initTimbangGame() {
 
   const isSizeMode = Math.random() < 0.35;
   const askMore = Math.random() < 0.5;
-  const emojiPool = ['⭐', '🪐', '☄️', '💎', '🚀'];
-  const em = emojiPool[Math.floor(Math.random() * emojiPool.length)];
+  const cargoPool = ['star_smile', 'planet', 'comet', 'crystal', 'rocket'];
+  const cargoId = cargoPool[Math.floor(Math.random() * cargoPool.length)];
 
   leftEl.style.borderColor = 'var(--border)';
   rightEl.style.borderColor = 'var(--border)';
@@ -200,16 +200,16 @@ function initTimbangGame() {
     const leftBig = Math.random() < 0.5;
     scaleCorrectSide = (askMore ? leftBig : !leftBig) ? 'left' : 'right';
     promptEl.textContent = askMore ? `Mana yang lebih BESAR?` : `Mana yang lebih KECIL?`;
-    leftEl.innerHTML = `<span style="font-size:${leftBig ? '64px' : '28px'}; line-height:1;">${em}</span>`;
-    rightEl.innerHTML = `<span style="font-size:${leftBig ? '28px' : '64px'}; line-height:1;">${em}</span>`;
+    leftEl.innerHTML = stickerIcon(cargoId, leftBig ? 74 : 34);
+    rightEl.innerHTML = stickerIcon(cargoId, leftBig ? 34 : 74);
   } else {
     let a = 1 + Math.floor(Math.random() * 5);
     let b = 1 + Math.floor(Math.random() * 5);
     if (a === b) b = a === 5 ? 4 : a + 1;
     scaleCorrectSide = (askMore ? a > b : a < b) ? 'left' : 'right';
     promptEl.textContent = askMore ? `Mana yang lebih BANYAK?` : `Mana yang lebih SEDIKIT?`;
-    leftEl.innerHTML = `<div class="flex flex-wrap justify-center gap-1.5 text-3xl leading-none">${Array(a).fill(`<span>${em}</span>`).join('')}</div>`;
-    rightEl.innerHTML = `<div class="flex flex-wrap justify-center gap-1.5 text-3xl leading-none">${Array(b).fill(`<span>${em}</span>`).join('')}</div>`;
+    leftEl.innerHTML = `<div class="flex flex-wrap justify-center items-center gap-1.5">${Array(a).fill(stickerIcon(cargoId, 38)).join('')}</div>`;
+    rightEl.innerHTML = `<div class="flex flex-wrap justify-center items-center gap-1.5">${Array(b).fill(stickerIcon(cargoId, 38)).join('')}</div>`;
   }
 
   speak(promptEl.textContent);
@@ -223,7 +223,7 @@ function handleScalePick(side) {
     scaleLocked = true;
     if (box) box.style.borderColor = '#5B8C68';
     sfx.success();
-    fbEl.textContent = '✅ Hebat!';
+    fbEl.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('check', 16)}<span>Hebat!</span></span>`;
     fbEl.style.color = '#5B8C68';
     state.stats.scaleWins = (state.stats.scaleWins || 0) + 1;
     awardMissionReward('Timbang Kargo', 1, 2);
@@ -296,7 +296,7 @@ const SHAPE_SVGS = {
 const PUZZLE_TEMPLATES = [
   {
     id: 'rocket',
-    title: '🚀 Rakit Roket',
+    title: 'Rakit Roket',
     slots: [
       { id: 'nose',   shape: 'triangle', label: 'Moncong', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="nose" points="100,18 66,80 134,80" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
       { id: 'body',   shape: 'rect',     label: 'Badan',   color: '#F5E199', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="66" y="80" width="68" height="90" rx="6" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
@@ -311,7 +311,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'house',
-    title: '🏠 Rakit Rumah Bulan',
+    title: 'Rakit Rumah Bulan',
     slots: [
       { id: 'roof', shape: 'triangle', label: 'Atap', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="roof" points="100,32 42,96 158,96" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
       { id: 'wall', shape: 'rect',     label: 'Dinding', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="wall" x="56" y="96" width="88" height="82" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
@@ -325,7 +325,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'ufo',
-    title: '🛸 Rakit Pesawat UFO',
+    title: 'Rakit Pesawat UFO',
     slots: [
       { id: 'dome',   shape: 'dome',   label: 'Kubah Kaca', color: '#A5C9E1', svg: (ok, col) => `<path class="pz-slot" data-slot="dome" d="M56 112 A44 40 0 0 1 144 112 Z" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
       { id: 'saucer', shape: 'oval',   label: 'Piring Terbang', color: '#9B89B3', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="saucer" cx="100" cy="126" rx="76" ry="26" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
@@ -339,7 +339,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'saturn',
-    title: '🪐 Rakit Planet Cincin',
+    title: 'Rakit Planet Cincin',
     slots: [
       { id: 'planet', shape: 'circle', label: 'Planet', color: '#D995A5', svg: (ok, col) => `<circle class="pz-slot" data-slot="planet" cx="100" cy="112" r="46" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
       { id: 'ring',   shape: 'ring',   label: 'Cincin', color: '#E6C567', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="ring" cx="100" cy="116" rx="82" ry="24" transform="rotate(-14 100 116)" fill="none" stroke="${ok ? col : '#8B95A3'}" stroke-width="11" ${ok ? '' : 'stroke-dasharray="9 6"'}/>` },
@@ -353,7 +353,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'lightsaber',
-    title: '⚔️ Rakit Light Saber',
+    title: 'Rakit Light Saber',
     slots: [
       { id: 'blade',  shape: 'blade',  label: 'Sinar Laser', color: '#7CC4E0', svg: (ok, col) => `<rect class="pz-slot" data-slot="blade" x="86" y="20" width="28" height="114" rx="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
       { id: 'guard',  shape: 'rect',   label: 'Pelindung',   color: '#E6C567', svg: (ok, col) => `<rect class="pz-slot" data-slot="guard" x="72" y="130" width="56" height="16" rx="5" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` },
@@ -367,7 +367,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'meteor',
-    title: '☄️ Rakit Meteor',
+    title: 'Rakit Meteor',
     slots: [
       { id: 'tail', shape: 'tail',   label: 'Ekor Api',    color: '#E09F5A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="tail" points="56,144 176,30 132,162" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
       { id: 'rock', shape: 'rock',   label: 'Batu Meteor', color: '#A6846A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="rock" points="32,130 62,102 104,108 118,144 96,184 52,188 26,158" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
@@ -381,7 +381,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'seamonster',
-    title: '🐉 Rakit Monster Laut',
+    title: 'Rakit Monster Laut',
     slots: [
       { id: 'neck', shape: 'neck',   label: 'Leher & Kepala', color: '#5D928B', svg: (ok, col) => `<path class="pz-slot" data-slot="neck" d="M120 156 Q116 68 148 56 Q172 52 166 86 Q146 92 146 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
       { id: 'hump', shape: 'dome',   label: 'Punggung',       color: '#7EA886', svg: (ok, col) => `<path class="pz-slot" data-slot="hump" d="M40 156 A42 38 0 0 1 124 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
@@ -395,7 +395,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'satellite',
-    title: '🛰️ Rakit Satelit',
+    title: 'Rakit Satelit',
     slots: [
       { id: 'body',   shape: 'rect',   label: 'Badan Satelit', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="74" y="78" width="52" height="70" rx="8" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
       { id: 'panelL', shape: 'panel',  label: 'Panel Surya',   color: '#6FA3C7', svg: (ok, col) => `<g class="pz-slot" data-slot="panelL"><rect x="16" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/><rect x="128" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/></g>` },
@@ -409,7 +409,7 @@ const PUZZLE_TEMPLATES = [
   },
   {
     id: 'robot',
-    title: '🤖 Rakit Robot Mini',
+    title: 'Rakit Robot Mini',
     slots: [
       { id: 'head',  shape: 'rect',   label: 'Kepala', color: '#B8C4D0', svg: (ok, col) => `<rect class="pz-slot" data-slot="head" x="62" y="42" width="76" height="56" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
       { id: 'torso', shape: 'panel',  label: 'Badan',  color: '#6FA3C7', svg: (ok, col) => `<rect class="pz-slot" data-slot="torso" x="56" y="106" width="88" height="78" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
@@ -480,7 +480,7 @@ function initPuzzleGame(randomize = false) {
   shufflePuzzleTray();
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const titleEl = document.querySelector('#mini-puzzle h2');
-  if (titleEl) titleEl.textContent = `🧩 ${tpl.title} — Seret Bentuk yang Pas!`;
+  if (titleEl) titleEl.innerHTML = `<span class="inline-flex items-center gap-1.5 justify-center">${uiIcon('puzzle', 20)}<span>${tpl.title} — Seret Bentuk yang Pas!</span></span>`;
   const fbEl = document.getElementById('puzzle-feedback');
   if (fbEl) {
     fbEl.textContent = 'Seret (drag) balok yang bentuknya pas ke gambar di atas!';
@@ -751,7 +751,7 @@ function renderPuzzleTray() {
       el.style.boxSizing = 'border-box';
       el.style.overflow = 'hidden';
       el.innerHTML = done
-        ? `<span class="text-xl">✅</span>`
+        ? uiIcon('check', 22)
         : `<img src="${piece.imgSrc}" alt="" style="width:100%;height:100%;display:block;object-fit:cover;border-radius:6px;pointer-events:none" draggable="false" />`;
 
       if (!done) attachPuzzleDrag(el, piece, tpl);
@@ -814,7 +814,7 @@ function attachPuzzleDrag(el, piece, tpl) {
         renderPuzzleSVG();
         renderPuzzleTray();
         if (PUZZLE_QUADS.every(q => puzzlePlaced.has(q.id))) {
-          if (fbEl) { fbEl.textContent = `🎉 Hore! ${tpl.title.replace(/^[^\s]+\s/, '')} selesai!`; fbEl.style.color = '#5B8C68'; }
+          if (fbEl) { fbEl.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('sparkle', 16)}<span>Hore! ${tpl.title} selesai!</span></span>`; fbEl.style.color = '#5B8C68'; }
           sfx.launch();
           state.stats.puzzleWins = (state.stats.puzzleWins || 0) + 1;
           awardMissionReward('Puzzle Antariksa', 1, 2);
@@ -835,7 +835,7 @@ function attachPuzzleDrag(el, piece, tpl) {
             }
           });
         } else if (fbEl) {
-          fbEl.textContent = `✅ Pas! Sisa ${PUZZLE_QUADS.length - puzzlePlaced.size} potongan lagi!`;
+          fbEl.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('check', 15)}<span>Pas! Sisa ${PUZZLE_QUADS.length - puzzlePlaced.size} potongan lagi!</span></span>`;
           fbEl.style.color = '#5B8C68';
         }
       } else {

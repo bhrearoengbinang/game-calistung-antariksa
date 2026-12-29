@@ -98,7 +98,7 @@ function renderGarasi() {
     btn.type = 'button';
     btn.className = 'w-full py-1.5 px-1.5 rounded-xl border text-[11px] font-extrabold flex items-center justify-center gap-1 transition active:scale-95 hover:opacity-90';
     if (equipped) {
-      btn.textContent = '✓ Dipakai';
+      btn.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('check', 13)}<span>Dipakai</span></span>`;
       btn.style.borderColor = '#5B8C68';
       btn.style.background = 'rgba(126, 168, 134, 0.24)';
       btn.style.color = '#2E5438';
@@ -111,7 +111,7 @@ function renderGarasi() {
       const canBuy = state.coins >= cost;
       btn.innerHTML = canBuy
         ? `<span>Beli · ${cost}</span>${coinSVG(13)}`
-        : `<span>🔒 ${cost}</span>${coinSVG(13)}`;
+        : `<span class="inline-flex items-center gap-0.5">${uiIcon('lock', 12)}${cost}</span>${coinSVG(13)}`;
       btn.style.borderColor = canBuy ? '#C9A94E' : 'var(--border)';
       btn.style.background = canBuy ? 'rgba(230, 197, 103, 0.34)' : 'var(--card)';
       btn.style.color = canBuy ? '#5C440F' : 'var(--muted-foreground)';
@@ -137,7 +137,7 @@ function renderGarasi() {
         if (!owned) {
           if (state.coins < item.cost) { sfx.softNo(); showToast(`Butuh ${item.cost} Koin untuk membeli warna ${item.name}!`); return; }
           state.coins -= item.cost; state.ownedBodies.push(item.id); sfx.chest();
-          showToast(`🚀 Warna Roket ${item.name} berhasil dibeli & dipasang!`);
+          showToast(`Warna Roket ${item.name} berhasil dibeli & dipasang!`);
           speak(`Selamat, mendapatkan cat ${item.name}!`, { excited: true });
         } else sfx.pop();
         state.rocketBody = item.id; saveState(); renderGarasi(); drawGarasiRocket();
@@ -162,7 +162,7 @@ function renderGarasi() {
           if (!owned) {
             if (state.coins < item.cost) { sfx.softNo(); showToast(`Butuh ${item.cost} Koin untuk membuka ${item.name}!`); return; }
             state.coins -= item.cost; state.ownedWings.push(item.id); sfx.chest();
-            showToast(`🚀 ${item.name} terpasang di roketmu!`);
+            showToast(`${item.name} terpasang di roketmu!`);
             speak(`Selamat, mendapatkan ${item.name}!`, { excited: true });
           } else sfx.pop();
           state.rocketWing = item.id; saveState(); renderGarasi(); drawGarasiRocket();
@@ -188,7 +188,7 @@ function renderGarasi() {
           if (!owned) {
             if (state.coins < item.cost) { sfx.softNo(); showToast(`Butuh ${item.cost} Koin untuk membuka ${item.name}!`); return; }
             state.coins -= item.cost; state.ownedFlames.push(item.id); sfx.chest();
-            showToast(`🚀 ${item.name} terpasang di roketmu!`);
+            showToast(`${item.name} terpasang di roketmu!`);
             speak(`Selamat, mendapatkan ${item.name}!`, { excited: true });
           } else sfx.pop();
           state.rocketFlame = item.id; saveState(); renderGarasi(); drawGarasiRocket();

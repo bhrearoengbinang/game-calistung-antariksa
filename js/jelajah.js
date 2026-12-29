@@ -187,7 +187,7 @@ function renderJelajahUI() {
   const elSteps = document.getElementById('jelajah-steps-label');
   const elBar = document.getElementById('jelajah-steps-bar');
   if (elTitle) elTitle.textContent = `Jelajah ${pl.short}`;
-  if (elSteps) elSteps.textContent = `👣 ${steps} / ${JELAJAH_MAX_STEPS}`;
+  if (elSteps) elSteps.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('footprint', 14)}<span>${steps} / ${JELAJAH_MAX_STEPS}</span></span>`;
   if (elBar) elBar.style.width = `${Math.round((steps / JELAJAH_MAX_STEPS) * 100)}%`;
 
   const bDasar = document.getElementById('jelajah-lvl-dasar');
@@ -336,7 +336,7 @@ function drawJelajahCanvas() {
     ctx.font = 'bold 9px Fredoka, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(isFinal ? '★' : (i === 0 ? '🚀' : String(i)), px, stepY + 0.5);
+    ctx.fillText(isFinal ? '★' : (i === 0 ? 'S' : String(i)), px, stepY + 0.5);
   }
   ctx.restore();
 
@@ -526,7 +526,7 @@ function startJelajahMic() {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fb = document.getElementById('jelajah-feedback');
   if (!SR) {
-    if (fb) fb.textContent = 'Mikrofon tidak didukung di browser ini — gunakan tombol "✅ Terbaca" ya!';
+    if (fb) fb.textContent = 'Mikrofon tidak didukung di browser ini — gunakan tombol "Terbaca" ya!';
     sfx.softNo();
     return;
   }
@@ -536,7 +536,7 @@ function startJelajahMic() {
     jelajahRec.interimResults = false;
     jelajahRec.maxAlternatives = 3;
     jelajahListening = true;
-    if (fb) fb.textContent = '🎧 Mendengarkan... baca kotak kuning ya!';
+    if (fb) fb.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('mic', 14)}<span>Mendengarkan... baca kotak kuning ya!</span></span>`;
     renderJelajahUI();
     jelajahRec.onresult = ev => {
       const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
@@ -551,7 +551,7 @@ function startJelajahMic() {
       }
     };
     jelajahRec.onerror = () => {
-      if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "✅ Terbaca"!';
+      if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
       stopJelajahMic();
     };
     jelajahRec.onend = () => {

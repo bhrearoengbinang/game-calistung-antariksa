@@ -26,7 +26,7 @@ function consumePaintTank(amount) {
   if (cur <= 0) {
     sfx.softNo();
     const need = 1;
-    showToast(`🧪 Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
+    showToast(`Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
     speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
     renderPaintTankUI();
     return false;
@@ -42,14 +42,14 @@ function consumePaintTank(amount) {
 // 10. TAB 2 — BACA & WARNAI (8 SHEETS + 4 MAGIC BRUSH SKILLS!)
 // =========================================================================
 const SHEET_ORDER = [
-  { key: 'roket',   tier: 1, icon: '🚀', label: 'Roket' },
-  { key: 'planet',  tier: 1, icon: '🪐', label: 'Planet' },
-  { key: 'kucing',  tier: 1, icon: '🐱', label: 'Astronot' },
-  { key: 'ufo',     tier: 1, icon: '🛸', label: 'UFO Lucu' },
-  { key: 'monster', tier: 2, icon: '🐙', label: 'Monster Laut' },
-  { key: 'robot',   tier: 2, icon: '🤖', label: 'Robot Mars' },
-  { key: 'naga',    tier: 2, icon: '🐉', label: 'Naga Bintang' },
-  { key: 'kastil',  tier: 2, icon: '🏰', label: 'Kastil Bulan' }
+  { key: 'roket',   tier: 1, icon: 'rocket',       label: 'Roket' },
+  { key: 'planet',  tier: 1, icon: 'planet',       label: 'Planet' },
+  { key: 'kucing',  tier: 1, icon: 'cat_astro',    label: 'Astronot' },
+  { key: 'ufo',     tier: 1, icon: 'ufo',          label: 'UFO Lucu' },
+  { key: 'monster', tier: 2, icon: 'octopus',      label: 'Monster Laut' },
+  { key: 'robot',   tier: 2, icon: 'robot',        label: 'Robot Mars' },
+  { key: 'naga',    tier: 2, icon: 'dragon',       label: 'Naga Bintang' },
+  { key: 'kastil',  tier: 2, icon: 'rainbowplanet',label: 'Kastil Bulan' }
 ];
 
 const SHEETS = {
@@ -88,42 +88,42 @@ const SHEETS = {
 };
 
 const WRITE_WORDS = [
-  { emoji: '🐴', parts: ['KU', 'DA'], spoken: 'Kuda' },
-  { emoji: '⚽', parts: ['BO', 'LA'], spoken: 'Bola' },
-  { emoji: '📖', parts: ['BU', 'KU'], spoken: 'Buku' },
-  { emoji: '👕', parts: ['BA', 'JU'], spoken: 'Baju' },
-  { emoji: '🧢', parts: ['TO', 'PI'], spoken: 'Topi' },
-  { emoji: '🎀', parts: ['PI', 'TA'], spoken: 'Pita' },
-  { emoji: '🎲', parts: ['DA', 'DU'], spoken: 'Dadu' },
-  { emoji: '🪨', parts: ['BA', 'TU'], spoken: 'Batu' },
-  { emoji: '🌍', parts: ['BU', 'MI'], spoken: 'Bumi' },
-  { emoji: '🔥', parts: ['A', 'PI'],  spoken: 'Api' },
-  { emoji: '🐄', parts: ['SA', 'PI'], spoken: 'Sapi' },
-  { emoji: '🛞', parts: ['RO', 'DA'], spoken: 'Roda' },
-  { emoji: '💙', parts: ['BI', 'RU'], spoken: 'Biru' },
-  { emoji: '👀', parts: ['MA', 'TA'], spoken: 'Mata' },
-  { emoji: '🦷', parts: ['GI', 'GI'], spoken: 'Gigi' },
-  { emoji: '🦶', parts: ['KA', 'KI'], spoken: 'Kaki' },
-  { emoji: '👆', parts: ['JA', 'RI'], spoken: 'Jari' },
-  { emoji: '🪢', parts: ['TA', 'LI'], spoken: 'Tali' },
-  { emoji: '🪞', parts: ['KA', 'CA'], spoken: 'Kaca' },
-  { emoji: '🪑', parts: ['ME', 'JA'], spoken: 'Meja' },
-  { emoji: '🍞', parts: ['RO', 'TI'], spoken: 'Roti' },
-  { emoji: '🥛', parts: ['SU', 'SU'], spoken: 'Susu' },
-  { emoji: '☕', parts: ['KO', 'PI'], spoken: 'Kopi' },
-  { emoji: '🍬', parts: ['GU', 'LA'], spoken: 'Gula' },
-  { emoji: '🎃', parts: ['LA', 'BU'], spoken: 'Labu' },
-  { emoji: '🍢', parts: ['SA', 'TE'], spoken: 'Sate' },
-  { emoji: '🌶️', parts: ['CA', 'BE'], spoken: 'Cabe' },
-  { emoji: '🦌', parts: ['RU', 'SA'], spoken: 'Rusa' },
-  { emoji: '🐟', parts: ['LE', 'LE'], spoken: 'Lele' },
-  { emoji: '🐉', parts: ['NA', 'GA'], spoken: 'Naga' },
-  { emoji: '🔨', parts: ['PA', 'LU'], spoken: 'Palu' },
-  { emoji: '🔩', parts: ['PA', 'KU'], spoken: 'Paku' },
-  { emoji: '🧹', parts: ['SA', 'PU'], spoken: 'Sapu' },
-  { emoji: '🪵', parts: ['KA', 'YU'], spoken: 'Kayu' },
-  { emoji: '👔', parts: ['DA', 'SI'], spoken: 'Dasi' },
-  { emoji: '🧻', parts: ['TI', 'SU'], spoken: 'Tisu' }
+  { icon: 'v:kuda', parts: ['KU', 'DA'], spoken: 'Kuda' },
+  { icon: 'v:bola', parts: ['BO', 'LA'], spoken: 'Bola' },
+  { icon: 'v:buku', parts: ['BU', 'KU'], spoken: 'Buku' },
+  { icon: 'v:baju', parts: ['BA', 'JU'], spoken: 'Baju' },
+  { icon: 'v:topi', parts: ['TO', 'PI'], spoken: 'Topi' },
+  { icon: 'v:pita', parts: ['PI', 'TA'], spoken: 'Pita' },
+  { icon: 'v:dadu', parts: ['DA', 'DU'], spoken: 'Dadu' },
+  { icon: 'v:batu', parts: ['BA', 'TU'], spoken: 'Batu' },
+  { icon: 's:earth', parts: ['BU', 'MI'], spoken: 'Bumi' },
+  { icon: 'u:flame', parts: ['A', 'PI'],  spoken: 'Api' },
+  { icon: 'v:sapi', parts: ['SA', 'PI'], spoken: 'Sapi' },
+  { icon: 'v:roda', parts: ['RO', 'DA'], spoken: 'Roda' },
+  { icon: 's:heart', parts: ['BI', 'RU'], spoken: 'Biru' },
+  { icon: 'v:mata', parts: ['MA', 'TA'], spoken: 'Mata' },
+  { icon: 'v:gigi', parts: ['GI', 'GI'], spoken: 'Gigi' },
+  { icon: 'v:kaki', parts: ['KA', 'KI'], spoken: 'Kaki' },
+  { icon: 'v:jari', parts: ['JA', 'RI'], spoken: 'Jari' },
+  { icon: 'v:tali', parts: ['TA', 'LI'], spoken: 'Tali' },
+  { icon: 'v:kaca', parts: ['KA', 'CA'], spoken: 'Kaca' },
+  { icon: 'v:meja', parts: ['ME', 'JA'], spoken: 'Meja' },
+  { icon: 'v:roti', parts: ['RO', 'TI'], spoken: 'Roti' },
+  { icon: 'v:susu', parts: ['SU', 'SU'], spoken: 'Susu' },
+  { icon: 'v:kopi', parts: ['KO', 'PI'], spoken: 'Kopi' },
+  { icon: 'v:gula', parts: ['GU', 'LA'], spoken: 'Gula' },
+  { icon: 'v:labu', parts: ['LA', 'BU'], spoken: 'Labu' },
+  { icon: 'v:sate', parts: ['SA', 'TE'], spoken: 'Sate' },
+  { icon: 'v:cabe', parts: ['CA', 'BE'], spoken: 'Cabe' },
+  { icon: 'v:rusa', parts: ['RU', 'SA'], spoken: 'Rusa' },
+  { icon: 'v:lele', parts: ['LE', 'LE'], spoken: 'Lele' },
+  { icon: 's:dragon', parts: ['NA', 'GA'], spoken: 'Naga' },
+  { icon: 'v:palu', parts: ['PA', 'LU'], spoken: 'Palu' },
+  { icon: 'v:paku', parts: ['PA', 'KU'], spoken: 'Paku' },
+  { icon: 'v:sapu', parts: ['SA', 'PU'], spoken: 'Sapu' },
+  { icon: 'v:kayu', parts: ['KA', 'YU'], spoken: 'Kayu' },
+  { icon: 'v:dasi', parts: ['DA', 'SI'], spoken: 'Dasi' },
+  { icon: 'v:tisu', parts: ['TI', 'SU'], spoken: 'Tisu' }
 ];
 const RAINBOW_PASTELS = ['#D97766', '#E09F5A', '#E6C567', '#7EA886', '#6FA3C7', '#9B89B3', '#D995A5'];
 
@@ -148,8 +148,8 @@ function renderMagicSkillBar() {
     btn.style.background = active ? 'rgba(111, 163, 199, 0.24)' : '';
     btn.style.opacity = unlocked ? '1' : '0.78';
     btn.innerHTML = unlocked
-      ? `<span>${sk.icon} ${sk.name}</span>`
-      : `<span>🔒 ${sk.name}</span><span class="text-[10px] font-extrabold inline-flex items-center gap-0.5">${sk.cost} ${coinSVG(11)}</span>`;
+      ? `<span class="inline-flex items-center gap-1">${uiIcon(sk.iconId || 'sparkle', 14)}<span>${sk.name}</span></span>`
+      : `<span class="inline-flex items-center gap-1">${uiIcon('lock', 12)}<span>${sk.name}</span></span><span class="text-[10px] font-extrabold inline-flex items-center gap-0.5">${sk.cost} ${coinSVG(11)}</span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
         if (state.coins >= sk.cost) {
@@ -159,7 +159,7 @@ function renderMagicSkillBar() {
           activeBrushSkill = sk.id;
           checkAchievements(); saveState(); sfx.chest();
           renderMagicSkillBar(); syncBrushPreview(); setBacaTool('brush');
-          showToast(`✨ Kuas ${sk.name} berhasil dibeli (${sk.cost} Koin)!`);
+          showToast(`Kuas ${sk.name} berhasil dibeli (${sk.cost} Koin)!`);
         } else {
           sfx.softNo();
           showToast(`Butuh ${sk.cost} Koin untuk membeli skill ${sk.name}!`);
@@ -182,8 +182,8 @@ function renderSheetSelector() {
   const tier1Done = ['roket','planet','kucing','ufo'].filter(k => state.completedSheets.includes(k)).length;
   const tier2Unlocked = isTier2SheetsUnlocked();
   document.getElementById('sheet-unlock-status').textContent = tier2Unlocked
-    ? '🎉 Semua 8 kertas mewarnai terbuka!'
-    : `Bab 1: ${tier1Done}/4 selesai — buka 4 gambar baru! 🔒`;
+    ? 'Semua 8 kertas mewarnai terbuka!'
+    : `Bab 1: ${tier1Done}/4 selesai — buka 4 gambar baru!`;
 
   SHEET_ORDER.forEach(item => {
     const locked = item.tier === 2 && !tier2Unlocked;
@@ -196,8 +196,8 @@ function renderSheetSelector() {
     btn.style.borderColor = active ? '#6FA3C7' : done ? '#7EA886' : '';
     btn.style.opacity = locked ? '0.52' : '1';
     btn.innerHTML = locked
-      ? `<span>🔒</span><span class="truncate">${item.label}</span>`
-      : `<span>${item.icon}</span><span class="truncate">${item.label}</span>${done ? '<span class="text-[10px]">✅</span>' : ''}`;
+      ? `${uiIcon('lock', 13)}<span class="truncate">${item.label}</span>`
+      : `${stickerIcon(item.icon, 16)}<span class="truncate">${item.label}</span>${done ? uiIcon('check', 12) : ''}`;
     btn.addEventListener('click', () => {
       if (locked) {
         sfx.softNo();
@@ -210,7 +210,7 @@ function renderSheetSelector() {
   });
   const finBtn = document.getElementById('baca-finish-sheet-btn');
   const curDone = state.completedSheets.includes(currentSheetKey);
-  finBtn.textContent = curDone ? '✅ Gambar Ini Sudah Selesai!' : '✅ Selesai Warnai Gambar Ini!';
+  finBtn.innerHTML = `<span class="inline-flex items-center gap-1.5 justify-center">${uiIcon('check', 15)}<span>${curDone ? 'Gambar Ini Sudah Selesai!' : 'Selesai Warnai Gambar Ini!'}</span></span>`;
   finBtn.style.background = curDone ? 'rgba(126, 168, 134, 0.26)' : 'rgba(230, 197, 103, 0.28)';
 }
 
@@ -231,7 +231,7 @@ function renderPaintPalette() {
     btn.style.borderColor = sel ? 'var(--foreground)' : 'rgba(59,66,82,0.22)';
     btn.style.transform = sel ? 'scale(1.08)' : '';
     btn.style.opacity = unlocked ? '1' : '0.45';
-    if (!unlocked) btn.innerHTML = '<span class="text-xs bg-white/85 rounded-full px-1 leading-tight">🔒</span>';
+    if (!unlocked) btn.innerHTML = `<span class="inline-flex items-center justify-center bg-white/85 rounded-full p-0.5">${uiIcon('lock', 12)}</span>`;
     else if (sel) btn.innerHTML = '<span class="text-xs bg-white/85 text-stone-800 rounded-full px-1 font-bold leading-tight">✓</span>';
     btn.addEventListener('click', () => {
       if (unlocked) {
@@ -245,7 +245,7 @@ function renderPaintPalette() {
         if (bacaTool === 'eraser') setBacaTool('brush');
         checkAchievements(); saveState(); sfx.chest();
         renderPaintPalette(); syncBrushPreview();
-        showToast(`🎨 Warna ${col.name} berhasil dibeli (${COLOR_COST} Koin)!`);
+        showToast(`Warna ${col.name} berhasil dibeli (${COLOR_COST} Koin)!`);
       } else {
         targetUnlockColorId = col.id; updateBacaTargetBanner(); sfx.softNo();
         showToast(`Butuh ${COLOR_COST} Koin untuk membeli warna ${col.name}!`);
@@ -549,7 +549,7 @@ bacaCanvas.addEventListener('pointermove', e => {
         bacaCurrentStroke = null;
         sfx.softNo();
         const need = 1;
-        showToast(`🧪 Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
+        showToast(`Tangki cat habis! Selesaikan menulis 1 kata dulu untuk mengisi ulang.`);
         speak('Tangki cat sudah habis. Ayo belajar menulis dulu untuk mengisi ulang!');
         renderPaintTankUI();
         return;
@@ -590,7 +590,7 @@ document.getElementById('baca-finish-sheet-btn').addEventListener('click', () =>
   const f = Object.keys(sheetFills[currentSheetKey]).length;
   const b = sheetBrushStrokes[currentSheetKey].filter(s => !s.erase).length;
   if (f + b < 2) {
-    sfx.softNo(); showToast('Warnai gambarnya dulu beberapa bagian ya sebelum ditandai selesai! 🎨');
+    sfx.softNo(); showToast('Warnai gambarnya dulu beberapa bagian ya sebelum ditandai selesai!');
     speak('Ayo warnai gambarnya dulu sedikit ya!'); return;
   }
   const wasUnlocked = isTier2SheetsUnlocked();
@@ -607,7 +607,7 @@ document.getElementById('baca-finish-sheet-btn').addEventListener('click', () =>
     awardMissionReward(`Gambar ${meta ? meta.label : ''} selesai diwarnai!`, 1, 2);
     speak('Keren sekali! Gambar mewarnaimu sudah selesai!');
   } else {
-    showToast('Gambar ini sudah selesai diwarnai! Kamu boleh pilih gambar lain atau simpan hasilnya 🎨');
+    showToast('Gambar ini sudah selesai diwarnai! Kamu boleh pilih gambar lain atau simpan hasilnya.');
   }
 });
 
@@ -626,7 +626,7 @@ document.getElementById('baca-save-art').addEventListener('click', () => {
     octx.drawImage(oCanvas, 0, 0);
     octx.restore();
     const a = document.createElement('a'); a.download = `antariksa-${currentSheetKey}.png`; a.href = out.toDataURL('image/png'); a.click();
-    sfx.success(); showToast('Gambar cat air tersimpan! 🎨');
+    sfx.success(); showToast('Gambar cat air tersimpan!');
     return;
   }
   const fillEl = document.getElementById('svg-fill-el'), outEl = document.getElementById('svg-outline-el');
@@ -643,7 +643,7 @@ document.getElementById('baca-save-art').addEventListener('click', () => {
     drawMagicStrokes(bc.getContext('2d'), 800, 600, sheetBrushStrokes[currentSheetKey] || []);
     octx.save(); octx.globalCompositeOperation = 'multiply'; octx.drawImage(bc, 0, 0); octx.drawImage(imgO, 0, 0, 800, 600); octx.restore();
     const a = document.createElement('a'); a.download = `cat-air-${currentSheetKey}-${formatDateDDMMYYYY().replace(/\//g, '-')}.png`;
-    a.href = out.toDataURL('image/png'); a.click(); sfx.success(); showToast('Gambar cat airmu berhasil disimpan! 🎨');
+    a.href = out.toDataURL('image/png'); a.click(); sfx.success(); showToast('Gambar cat airmu berhasil disimpan!');
   });
 });
 
@@ -725,7 +725,12 @@ function loadWriteSyllableMission(shouldSpeak = false) {
     currentReadMission = { emoji: '🌟', parts: [syl], letters: syl.split(''), spoken: syl.toLowerCase(), sylKey: syl.toLowerCase() };
     document.getElementById('read-instruction').textContent = 'Ayo tulis suku kata ini:';
   }
-  document.getElementById('read-emoji').textContent = currentReadMission.emoji;
+  const _re = document.getElementById('read-emoji');
+  const _ic = currentReadMission.icon || 'v:kuda';
+  if (_ic.startsWith('v:')) _re.innerHTML = vocabIcon(_ic.slice(2), 48);
+  else if (_ic.startsWith('s:')) _re.innerHTML = stickerIcon(_ic.slice(2), 48);
+  else if (_ic.startsWith('u:')) _re.innerHTML = uiIcon(_ic.slice(2), 48);
+  else _re.innerHTML = vocabIcon('kuda', 48);
   document.getElementById('read-word-preview').textContent = currentReadMission.parts.join(' — ');
   document.getElementById('read-feedback').textContent = 'Tulis huruf yang ditandai di kotak bawah ya!';
   renderWriteLetterSlots(); loadCurrentMissionLetter();
@@ -777,8 +782,8 @@ function completeWriteSyllableMission() {
   renderPaintTankUI();
   const lbl = currentReadMission.parts.join('-');
   document.getElementById('read-feedback').textContent = tankRefilled
-    ? `🧪 Tangki Cat PENUH 100%! "${lbl}" benar! (+3 Koin)`
-    : `🎉 Hebat! "${lbl}" benar! (+3 Koin)`;
+    ? `Tangki Cat PENUH 100%! "${lbl}" benar! (+3 Koin)`
+    : `Hebat! "${lbl}" benar! (+3 Koin)`;
   awardMissionReward(`Berhasil menulis ${lbl}!`, 1, 3);
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;
