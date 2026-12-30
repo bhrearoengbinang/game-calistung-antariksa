@@ -329,6 +329,7 @@ function loadState() {
       ownedFlames: Array.isArray(p.ownedFlames) ? p.ownedFlames : ['orange'],
       exploredSteps: (p.exploredSteps && typeof p.exploredSteps === 'object') ? p.exploredSteps : {},
       discoveries: (p.discoveries && typeof p.discoveries === 'object') ? p.discoveries : {},
+      parentPin: /^\d{6}$/.test(String(p.parentPin || '')) ? String(p.parentPin) : '',
       stats: { ...DEFAULT_STATE.stats, ...(p.stats || {}) }
     };
   } catch (e) {

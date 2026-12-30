@@ -318,9 +318,11 @@ function applyCloudDoc(data) {
   isSyncingFromCloud = true;
   try {
     if (data.gameState && typeof data.gameState === 'object') {
+      const cloudPin = /^\d{6}$/.test(String(data.gameState.parentPin || '')) ? String(data.gameState.parentPin) : '';
       state = {
         ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
         ...data.gameState,
+        parentPin: cloudPin,
         stats: { ...DEFAULT_STATE.stats, ...(data.gameState.stats || {}) },
         exploredSteps: { ...(data.gameState.exploredSteps || {}) },
         discoveries: { ...(data.gameState.discoveries || {}) }
@@ -412,10 +414,17 @@ async function loadAndBindUserCloud(user) {
   try {
     const snap = await getDoc(doc(db, USERS_COLLECTION, user.uid));
     if (snap.exists()) {
+      const cloudData = snap.data();
+      const cloudPin = /^\d{6}$/.test(String(cloudData?.gameState?.parentPin || '')) ? String(cloudData.gameState.parentPin) : '';
       if (isDirtySync() && loadAuthCache()?.uid === user.uid) {
+        // Always inherit valid 6-digit PIN from cloud if this device doesn't have one yet
+        if (cloudPin && !/^\d{6}$/.test(String(state.parentPin || ''))) {
+          state.parentPin = cloudPin;
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+        }
         await pushToCloudNow();
       } else {
-        applyCloudDoc(snap.data());
+        applyCloudDoc(cloudData);
       }
     } else {
       // Fresh start for newly activated buyer Gmail
@@ -817,6 +826,7 @@ window.AuthSync = {
   openBuyWhatsApp,
   scheduleSync,
   scheduleTimerSync,
+  pushNow: pushToCloudNow,
   signInGoogle,
   signOutUser,
   enterDemoMode,

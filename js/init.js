@@ -45,7 +45,8 @@ function updatePinDotsUI() {
 
 function requestParentModal(focusName = false) {
   const savedPin = String(state.parentPin || '').trim();
-  if (!savedPin || savedPin.length !== 4) {
+  if (!/^\d{6}$/.test(savedPin)) {
+    if (savedPin) { state.parentPin = ''; saveState(); }
     openParentModal(focusName);
     return;
   }
@@ -73,7 +74,7 @@ function openParentModal(focusName = false) {
   const pinInputEl = document.getElementById('parent-pin-input');
   if (minsEl) minsEl.value = String(Math.max(1, Math.min(120, Number(state.playDurationMin) || 10)));
   if (hrsEl) hrsEl.value = String((typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours)) ? state.cooldownHours : 3);
-  if (pinStatusEl) pinStatusEl.textContent = state.parentPin ? 'Aktif (••••)' : 'Belum diatur';
+  if (pinStatusEl) pinStatusEl.textContent = /^\d{6}$/.test(String(state.parentPin || '')) ? 'Aktif (••••••)' : 'Belum diatur';
   if (pinInputEl) pinInputEl.value = '';
   syncVoiceModeUI();
   parentModal.classList.remove('hidden');
@@ -81,37 +82,56 @@ function openParentModal(focusName = false) {
 }
 document.getElementById('btn-parent-modal').addEventListener('click', () => requestParentModal(false));
 
-// PIN Keypad Listeners
+// PIN Keypad + PC Keyboard Listeners (6 Digit)
 if (parentPinModal) {
   const closePin = () => parentPinModal.classList.add('hidden');
   const closeBtn = document.getElementById('pin-modal-close');
   if (closeBtn) closeBtn.addEventListener('click', closePin);
   parentPinModal.addEventListener('click', e => { if (e.target === parentPinModal) closePin(); });
-  document.querySelectorAll('#parent-pin-modal .pin-key').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (_pinBuffer.length >= 4) return;
-      _pinBuffer += btn.dataset.pin;
-      sfx.pop();
-      updatePinDotsUI();
-      if (_pinBuffer.length === 4) {
-        if (_pinBuffer === String(state.parentPin)) {
-          sfx.success();
-          closePin();
-          openParentModal(_pinPendingFocusName);
-        } else {
-          sfx.softNo();
-          const errEl = document.getElementById('pin-modal-error');
-          if (errEl) errEl.textContent = 'PIN salah, coba lagi.';
-          _pinBuffer = '';
-          setTimeout(updatePinDotsUI, 260);
-        }
+
+  function appendPinDigit(digit) {
+    if (_pinBuffer.length >= 6) return;
+    _pinBuffer += digit;
+    sfx.pop();
+    updatePinDotsUI();
+    if (_pinBuffer.length === 6) {
+      if (_pinBuffer === String(state.parentPin)) {
+        sfx.success();
+        closePin();
+        openParentModal(_pinPendingFocusName);
+      } else {
+        sfx.softNo();
+        const errEl = document.getElementById('pin-modal-error');
+        if (errEl) errEl.textContent = 'PIN salah, coba lagi.';
+        _pinBuffer = '';
+        setTimeout(updatePinDotsUI, 260);
       }
-    });
+    }
+  }
+
+  document.querySelectorAll('#parent-pin-modal .pin-key').forEach(btn => {
+    btn.addEventListener('click', () => appendPinDigit(btn.dataset.pin));
   });
   const clrBtn = document.getElementById('pin-key-clear');
   const bckBtn = document.getElementById('pin-key-back');
   if (clrBtn) clrBtn.addEventListener('click', () => { _pinBuffer = ''; sfx.pop(); updatePinDotsUI(); });
   if (bckBtn) bckBtn.addEventListener('click', () => { _pinBuffer = _pinBuffer.slice(0, -1); sfx.pop(); updatePinDotsUI(); });
+
+  window.addEventListener('keydown', e => {
+    if (parentPinModal.classList.contains('hidden')) return;
+    if (/^[0-9]$/.test(e.key)) {
+      e.preventDefault();
+      appendPinDigit(e.key);
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      _pinBuffer = _pinBuffer.slice(0, -1);
+      sfx.pop();
+      updatePinDotsUI();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      closePin();
+    }
+  });
 }
 
 // Parent Schedule & PIN Save Listeners
@@ -132,6 +152,7 @@ if (saveSchedBtn) {
     }
     saveState();
     savePlayTimer();
+    if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
     renderPlayTimerUI();
     sfx.success();
     showToast(`Jadwal disimpan: ${state.playDurationMin} menit main, refresh tiap ${state.cooldownHours} jam.`);
@@ -153,18 +174,19 @@ const savePinBtn = document.getElementById('parent-save-pin-btn');
 if (savePinBtn) {
   savePinBtn.addEventListener('click', () => {
     const val = (document.getElementById('parent-pin-input').value || '').trim();
-    if (!/^\d{4}$/.test(val)) {
+    if (!/^\d{6}$/.test(val)) {
       sfx.softNo();
-      showToast('PIN harus tepat 4 angka (contoh: 1234).');
+      showToast('PIN harus tepat 6 angka (contoh: 123456).');
       return;
     }
     state.parentPin = val;
     saveState();
+    if (window.AuthSync && typeof window.AuthSync.pushNow === 'function') window.AuthSync.pushNow();
     document.getElementById('parent-pin-input').value = '';
     const st = document.getElementById('parent-pin-status');
-    if (st) st.textContent = 'Aktif (••••)';
+    if (st) st.textContent = 'Aktif (••••••)';
     sfx.success();
-    showToast('PIN Mode Orang Tua berhasil disimpan!');
+    showToast('PIN 6 digit tersimpan & disinkronkan ke akun!');
   });
 }
 document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); openParentModal(true); });

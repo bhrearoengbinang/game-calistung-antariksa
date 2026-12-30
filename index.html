@@ -1671,11 +1671,11 @@
           </div>
           <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> PIN Mode Orang Tua (4 Digit)</span>
+              <span class="font-bold"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> PIN Mode Orang Tua (6 Digit)</span>
               <span id="parent-pin-status" class="text-[11px] font-bold opacity-75">Belum diatur</span>
             </div>
             <div class="flex gap-1.5">
-              <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN baru (4 angka)" class="flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent tracking-widest" style="border-color: inherit;" />
+              <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="PIN baru (6 angka)" class="flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent tracking-widest" style="border-color: inherit;" />
               <button id="parent-save-pin-btn" type="button" class="px-3 py-1.5 rounded-lg border font-bold" style="background: rgba(230,197,103,0.30); border-color: #C9A94E;">Simpan PIN</button>
             </div>
           </div>
@@ -1710,16 +1710,18 @@
     </div>
 
     <!-- =========================================================
-         PARENT PIN GATE MODAL (4-DIGIT KEYPAD)
+         PARENT PIN GATE MODAL (6-DIGIT COMPACT + KEYBOARD SUPPORT)
          ========================================================= -->
     <div id="parent-pin-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.76); backdrop-filter: blur(4px);">
-      <div id="parent-pin-card" class="rounded-2xl max-w-xs w-full p-5 text-center space-y-3.5 shadow-2xl border anim-pop" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
+      <div id="parent-pin-card" class="rounded-2xl p-5 text-center space-y-3 shadow-2xl border anim-pop" style="width: 100%; max-width: 310px; margin: 0 auto; background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
         <div class="flex items-center justify-between">
           <span class="text-sm font-extrabold">PIN Mode Orang Tua</span>
           <button id="pin-modal-close" type="button" class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold" style="border-color: inherit;">✕</button>
         </div>
-        <p id="pin-modal-hint" class="text-xs opacity-75">Masukkan 4 digit PIN untuk membuka Pojok Orang Tua.</p>
-        <div id="pin-dots" class="flex items-center justify-center gap-3 py-1">
+        <p id="pin-modal-hint" class="text-xs opacity-75">Masukkan 6 digit PIN (bisa ketik lewat keyboard).</p>
+        <div id="pin-dots" class="flex items-center justify-center gap-2.5 py-1">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
           <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
