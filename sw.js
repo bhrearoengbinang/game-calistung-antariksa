@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v76';
+const CACHE_NAME = 'misi-antariksa-pwa-v78';
 const ASSETS = [
   './',
   './index.html',
@@ -61,7 +61,7 @@ self.addEventListener('fetch', event => {
           }
           return res;
         })
-        .catch(() => caches.match(event.request))
+        .catch(() => caches.match(event.request).then(cached => cached || new Response('Offline', { status: 503 })))
     );
     return;
   }
@@ -72,6 +72,6 @@ self.addEventListener('fetch', event => {
         caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
       }
       return res;
-    }))
+    }).catch(() => new Response('', { status: 503 })))
   );
 });

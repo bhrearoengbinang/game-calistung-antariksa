@@ -12,6 +12,7 @@ let meteorTargetAnswer = '', meteorLastTarget = '', meteorPromptSpoken = '';
 let meteorTargetParts = [], meteorPartIdx = 0;
 let meteorEntities = [], meteorLasers = [], meteorParticles = [], meteorTime = 0;
 let meteorShieldFlash = 0, meteorSpawnTimer = null;
+function clearMeteorTimers() { if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; } }
 
 function resizeMeteorCanvas() { ensureCanvasSize(meteorCanvas, mCtx); }
 if (typeof ResizeObserver !== 'undefined') new ResizeObserver(() => resizeMeteorCanvas()).observe(meteorCanvas);
@@ -178,7 +179,7 @@ function handleMeteorShieldBreach(breached) {
   } else {
     document.getElementById('meteor-feedback').innerHTML = `<span style="display:inline-flex;align-items:center;gap:6px;"><span>Sisa nyawa:</span>${formatHearts(meteorLives, 16)}</span>`;
     meteorSpawnTimer = setTimeout(() => {
-      if (meteorGameState === 'playing') spawnMeteorWave(true);
+      if (meteorGameState === 'playing' && activeTab === 'meteor') spawnMeteorWave(true);
     }, 550);
   }
 }
@@ -245,7 +246,7 @@ meteorCanvas.addEventListener('pointerdown', e => {
       fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('comet', 16)}<span>Kena! Combo ×${meteorCombo}!</span></span>`;
       checkAchievements(); saveState();
       meteorSpawnTimer = setTimeout(() => {
-        if (meteorGameState === 'playing') spawnMeteorWave(true);
+        if (meteorGameState === 'playing' && activeTab === 'meteor') spawnMeteorWave(true);
       }, 420);
     }
   } else {
@@ -367,7 +368,7 @@ document.getElementById('meteor-start-btn').addEventListener('click', () => { sf
 document.getElementById('meteor-retry-btn').addEventListener('click', () => { sfx.pop(); startMeteorGame(); });
 document.getElementById('meteor-restart-btn').addEventListener('click', () => {
   sfx.pop();
-  if (meteorGameState === 'playing') spawnMeteorWave(true);
+  if (meteorGameState === 'playing' && activeTab === 'meteor') spawnMeteorWave(true);
   else startMeteorGame();
 });
 document.getElementById('meteor-next-wave-btn').addEventListener('click', () => {

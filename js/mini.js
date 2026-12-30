@@ -137,7 +137,7 @@ function initJembatanGame() {
           if (advanced) return;
           advanced = true;
           if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
-          if (activeMiniGame === 'jembatan') initJembatanGame();
+          if (activeTab === 'main' && activeMiniGame === 'jembatan') initJembatanGame();
         };
         bridgeTimer = setTimeout(goNext, 1150);
         speak('Hebat!', {
@@ -159,7 +159,7 @@ function initJembatanGame() {
           if (bridgeWrongAdv) return;
           bridgeWrongAdv = true;
           if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
-          if (activeMiniGame === 'jembatan') initJembatanGame();
+          if (activeTab === 'main' && activeMiniGame === 'jembatan') initJembatanGame();
         };
         bridgeTimer = setTimeout(goNextBridge, 3800);
         speak('Kurang tepat', {
@@ -215,7 +215,7 @@ function initTimbangGame() {
     rightEl.innerHTML = `<div class="flex flex-wrap justify-center items-center gap-1.5">${Array(b).fill(stickerIcon(cargoId, 38)).join('')}</div>`;
   }
 
-  speak(promptEl.textContent);
+  if (activeTab === 'main') speak(promptEl.textContent);
 }
 
 function handleScalePick(side) {
@@ -236,7 +236,7 @@ function handleScalePick(side) {
       if (scaleAdvanced) return;
       scaleAdvanced = true;
       if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
-      if (activeMiniGame === 'timbang') initTimbangGame();
+      if (activeTab === 'main' && activeMiniGame === 'timbang') initTimbangGame();
     };
     scaleTimer = setTimeout(goNextScale, 1150);
     speak('Hebat!', {
@@ -261,7 +261,7 @@ function handleScalePick(side) {
       if (scaleWrongAdv) return;
       scaleWrongAdv = true;
       if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
-      if (activeMiniGame === 'timbang') initTimbangGame();
+      if (activeTab === 'main' && activeMiniGame === 'timbang') initTimbangGame();
     };
     scaleTimer = setTimeout(goNextScaleWrong, 3800);
     speak('Kurang tepat', {
@@ -689,7 +689,7 @@ function attachPuzzleDrag(el, piece, tpl) {
             if (advanced) return;
             advanced = true;
             if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
-            if (activeMiniGame === 'puzzle') initPuzzleGame(true);
+            if (activeTab === 'main' && activeMiniGame === 'puzzle') initPuzzleGame(true);
           };
           puzzleTimer = setTimeout(goNextPuzzle, 1900);
           speak('Keren sekali, semua potongan gambar terpasang!', {
@@ -1348,7 +1348,7 @@ function _commitBentukPlacement(bp, piece, targetSlot) {
       if (advanced) return;
       advanced = true;
       if (bentukTimer) { clearTimeout(bentukTimer); bentukTimer = null; }
-      if (activeMiniGame === 'bentuk') initBentukGame(true, 1);
+      if (activeTab === 'main' && activeMiniGame === 'bentuk') initBentukGame(true, 1);
     };
     bentukTimer = setTimeout(goNext, 2300);
     speak('Keren sekali, semua bentuk terpasang!', {

@@ -3,6 +3,12 @@
 // =========================================================================
 // 1. DATE (dd/mm/yyyy), THEME & CANVAS HELPERS
 // =========================================================================
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
 function formatDateDDMMYYYY(dateObj) {
   const d = dateObj || new Date();
   return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -880,16 +886,29 @@ function vocabIcon(name, sz = 40, cls = '') {
 let activeTab = 'peta';
 function switchTab(tab) {
   if (activeTab === 'jelajah' && tab !== 'jelajah' && typeof stopJelajahMic === 'function') stopJelajahMic();
+  if (typeof clearMeteorTimers === 'function') clearMeteorTimers();
+  if (typeof clearMathTimers === 'function') clearMathTimers();
+  if (typeof clearMiniTimers === 'function') clearMiniTimers();
+  if (typeof clearBacaTimers === 'function') clearBacaTimers();
+  if (typeof stopNumAudio === 'function') stopNumAudio();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   activeTab = tab;
   document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
   document.getElementById(`tab-${tab}`).classList.remove('hidden');
-  const backHomeBtn = document.getElementById('btn-back-home');
-  if (backHomeBtn) backHomeBtn.classList.toggle('hidden', tab === 'peta');
   document.querySelectorAll('.nav-tab').forEach(btn => {
+    const isCenter = btn.classList.contains('nav-tab-center');
     const isActive = btn.dataset.tab === tab;
-    btn.style.background = isActive ? 'rgba(93, 144, 181, 0.22)' : 'transparent';
-    btn.style.borderColor = isActive ? '#5D90B5' : 'transparent';
-    btn.style.color = isActive ? '#1F4363' : '';
+    if (isCenter) {
+      btn.style.background = isActive
+        ? 'linear-gradient(180deg, #6EA3CB 0%, #4D80A8 100%)'
+        : 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FA 100%)';
+      btn.style.borderColor = isActive ? '#36648B' : '#5D90B5';
+      btn.style.color = isActive ? '#FFFFFF' : '#1F4363';
+    } else {
+      btn.style.background = isActive ? 'rgba(93, 144, 181, 0.22)' : 'transparent';
+      btn.style.borderColor = isActive ? '#5D90B5' : 'transparent';
+      btn.style.color = isActive ? '#1F4363' : '';
+    }
   });
   sfx.pop();
   window.scrollTo(0, 0);
@@ -906,9 +925,7 @@ function switchTab(tab) {
   });
 }
 document.querySelectorAll('.nav-tab').forEach(b => b.addEventListener('click', () => {
-  const next = activeTab === b.dataset.tab ? 'peta' : b.dataset.tab;
-  if (next === 'peta') b.blur();
-  switchTab(next);
+  switchTab(b.dataset.tab);
 }));
 document.querySelectorAll('.goto-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.goto)));
 const btnBackHome = document.getElementById('btn-back-home');

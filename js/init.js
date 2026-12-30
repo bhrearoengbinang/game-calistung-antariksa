@@ -55,6 +55,7 @@ document.getElementById('parent-unlock-all').addEventListener('change', e => {
 });
 
 document.getElementById('parent-reset-btn').addEventListener('click', () => {
+  if (!window.confirm('Yakin ingin mereset semua progres permainan? Nama & usia anak tetap tersimpan.')) return;
   const n = state.childName, a = state.childAge;
   state = JSON.parse(JSON.stringify(DEFAULT_STATE)); state.childName = n; state.childAge = a;
   saveState(); renderPaintPalette(); renderMagicSkillBar(); renderSheetSelector(); renderStickers(); renderGalBgBar(); updatePlanetUI(); renderGarasi(); renderAchievements();

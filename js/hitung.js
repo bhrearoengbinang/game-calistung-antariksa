@@ -843,7 +843,10 @@ function setMathMode(m) {
   syncMathStartUI();
   if (mathStarted) newMathProblem(true);
 }
+let mathNextTimer = null;
+function clearMathTimers() { if (mathNextTimer) { clearTimeout(mathNextTimer); mathNextTimer = null; } }
 function newMathProblem(shouldSpeak = true) {
+  clearMathTimers();
   mathSolved = false; mathTappedCount = 0;
   const tapEl = document.getElementById('math-tapped-readout');
   if (tapEl) tapEl.textContent = '0';
@@ -993,7 +996,7 @@ function handleMathAnswer(num, btn) {
       checkAchievements(); saveState();
     }
     updatePlanetUI();
-    if (!readyLaunch) setTimeout(() => { if (mathStarted) newMathProblem(true); }, 1650);
+    if (!readyLaunch) { clearMathTimers(); mathNextTimer = setTimeout(() => { mathNextTimer = null; if (mathStarted && activeTab === 'hitung') newMathProblem(true); }, 1650); }
   } else {
     mathSolved = true;
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);
@@ -1004,11 +1007,12 @@ function handleMathAnswer(num, btn) {
       mathAdvanced = true;
       if (mathStarted && activeTab === 'hitung') newMathProblem(true);
     };
-    const fallbackTimer = setTimeout(goNextMath, 3800);
+    clearMathTimers();
+    mathNextTimer = setTimeout(goNextMath, 3800);
     speak('Kurang tepat', {
       onEnd: () => {
-        clearTimeout(fallbackTimer);
-        setTimeout(goNextMath, 700);
+        clearMathTimers();
+        mathNextTimer = setTimeout(goNextMath, 700);
       }
     });
   }

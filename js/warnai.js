@@ -713,7 +713,14 @@ function pickNextWriteWord() {
   lastReadWord = w.spoken;
   return w;
 }
+let bacaLetterTimer = null, bacaSpeakTimer = null, bacaNextTimer = null;
+function clearBacaTimers() {
+  if (bacaLetterTimer) { clearTimeout(bacaLetterTimer); bacaLetterTimer = null; }
+  if (bacaSpeakTimer)  { clearTimeout(bacaSpeakTimer);  bacaSpeakTimer = null; }
+  if (bacaNextTimer)   { clearTimeout(bacaNextTimer);   bacaNextTimer = null; }
+}
 function loadWriteSyllableMission(shouldSpeak = false) {
+  clearBacaTimers();
   currentLetterIdx = 0;
   if (readMode === 'word') {
     const w = pickNextWriteWord();
@@ -768,7 +775,7 @@ function advanceWrittenLetter() {
     document.getElementById('read-feedback').textContent = `Bagus! Huruf ${fin} benar. Lanjut huruf ${currentReadMission.letters[currentLetterIdx]}!`;
   }
   if (currentLetterIdx >= currentReadMission.letters.length) completeWriteSyllableMission();
-  else setTimeout(loadCurrentMissionLetter, 250);
+  else { clearBacaTimers(); bacaLetterTimer = setTimeout(() => { bacaLetterTimer = null; if (activeTab === 'baca') loadCurrentMissionLetter(); }, 250); }
 }
 function completeWriteSyllableMission() {
   sfx.success(); state.stats.readCount += 1;
@@ -787,10 +794,15 @@ function completeWriteSyllableMission() {
   awardMissionReward(`Berhasil menulis ${lbl}!`, 1, 3);
   const doneWord = currentReadMission.spoken;
   const doneSyl = currentReadMission.sylKey;
-  setTimeout(() => {
-    speak(doneSyl ? 'Hebat!' : `Hebat! ${doneWord}!`, { excited: true });
+  clearBacaTimers();
+  bacaSpeakTimer = setTimeout(() => {
+    bacaSpeakTimer = null;
+    if (activeTab === 'baca') speak(doneSyl ? 'Hebat!' : `Hebat! ${doneWord}!`, { excited: true });
   }, 250);
-  setTimeout(() => loadWriteSyllableMission(true), 1850);
+  bacaNextTimer = setTimeout(() => {
+    bacaNextTimer = null;
+    if (activeTab === 'baca') loadWriteSyllableMission(true);
+  }, 1850);
 }
 function buildAZKeyboard() {
   const wrap = document.getElementById('baca-az-keyboard'); wrap.innerHTML = '';

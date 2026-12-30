@@ -263,11 +263,29 @@
       padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
     }
     .bottom-taskbar-inner {
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      align-items: end;
+      gap: 5px;
+    }
+    .bottom-taskbar .nav-tab-center {
+      min-height: 58px;
+      margin-top: -12px;
+      padding: 6px 6px 5px;
+      border-radius: 18px;
+      border: 2px solid #5D90B5;
+      background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FA 100%);
+      box-shadow: 0 4px 12px rgba(45, 86, 122, 0.18);
+    }
+    .bottom-taskbar .nav-tab-center .nav-tab-icon {
+      width: 30px;
+      height: 30px;
+    }
+    .bottom-taskbar .nav-tab-center span {
+      font-size: 12px;
+      font-weight: 800;
     }
     .bottom-taskbar .nav-tab {
       min-height: 50px;
@@ -655,9 +673,6 @@
     <header class="app-header">
       <div class="app-header-top">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-back-home" type="button" class="game-btn hidden hdr-icon-btn shrink-0" style="background: rgba(93, 144, 181, 0.22); border-color: #5D90B5; color: #234969;" title="Kembali ke Misi Utama">
-            <span>← Misi</span>
-          </button>
           <button id="btn-profile-pill" type="button" class="flex items-center gap-2 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer" title="Ketuk untuk ubah profil anak">
             <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] relative overflow-hidden" style="background: rgba(111, 163, 199, 0.18);">
               <span id="hdr-pet-emoji" class="text-lg leading-none flex items-center justify-center" aria-hidden="true">🐱</span>
@@ -1251,7 +1266,7 @@
             <div id="math-fuel-dots" class="grid grid-cols-5 gap-1.5"></div>
           </div>
 
-          <div id="planet-pills" class="grid grid-cols-5 gap-1"></div>
+          <div id="planet-pills" class="grid grid-cols-4 gap-1"></div>
 
           <button id="math-new-btn" type="button" class="game-btn w-full py-2 rounded-xl border-2 border-[var(--border)] text-xs font-bold bg-[var(--background)]">
             ↺ Ganti Soal
@@ -1431,7 +1446,7 @@
               <p class="text-xs text-[var(--muted-foreground)] font-medium">Setiap medali baru berhadiah <strong class="inline-flex items-center gap-1">+2 <img src="./assets/ui/ui_coin.png" alt="koin" class="w-3.5 h-3.5 object-contain inline-block" draggable="false" /> Koin Bintang</strong>!</p>
             </div>
           </div>
-          <span id="badge-progress-pill" class="px-3 py-1 rounded-xl border-2 border-[#C9A94E] text-xs font-extrabold tabular-nums" style="background: rgba(242, 201, 76, 0.22); color: #5C440C;">0 / 12</span>
+          <span id="badge-progress-pill" class="px-3 py-1 rounded-xl border-2 border-[#C9A94E] text-xs font-extrabold tabular-nums" style="background: rgba(242, 201, 76, 0.22); color: #5C440C;">0 / 16</span>
         </div>
         <div id="achievements-grid" class="garasi-badges-grid"></div>
       </div>
@@ -1776,7 +1791,7 @@
 
   </div>
 
-  <!-- Fixed Bottom Taskbar (4 Secondary Features: Galaksi, Main, Garasi, Medali) -->
+  <!-- Fixed Bottom Taskbar (5 Items: Galaksi, Main, MISI, Garasi, Medali) -->
   <nav class="bottom-taskbar" aria-label="Pilih Permainan">
     <div class="bottom-taskbar-inner">
       <button data-tab="galaksi" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
@@ -1786,6 +1801,10 @@
       <button data-tab="main" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
         <img src="./assets/ui/misi_puzzle.png" alt="Main" class="nav-tab-icon" draggable="false" />
         <span>Main</span>
+      </button>
+      <button data-tab="peta" type="button" class="nav-tab nav-tab-center flex flex-col items-center justify-center text-xs font-extrabold">
+        <img src="./assets/ui/misi_mars.png" alt="Misi" class="nav-tab-icon" draggable="false" />
+        <span>Misi</span>
       </button>
       <button data-tab="garasi" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
         <img src="./assets/ui/ui_garasi.png" alt="Garasi" class="nav-tab-icon" draggable="false" />
