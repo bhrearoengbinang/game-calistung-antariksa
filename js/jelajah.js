@@ -379,9 +379,6 @@ function advanceJelajahItem() {
     const nextItem = jelajahCard.items[jelajahItemIdx];
     if (fb) fb.textContent = `Bagus! Lanjut baca: "${nextItem.text}"`;
     renderJelajahUI();
-    if (typeof speak === 'function') {
-      try { speak(nextItem.spoken || nextItem.text); } catch (_) {}
-    }
     if (jelajahListening) {
       jelajahRec = null;
       setTimeout(() => {
@@ -389,7 +386,7 @@ function advanceJelajahItem() {
           jelajahListening = false;
           startJelajahMic();
         }
-      }, 650);
+      }, 450);
     }
   }
 }
@@ -492,37 +489,78 @@ function expandIndonesianLetters(raw) {
   return out.join('');
 }
 
+function phoneticTokensId(str) {
+  const cleaned = String(str || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .replace(/-/g, ' ')
+    .trim();
+  if (!cleaned) return [];
+  return cleaned.split(/\s+/).filter(Boolean).map(tok => {
+    let t = tok;
+    // Common STT artifacts for Indonesian syllables (e.g. "jej" -> "je", "bih" -> "bi", "bee" -> "bi")
+    t = t.replace(/([bcdfghjklmnpqrstvwxyz])\1+$/g, '$1');
+    t = t.replace(/^(bee|be)$/g, 'bi');
+    t = t.replace(/^(bay|ba)$/g, 'be');
+    t = t.replace(/([aiueo])[hk]$/g, '$1');
+    // Collapse double vowels/consonants gently for short spoken fragments
+    t = t.replace(/([aiueo])\1+/g, '$1');
+    return t;
+  });
+}
+
+function sylKeyId(syl) {
+  const t = phoneticTokensId(syl).join('');
+  // Map near-homophone initial consonant clusters for kids' speech
+  const m = t.match(/^([bcdfghjklmnpqrstvwxyz]+)?([aiueo])([bcdfghjklmnpqrstvwxyz]*)$/);
+  if (!m) return t;
+  let cons = (m[1] || '').replace(/z/g, 'j').replace(/v/g, 'f').replace(/q/g, 'k');
+  const vow = m[2];
+  let tail = (m[3] || '').replace(/[hk]$/g, '');
+  return cons + vow + tail;
+}
+
 function matchSpokenToTarget(transcript, target) {
-  const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const saidRaw = norm(transcript);
-  const saidExp = expandIndonesianLetters(transcript);
-  const want = norm(target);
-  const wantExp = expandIndonesianLetters(target);
-  if (!saidRaw || !want) return false;
+  const rawTranscript = String(transcript || '').toLowerCase().trim();
+  const rawTarget = String(target || '').toLowerCase().trim();
+  if (!rawTranscript || !rawTarget) return false;
 
-  // Direct match (raw or expanded Indonesian letter names: "PP." -> "pepe" == "pepe")
-  if (saidRaw.includes(want) || saidExp.includes(want) || saidExp.includes(wantExp)) return true;
+  const normAlpha = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const saidCompact = normAlpha(rawTranscript);
+  const wantCompact = normAlpha(rawTarget);
+  if (!saidCompact || !wantCompact) return false;
 
-  // Compare simplified phonetic form (remove trailing soft 'h' or 'k' added by STT, e.g. "peh" -> "pe")
-  const soften = s => s.replace(/([aiueo])[hk](?=[bcdfghjklmnpqrstvwxyz]|$)/g, '$1');
-  if (soften(saidRaw).includes(want) || soften(saidExp).includes(want)) return true;
+  // 1. Direct or substring match
+  if (saidCompact.includes(wantCompact) || wantCompact.includes(saidCompact)) return true;
 
-  // For repeated syllables like "pe pe" / "be be" where STT transcribes a single letter "p" or "pe"
-  const rawTokens = String(transcript || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
-  if (want.length === 4 && want.slice(0, 2) === want.slice(2, 4)) {
-    const syl = want.slice(0, 2);
-    const sylSoft = soften(saidExp);
-    if (sylSoft === syl + syl || saidRaw === syl[0] + syl[0]) return true;
+  // 2. Expanded Indonesian letter names (e.g. "je" / "j")
+  const saidExp = normAlpha(expandIndonesianLetters(rawTranscript));
+  const wantExp = normAlpha(expandIndonesianLetters(rawTarget));
+  if (saidExp.includes(wantExp) || wantExp.includes(saidExp)) return true;
+
+  // 3. Token & phonetic syllable match (handles "jej" -> "je", "je je" -> "jeje", partial/echoed syllables)
+  const saidToks = phoneticTokensId(rawTranscript);
+  const wantToks = phoneticTokensId(rawTarget);
+  const saidJoined = saidToks.join('');
+  const wantJoined = wantToks.join('');
+  if (saidJoined.includes(wantJoined) || wantJoined.includes(saidJoined)) return true;
+
+  const saidKeys = saidToks.map(sylKeyId).join('');
+  const wantKeys = wantToks.map(sylKeyId).join('');
+  if (saidKeys && wantKeys && (saidKeys.includes(wantKeys) || wantKeys.includes(saidKeys))) return true;
+
+  // 4. Repeated syllable check (e.g. target "je je" / "jeje" heard as "jej" or "je" or "j")
+  if (wantCompact.length >= 2) {
+    const baseSyl = wantToks[0] || wantCompact.slice(0, 2);
+    const baseKey = sylKeyId(baseSyl);
+    if (saidToks.some(tok => {
+      const tk = sylKeyId(tok);
+      return tok.startsWith(baseSyl[0]) && (tk.startsWith(baseKey.slice(0, 2)) || baseKey.startsWith(tk));
+    })) {
+      return true;
+    }
   }
 
-  // Soft 2-letter syllable match (e.g., "ma" heard as "mah"/"mak"/"mak", or "pe" as "p")
-  if (want.length === 2) {
-    if (saidExp === want || saidRaw === want + 'h') return true;
-    if (rawTokens.some(p => p.startsWith(want) || expandIndonesianLetters(p) === want)) return true;
-  }
-
-  // Handle "p e" spelled out for "pe"
-  if (want.length === 2 && saidRaw === want) return true;
   return false;
 }
 
@@ -545,54 +583,42 @@ function startJelajahMic() {
     return;
   }
   try {
-    jelajahRec = new SR();
-    jelajahRec.lang = 'id-ID';
-    jelajahRec.interimResults = false;
-    jelajahRec.maxAlternatives = 3;
-    jelajahListening = true;
-    if (fb) fb.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('mic', 14)}<span>Mendengarkan... baca kotak kuning ya!</span></span>`;
-    renderJelajahUI();
-    jelajahRec.onresult = ev => {
-      const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
-      if (!target) return;
-      const alts = Array.from(ev.results[0]).map(r => r.transcript);
-      const normalizeIdSyllables = s => String(s || '')
-      .toLowerCase()
-      .replace(/[^a-z0-9\s]/g, ' ')
-      .replace(/\b(bee|be)\b/g, 'bi')
-      .replace(/\b(bay|ba)\b/g, 'be')
-      .replace(/\s+/g, ' ')
-      .trim();
-      const matched = alts.some(t =>
-        matchSpokenToTarget(t, target.spoken) ||
-        matchSpokenToTarget(t, target.text) ||
-        matchSpokenToTarget(normalizeIdSyllables(t), normalizeIdSyllables(target.spoken)) ||
-        matchSpokenToTarget(normalizeIdSyllables(t), normalizeIdSyllables(target.text))
-      );
-      if (matched) {
-        advanceJelajahItem();
-      } else {
-        sfx.softNo();
-        if (fb) fb.textContent = `Terdengar "${alts[0]}". Terus baca: "${target.text}"`;
+    const bindAndStart = () => {
+      if (!jelajahListening || activeTab !== 'jelajah') return;
+      const rec = new SR();
+      rec.lang = 'id-ID';
+      rec.interimResults = false;
+      rec.maxAlternatives = 5;
+      jelajahRec = rec;
+      rec.onresult = ev => {
+        const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
+        if (!target) return;
+        const lastRes = ev.results[ev.results.length - 1];
+        const alts = Array.from(lastRes).map(r => r.transcript);
+        const matched = alts.some(t => matchSpokenToTarget(t, target.spoken) || matchSpokenToTarget(t, target.text));
+        if (matched) {
+          advanceJelajahItem();
+        } else {
+          if (fb) fb.textContent = `Terdengar "${alts[0]}". Terus baca: "${target.text}"`;
+        }
+      };
+      rec.onerror = e => {
+        if (e && (e.error === 'no-speech' || e.error === 'aborted')) return;
+        if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
+        stopJelajahMic();
+      };
+      rec.onend = () => {
         jelajahRec = null;
-        setTimeout(() => {
-          if (activeTab === 'jelajah' && jelajahListening) {
-            jelajahListening = false;
-            startJelajahMic();
-          }
-        }, 550);
-      }
+        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length) {
+          setTimeout(bindAndStart, 220);
+        } else {
+          jelajahListening = false;
+          renderJelajahUI();
+        }
+      };
+      rec.start();
     };
-    jelajahRec.onerror = () => {
-      if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
-      stopJelajahMic();
-    };
-    jelajahRec.onend = () => {
-      jelajahListening = false;
-      jelajahRec = null;
-      renderJelajahUI();
-    };
-    jelajahRec.start();
+    bindAndStart();
   } catch (_) {
     stopJelajahMic();
   }
