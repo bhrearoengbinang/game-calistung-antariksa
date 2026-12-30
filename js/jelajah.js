@@ -376,8 +376,21 @@ function advanceJelajahItem() {
   if (jelajahItemIdx >= jelajahCard.items.length) {
     completeJelajahStep();
   } else {
-    if (fb) fb.textContent = `Bagus! Lanjut baca: "${jelajahCard.items[jelajahItemIdx].text}"`;
+    const nextItem = jelajahCard.items[jelajahItemIdx];
+    if (fb) fb.textContent = `Bagus! Lanjut baca: "${nextItem.text}"`;
     renderJelajahUI();
+    if (typeof speak === 'function') {
+      try { speak(nextItem.spoken || nextItem.text); } catch (_) {}
+    }
+    if (jelajahListening) {
+      jelajahRec = null;
+      setTimeout(() => {
+        if (activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length) {
+          jelajahListening = false;
+          startJelajahMic();
+        }
+      }, 650);
+    }
   }
 }
 
@@ -543,12 +556,31 @@ function startJelajahMic() {
       const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
       if (!target) return;
       const alts = Array.from(ev.results[0]).map(r => r.transcript);
-      const matched = alts.some(t => matchSpokenToTarget(t, target.spoken) || matchSpokenToTarget(t, target.text));
+      const normalizeIdSyllables = s => String(s || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\b(bee|be)\b/g, 'bi')
+      .replace(/\b(bay|ba)\b/g, 'be')
+      .replace(/\s+/g, ' ')
+      .trim();
+      const matched = alts.some(t =>
+        matchSpokenToTarget(t, target.spoken) ||
+        matchSpokenToTarget(t, target.text) ||
+        matchSpokenToTarget(normalizeIdSyllables(t), normalizeIdSyllables(target.spoken)) ||
+        matchSpokenToTarget(normalizeIdSyllables(t), normalizeIdSyllables(target.text))
+      );
       if (matched) {
         advanceJelajahItem();
       } else {
         sfx.softNo();
-        if (fb) fb.textContent = `Terdengar "${alts[0]}". Coba baca lagi ya!`;
+        if (fb) fb.textContent = `Terdengar "${alts[0]}". Terus baca: "${target.text}"`;
+        jelajahRec = null;
+        setTimeout(() => {
+          if (activeTab === 'jelajah' && jelajahListening) {
+            jelajahListening = false;
+            startJelajahMic();
+          }
+        }, 550);
       }
     };
     jelajahRec.onerror = () => {

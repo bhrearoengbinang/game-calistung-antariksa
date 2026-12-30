@@ -195,7 +195,7 @@ if (savePinBtn) {
     showToast('PIN 6 digit tersimpan & disinkronkan ke akun!');
   });
 }
-document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); openParentModal(true); });
+document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); requestParentModal(true); });
 document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
 parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
 
