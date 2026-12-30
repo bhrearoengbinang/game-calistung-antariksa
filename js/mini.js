@@ -6,11 +6,13 @@ let activeMiniGame = 'jembatan';
 let bridgeTimer = null;
 let scaleTimer = null;
 let puzzleTimer = null;
+let bentukTimer = null;
 
 function clearMiniTimers() {
   if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
   if (scaleTimer)  { clearTimeout(scaleTimer);  scaleTimer = null; }
   if (puzzleTimer) { clearTimeout(puzzleTimer); puzzleTimer = null; }
+  if (bentukTimer) { clearTimeout(bentukTimer); bentukTimer = null; }
 }
 
 function renderArcadeHub() {
@@ -33,6 +35,7 @@ function switchMiniGame(name) {
   if (name === 'jembatan') initJembatanGame();
   if (name === 'timbang') initTimbangGame();
   if (name === 'puzzle') initPuzzleGame(true);
+  if (name === 'bentuk') initBentukGame(false);
 }
 
 // -------------------------------------------------------------------------
@@ -271,156 +274,18 @@ function handleScalePick(side) {
 }
 
 // -------------------------------------------------------------------------
-// MINI-GAME 3: PUZZLE ANTARIKSA (RANDOM + DRAG-DROP ANTI-SCROLL HP!)
+// MINI-GAME 3: PUZZLE GAMBAR ANTARIKSA (3x3 SPLIT IMAGE + DRAG-DROP ANTI-SCROLL HP)
 // -------------------------------------------------------------------------
-const SHAPE_SVGS = {
-  triangle:  col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="32,8 56,52 8,52" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  rect:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="12" y="10" width="40" height="44" rx="5" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  circle:    col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><circle cx="32" cy="32" r="22" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  fin:       col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M18 14 L52 40 L52 54 L18 46 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  dome:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M10 44 A22 22 0 0 1 54 44 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  oval:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="13" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  star:      () => `<img src="./assets/puzzle/pz_star.png" alt="Bintang" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
-  diamond:   () => `<img src="./assets/puzzle/pz_diamond.png" alt="Belah Ketupat" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
-  hexagon:   () => `<img src="./assets/puzzle/pz_hex.png" alt="Segi Enam" width="46" height="46" style="width:46px;height:46px;object-fit:contain;pointer-events:none" draggable="false" />`,
-  ring:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><ellipse cx="32" cy="32" rx="26" ry="10" transform="rotate(-16 32 32)" fill="none" stroke="${col}" stroke-width="7"/></svg>`,
-  blade:     col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="25" y="8" width="14" height="48" rx="7" fill="${col}" stroke="#2B3240" stroke-width="3.5"/></svg>`,
-  handle:    col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="24" y="10" width="16" height="44" rx="4" fill="${col}" stroke="#2B3240" stroke-width="3.5"/><line x1="24" y1="24" x2="40" y2="24" stroke="#2B3240" stroke-width="2.5"/><line x1="24" y1="38" x2="40" y2="38" stroke="#2B3240" stroke-width="2.5"/></svg>`,
-  tail:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="10,46 54,14 42,50" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  rock:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><polygon points="18,16 40,10 54,28 46,50 22,52 10,34" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  wave:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M8 42 Q20 18 32 36 Q44 18 56 42 L56 50 L8 50 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  neck:      col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><path d="M22 54 Q20 22 36 14 Q46 12 44 26 Q36 30 38 54 Z" fill="${col}" stroke="#2B3240" stroke-width="3.5" stroke-linejoin="round"/></svg>`,
-  panel:     col => `<svg viewBox="0 0 64 64" width="46" height="46" style="pointer-events:none"><rect x="10" y="18" width="44" height="28" rx="4" fill="${col}" stroke="#2B3240" stroke-width="3.5"/><line x1="25" y1="18" x2="25" y2="46" stroke="#2B3240" stroke-width="2.5"/><line x1="39" y1="18" x2="39" y2="46" stroke="#2B3240" stroke-width="2.5"/></svg>`
-};
-
 const PUZZLE_TEMPLATES = [
-  {
-    id: 'rocket',
-    title: 'Rakit Roket',
-    slots: [
-      { id: 'nose',   shape: 'triangle', label: 'Moncong', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="nose" points="100,18 66,80 134,80" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'body',   shape: 'rect',     label: 'Badan',   color: '#F5E199', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="66" y="80" width="68" height="90" rx="6" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'window', shape: 'circle',   label: 'Jendela', color: '#6FA3C7', svg: (ok, col) => `<circle class="pz-slot" data-slot="window" cx="100" cy="118" r="18" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` },
-      { id: 'fin',    shape: 'fin',      label: 'Sirip Roket', color: '#5D90B5', svg: (ok, col) => `<g class="pz-slot" data-slot="fin"><path d="M66 130 L38 156 L38 176 L66 168 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/><path d="M134 130 L162 156 L162 176 L134 168 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/></g>` }
-    ],
-    distractors: [
-      { id: 'd_star', shape: 'star', label: 'Bintang', color: '#E6C567' },
-      { id: 'd_hex',  shape: 'hexagon', label: 'Segi Enam', color: '#9B89B3' }
-    ],
-    doneExtra: `<path d="M84 172 Q100 214 116 172 Z" fill="#E09F5A"/>`
-  },
-  {
-    id: 'house',
-    title: 'Rakit Rumah Bulan',
-    slots: [
-      { id: 'roof', shape: 'triangle', label: 'Atap', color: '#D97766', svg: (ok, col) => `<polygon class="pz-slot" data-slot="roof" points="100,32 42,96 158,96" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'wall', shape: 'rect',     label: 'Dinding', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="wall" x="56" y="96" width="88" height="82" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'win',  shape: 'circle',   label: 'Jendela Bulat', color: '#6FA3C7', svg: (ok, col) => `<circle class="pz-slot" data-slot="win" cx="100" cy="134" r="20" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
-    ],
-    distractors: [
-      { id: 'd_oval', shape: 'oval', label: 'Lonjong', color: '#7EA886' },
-      { id: 'd_dia',  shape: 'diamond', label: 'Belah Ketupat', color: '#9B89B3' }
-    ],
-    doneExtra: `<rect x="88" y="156" width="24" height="22" rx="3" fill="#A6846A"/>`
-  },
-  {
-    id: 'ufo',
-    title: 'Rakit Pesawat UFO',
-    slots: [
-      { id: 'dome',   shape: 'dome',   label: 'Kubah Kaca', color: '#A5C9E1', svg: (ok, col) => `<path class="pz-slot" data-slot="dome" d="M56 112 A44 40 0 0 1 144 112 Z" fill="${ok ? col : 'rgba(139,149,163,0.18)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'saucer', shape: 'oval',   label: 'Piring Terbang', color: '#9B89B3', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="saucer" cx="100" cy="126" rx="76" ry="26" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'light',  shape: 'circle', label: 'Lampu Tengah', color: '#E6C567', svg: (ok, col) => `<circle class="pz-slot" data-slot="light" cx="100" cy="126" r="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
-    ],
-    distractors: [
-      { id: 'd_tri', shape: 'triangle', label: 'Segitiga', color: '#D97766' },
-      { id: 'd_fin', shape: 'fin', label: 'Sirip', color: '#5D90B5' }
-    ],
-    doneExtra: `<polygon points="74,152 126,152 146,204 54,204" fill="#E6C567" opacity="0.45"/>`
-  },
-  {
-    id: 'saturn',
-    title: 'Rakit Planet Cincin',
-    slots: [
-      { id: 'planet', shape: 'circle', label: 'Planet', color: '#D995A5', svg: (ok, col) => `<circle class="pz-slot" data-slot="planet" cx="100" cy="112" r="46" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'ring',   shape: 'ring',   label: 'Cincin', color: '#E6C567', svg: (ok, col) => `<ellipse class="pz-slot" data-slot="ring" cx="100" cy="116" rx="82" ry="24" transform="rotate(-14 100 116)" fill="none" stroke="${ok ? col : '#8B95A3'}" stroke-width="11" ${ok ? '' : 'stroke-dasharray="9 6"'}/>` },
-      { id: 'moon',   shape: 'star',   label: 'Bintang', color: '#E6C567', svg: (ok, col) => `<polygon class="pz-slot" data-slot="moon" points="160,36 165,48 178,49 168,57 171,70 160,63 149,70 152,57 142,49 155,48" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'} stroke-linejoin="round"/>` }
-    ],
-    distractors: [
-      { id: 'd_rect', shape: 'rect', label: 'Persegi', color: '#6FA3C7' },
-      { id: 'd_tri',  shape: 'triangle', label: 'Segitiga', color: '#D97766' }
-    ],
-    doneExtra: `<circle cx="42" cy="54" r="7" fill="#A5C9E1" stroke="#2B3240" stroke-width="2.5"/>`
-  },
-  {
-    id: 'lightsaber',
-    title: 'Rakit Light Saber',
-    slots: [
-      { id: 'blade',  shape: 'blade',  label: 'Sinar Laser', color: '#7CC4E0', svg: (ok, col) => `<rect class="pz-slot" data-slot="blade" x="86" y="20" width="28" height="114" rx="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'guard',  shape: 'rect',   label: 'Pelindung',   color: '#E6C567', svg: (ok, col) => `<rect class="pz-slot" data-slot="guard" x="72" y="130" width="56" height="16" rx="5" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` },
-      { id: 'handle', shape: 'handle', label: 'Pegangan',    color: '#A6A6B0', svg: (ok, col) => `<rect class="pz-slot" data-slot="handle" x="84" y="146" width="32" height="54" rx="6" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
-    ],
-    distractors: [
-      { id: 'd_oval', shape: 'oval', label: 'Lonjong', color: '#9B89B3' },
-      { id: 'd_ring', shape: 'ring', label: 'Cincin', color: '#E6C567' }
-    ],
-    doneExtra: `<circle cx="100" cy="172" r="5" fill="#D97766"/>`
-  },
-  {
-    id: 'meteor',
-    title: 'Rakit Meteor',
-    slots: [
-      { id: 'tail', shape: 'tail',   label: 'Ekor Api',    color: '#E09F5A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="tail" points="56,144 176,30 132,162" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'rock', shape: 'rock',   label: 'Batu Meteor', color: '#A6846A', svg: (ok, col) => `<polygon class="pz-slot" data-slot="rock" points="32,130 62,102 104,108 118,144 96,184 52,188 26,158" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'core', shape: 'circle', label: 'Kawah',       color: '#7D614C', svg: (ok, col) => `<circle class="pz-slot" data-slot="core" cx="68" cy="144" r="14" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/>` }
-    ],
-    distractors: [
-      { id: 'd_hex',   shape: 'hexagon', label: 'Segi Enam', color: '#9B89B3' },
-      { id: 'd_panel', shape: 'panel',   label: 'Panel',     color: '#6FA3C7' }
-    ],
-    doneExtra: `<circle cx="92" cy="162" r="7" fill="#5D5148"/>`
-  },
-  {
-    id: 'seamonster',
-    title: 'Rakit Monster Laut',
-    slots: [
-      { id: 'neck', shape: 'neck',   label: 'Leher & Kepala', color: '#5D928B', svg: (ok, col) => `<path class="pz-slot" data-slot="neck" d="M120 156 Q116 68 148 56 Q172 52 166 86 Q146 92 146 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'hump', shape: 'dome',   label: 'Punggung',       color: '#7EA886', svg: (ok, col) => `<path class="pz-slot" data-slot="hump" d="M40 156 A42 38 0 0 1 124 156 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'} stroke-linejoin="round"/>` },
-      { id: 'wave', shape: 'wave',   label: 'Ombak Laut',     color: '#6FA3C7', svg: (ok, col) => `<path class="pz-slot" data-slot="wave" d="M18 164 Q52 142 86 164 Q120 142 154 164 Q172 152 184 164 L184 196 L18 196 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'} stroke-linejoin="round"/>` }
-    ],
-    distractors: [
-      { id: 'd_blade', shape: 'blade',   label: 'Laser',         color: '#7CC4E0' },
-      { id: 'd_dia',   shape: 'diamond', label: 'Belah Ketupat', color: '#9B89B3' }
-    ],
-    doneExtra: `<circle cx="152" cy="70" r="4.5" fill="#FFFFFF"/><circle cx="153" cy="70" r="2.2" fill="#2B3240"/>`
-  },
-  {
-    id: 'satellite',
-    title: 'Rakit Satelit',
-    slots: [
-      { id: 'body',   shape: 'rect',   label: 'Badan Satelit', color: '#EFEAE1', svg: (ok, col) => `<rect class="pz-slot" data-slot="body" x="74" y="78" width="52" height="70" rx="8" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'panelL', shape: 'panel',  label: 'Panel Surya',   color: '#6FA3C7', svg: (ok, col) => `<g class="pz-slot" data-slot="panelL"><rect x="16" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/><rect x="128" y="92" width="56" height="42" rx="4" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/></g>` },
-      { id: 'dish',   shape: 'dome',   label: 'Antena',        color: '#E6C567', svg: (ok, col) => `<path class="pz-slot" data-slot="dish" d="M76 76 A24 24 0 0 1 124 76 Z" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="6 4"'}/>` }
-    ],
-    distractors: [
-      { id: 'd_rock', shape: 'rock', label: 'Batu',  color: '#A6846A' },
-      { id: 'd_tail', shape: 'tail', label: 'Ekor',  color: '#E09F5A' }
-    ],
-    doneExtra: `<circle cx="100" cy="40" r="7" fill="#D97766" stroke="#2B3240" stroke-width="2.5"/>`
-  },
-  {
-    id: 'robot',
-    title: 'Rakit Robot Mini',
-    slots: [
-      { id: 'head',  shape: 'rect',   label: 'Kepala', color: '#B8C4D0', svg: (ok, col) => `<rect class="pz-slot" data-slot="head" x="62" y="42" width="76" height="56" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'torso', shape: 'panel',  label: 'Badan',  color: '#6FA3C7', svg: (ok, col) => `<rect class="pz-slot" data-slot="torso" x="56" y="106" width="88" height="78" rx="12" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3.5" ${ok ? '' : 'stroke-dasharray="7 5"'}/>` },
-      { id: 'eye',   shape: 'circle', label: 'Mata',   color: '#E6C567', svg: (ok, col) => `<g class="pz-slot" data-slot="eye"><circle cx="84" cy="70" r="9" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/><circle cx="116" cy="70" r="9" fill="${ok ? col : 'rgba(139,149,163,0.16)'}" stroke="${ok ? '#2B3240' : '#8B95A3'}" stroke-width="3" ${ok ? '' : 'stroke-dasharray="5 4"'}/></g>` }
-    ],
-    distractors: [
-      { id: 'd_wave', shape: 'wave', label: 'Ombak',  color: '#5D928B' },
-      { id: 'd_star', shape: 'star', label: 'Bintang', color: '#E6C567' }
-    ],
-    doneExtra: `<line x1="100" y1="42" x2="100" y2="24" stroke="#2B3240" stroke-width="4"/><circle cx="100" cy="20" r="7" fill="#D97766" stroke="#2B3240" stroke-width="2.5"/>`
-  }
+  { id: 'rocket',     title: 'Puzzle Roket' },
+  { id: 'house',      title: 'Puzzle Rumah Bulan' },
+  { id: 'ufo',        title: 'Puzzle Pesawat UFO' },
+  { id: 'saturn',     title: 'Puzzle Planet Cincin' },
+  { id: 'lightsaber', title: 'Puzzle Pedang Laser' },
+  { id: 'meteor',     title: 'Puzzle Meteor' },
+  { id: 'seamonster', title: 'Puzzle Monster Laut' },
+  { id: 'satellite',  title: 'Puzzle Satelit' },
+  { id: 'robot',      title: 'Puzzle Robot Mini' }
 ];
 
 let puzzleTemplateIdx = Math.floor(Math.random() * PUZZLE_TEMPLATES.length);
@@ -480,10 +345,10 @@ function initPuzzleGame(randomize = false) {
   shufflePuzzleTray();
   const tpl = PUZZLE_TEMPLATES[puzzleTemplateIdx % PUZZLE_TEMPLATES.length];
   const titleEl = document.querySelector('#mini-puzzle h2');
-  if (titleEl) titleEl.innerHTML = `<span style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;">${uiIcon('puzzle', 26)}<span>${tpl.title} — Seret Bentuk yang Pas!</span></span>`;
+  if (titleEl) titleEl.innerHTML = `<span style="display:inline-flex;align-items:center;justify-content:center;gap:8px;text-align:center;">${uiIcon('puzzle', 24)}<span>${tpl.title}</span></span>`;
   const fbEl = document.getElementById('puzzle-feedback');
   if (fbEl) {
-    fbEl.textContent = 'Seret (drag) balok yang bentuknya pas ke gambar di atas!';
+    fbEl.textContent = 'Seret potongan gambar ke kotak angka yang sesuai';
     fbEl.style.color = 'var(--muted-foreground)';
   }
   renderPuzzleSVG();
@@ -857,6 +722,783 @@ function attachPuzzleDrag(el, piece, tpl) {
   });
 }
 
+// -------------------------------------------------------------------------
+// MINI-GAME 4: SUSUN BENTUK GEOMETRI (8 RANCANGAN BALOK PRESISI 1:1)
+// -------------------------------------------------------------------------
+const BENTUK_BOARD_SIZE = 240;
+
+const BENTUK_BLUEPRINTS = [
+  {
+    id: 'roket',
+    title: 'Rakit Roket Antariksa',
+    bgDecor: `<line x1="56" y1="204" x2="184" y2="204" stroke="#CEC5B2" stroke-width="2" stroke-linecap="round"/>`,
+    doneExtra: `
+      <path d="M98 199 Q120 234 142 199 Z" fill="#DF8E52" stroke="#232B38" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M107 199 Q120 221 133 199 Z" fill="#F4D36E"/>
+      <path d="M44 46 L46.5 51.5 L52 54 L46.5 56.5 L44 62 L41.5 56.5 L36 54 L41.5 51.5 Z" fill="#E5BE5B"/>
+      <path d="M196 54 L198 58.5 L202.5 60.5 L198 62.5 L196 67 L194 62.5 L189.5 60.5 L194 58.5 Z" fill="#E5BE5B"/>
+    `,
+    slots: [
+      {
+        id: 'finL', shapeKey: 'roket_fin_l', shapeLabel: 'Segitiga Siku', partLabel: 'Sirip Kiri',
+        layer: 0, color: '#4B79A1', bbox: { x: 48, y: 120, w: 38, h: 52 },
+        geom: { kind: 'poly', points: '86,120 86,172 48,172' },
+        detail: `<line x1="82" y1="131" x2="56" y2="167" stroke="rgba(255,255,255,0.34)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'finR', shapeKey: 'roket_fin_r', shapeLabel: 'Segitiga Siku', partLabel: 'Sirip Kanan',
+        layer: 0, color: '#4B79A1', bbox: { x: 154, y: 120, w: 38, h: 52 },
+        geom: { kind: 'poly', points: '154,120 192,172 154,172' },
+        detail: `<line x1="158" y1="131" x2="184" y2="167" stroke="rgba(255,255,255,0.34)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'nozzle', shapeKey: 'roket_nozzle', shapeLabel: 'Trapesium', partLabel: 'Mesin',
+        layer: 0, color: '#6E7F94', bbox: { x: 90, y: 172, w: 60, h: 26 },
+        geom: { kind: 'poly', points: '98,172 142,172 150,198 90,198' },
+        detail: `<line x1="99" y1="177" x2="141" y2="177" stroke="rgba(255,255,255,0.34)" stroke-width="2.2" stroke-linecap="round"/><line x1="110" y1="181" x2="107" y2="194" stroke="#232B38" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/><line x1="130" y1="181" x2="133" y2="194" stroke="#232B38" stroke-width="1.8" opacity="0.35" stroke-linecap="round"/>`
+      },
+      {
+        id: 'body', shapeKey: 'roket_body', shapeLabel: 'Persegi Panjang', partLabel: 'Badan',
+        layer: 0, color: '#F4E3B2', bbox: { x: 86, y: 76, w: 68, h: 96 },
+        geom: { kind: 'rect', x: 86, y: 76, w: 68, h: 96, rx: 3 },
+        detail: `<line x1="92" y1="82" x2="92" y2="165" stroke="rgba(255,255,255,0.55)" stroke-width="3" stroke-linecap="round"/><circle cx="98" cy="162" r="2" fill="#8C7B56"/><circle cx="120" cy="162" r="2" fill="#8C7B56"/><circle cx="142" cy="162" r="2" fill="#8C7B56"/>`
+      },
+      {
+        id: 'nose', shapeKey: 'roket_nose', shapeLabel: 'Segitiga', partLabel: 'Moncong',
+        layer: 0, color: '#D96B5C', bbox: { x: 86, y: 20, w: 68, h: 56 },
+        geom: { kind: 'poly', points: '120,20 154,76 86,76' },
+        detail: `<line x1="118" y1="29" x2="95" y2="69" stroke="rgba(255,255,255,0.38)" stroke-width="2.8" stroke-linecap="round"/>`
+      },
+      {
+        id: 'window', shapeKey: 'roket_win', shapeLabel: 'Lingkaran', partLabel: 'Jendela',
+        layer: 1, color: '#6BA3C9', bbox: { x: 100, y: 100, w: 40, h: 40 },
+        geom: { kind: 'circle', cx: 120, cy: 120, r: 20 },
+        detail: `<circle cx="120" cy="120" r="14" fill="#8FC3E3" stroke="#232B38" stroke-width="1.6" opacity="0.85"/><path d="M111 114 A10 10 0 0 1 124 110" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.5" stroke-linecap="round"/>`
+      }
+    ]
+  },
+  {
+    id: 'rover',
+    title: 'Rakit Mobil Rover Bulan',
+    bgDecor: `<line x1="26" y1="186" x2="214" y2="186" stroke="#CEC5B2" stroke-width="2" stroke-linecap="round"/>`,
+    doneExtra: `
+      <polygon points="198,122 226,110 226,144 198,136" fill="#F4D36E" opacity="0.45"/>
+      <line x1="56" y1="108" x2="56" y2="82" stroke="#232B38" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="56" cy="79" r="4" fill="#D96B5C" stroke="#232B38" stroke-width="1.8"/>
+    `,
+    slots: [
+      {
+        id: 'radar', shapeKey: 'rover_dome', shapeLabel: 'Setengah Lingkaran', partLabel: 'Radar Atas',
+        layer: 0, color: '#E5BE5B', bbox: { x: 96, y: 46, w: 44, h: 22 },
+        geom: { kind: 'path', d: 'M 96 68 A 22 22 0 0 1 140 68 Z' },
+        detail: `<path d="M103 63 A15 15 0 0 1 124 52" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'cabin', shapeKey: 'rover_cabin', shapeLabel: 'Trapesium', partLabel: 'Kabin Kaca',
+        layer: 0, color: '#7FB5D9', bbox: { x: 64, y: 68, w: 108, h: 40 },
+        geom: { kind: 'poly', points: '80,68 156,68 172,108 64,108' },
+        detail: `<line x1="118" y1="69" x2="118" y2="107" stroke="#232B38" stroke-width="2" opacity="0.45"/><line x1="84" y1="74" x2="112" y2="74" stroke="rgba(255,255,255,0.55)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'chassis', shapeKey: 'rover_body', shapeLabel: 'Persegi Panjang', partLabel: 'Badan Mobil',
+        layer: 0, color: '#F4E3B2', bbox: { x: 42, y: 108, w: 156, h: 48 },
+        geom: { kind: 'rect', x: 42, y: 108, w: 156, h: 48, rx: 8 },
+        detail: `<line x1="50" y1="115" x2="188" y2="115" stroke="rgba(255,255,255,0.6)" stroke-width="2.6" stroke-linecap="round"/><rect x="106" y="122" width="28" height="16" rx="3" fill="#DF8E52" stroke="#232B38" stroke-width="1.8"/>`
+      },
+      {
+        id: 'wheelL', shapeKey: 'rover_wheel', shapeLabel: 'Lingkaran', partLabel: 'Roda',
+        layer: 1, color: '#526275', bbox: { x: 56, y: 138, w: 46, h: 46 },
+        geom: { kind: 'circle', cx: 79, cy: 161, r: 23 },
+        detail: `<circle cx="79" cy="161" r="10" fill="#DCE3EC" stroke="#232B38" stroke-width="2"/><circle cx="79" cy="161" r="3" fill="#526275"/>`
+      },
+      {
+        id: 'wheelR', shapeKey: 'rover_wheel', shapeLabel: 'Lingkaran', partLabel: 'Roda',
+        layer: 1, color: '#526275', bbox: { x: 138, y: 138, w: 46, h: 46 },
+        geom: { kind: 'circle', cx: 161, cy: 161, r: 23 },
+        detail: `<circle cx="161" cy="161" r="10" fill="#DCE3EC" stroke="#232B38" stroke-width="2"/><circle cx="161" cy="161" r="3" fill="#526275"/>`
+      }
+    ]
+  },
+  {
+    id: 'ufo',
+    title: 'Rakit Pesawat UFO',
+    bgDecor: ``,
+    doneExtra: `
+      <polygon points="92,169 148,169 174,218 66,218" fill="#F4D36E" opacity="0.34"/>
+      <circle cx="64" cy="127" r="5" fill="#F4D36E" stroke="#232B38" stroke-width="1.8"/>
+      <circle cx="176" cy="127" r="5" fill="#F4D36E" stroke="#232B38" stroke-width="1.8"/>
+    `,
+    slots: [
+      {
+        id: 'beacon', shapeKey: 'ufo_diamond', shapeLabel: 'Belah Ketupat', partLabel: 'Kristal Atas',
+        layer: 0, color: '#E5BE5B', bbox: { x: 102, y: 24, w: 36, h: 36 },
+        geom: { kind: 'poly', points: '120,24 138,42 120,60 102,42' },
+        detail: `<line x1="120" y1="30" x2="108" y2="42" stroke="rgba(255,255,255,0.6)" stroke-width="2.2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'dome', shapeKey: 'ufo_dome', shapeLabel: 'Setengah Lingkaran', partLabel: 'Kubah Kaca',
+        layer: 0, color: '#8AC0E0', bbox: { x: 72, y: 60, w: 96, h: 48 },
+        geom: { kind: 'path', d: 'M 72 108 A 48 48 0 0 1 168 108 Z' },
+        detail: `<path d="M84 96 A36 36 0 0 1 122 68" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="3" stroke-linecap="round"/>`
+      },
+      {
+        id: 'saucer', shapeKey: 'ufo_saucer', shapeLabel: 'Trapesium', partLabel: 'Piring Terbang',
+        layer: 0, color: '#8D7BB0', bbox: { x: 28, y: 108, w: 184, h: 38 },
+        geom: { kind: 'poly', points: '56,108 184,108 212,146 28,146' },
+        detail: `<line x1="60" y1="114" x2="180" y2="114" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" stroke-linecap="round"/>`
+      },
+      {
+        id: 'pod', shapeKey: 'ufo_pod', shapeLabel: 'Persegi Panjang', partLabel: 'Mesin Bawah',
+        layer: 0, color: '#5C6F84', bbox: { x: 76, y: 146, w: 88, h: 22 },
+        geom: { kind: 'rect', x: 76, y: 146, w: 88, h: 22, rx: 6 },
+        detail: `<line x1="84" y1="152" x2="156" y2="152" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'core', shapeKey: 'ufo_core', shapeLabel: 'Lingkaran', partLabel: 'Lampu Inti',
+        layer: 1, color: '#F0C95E', bbox: { x: 104, y: 111, w: 32, h: 32 },
+        geom: { kind: 'circle', cx: 120, cy: 127, r: 16 },
+        detail: `<circle cx="120" cy="127" r="9" fill="#FFF1B8" opacity="0.75"/>`
+      }
+    ]
+  },
+  {
+    id: 'robot',
+    title: 'Rakit Robot Antariksa',
+    bgDecor: `<line x1="72" y1="122" x2="76" y2="122" stroke="#B8AF9E" stroke-width="3"/><line x1="164" y1="122" x2="168" y2="122" stroke="#B8AF9E" stroke-width="3"/>`,
+    doneExtra: `
+      <line x1="120" y1="54" x2="120" y2="34" stroke="#232B38" stroke-width="2.8" stroke-linecap="round"/>
+      <circle cx="120" cy="30" r="6" fill="#D96B5C" stroke="#232B38" stroke-width="2"/>
+      <circle cx="105" cy="76" r="5" fill="#232B38"/><circle cx="103.5" cy="74.5" r="1.6" fill="#FFFFFF"/>
+      <circle cx="135" cy="76" r="5" fill="#232B38"/><circle cx="133.5" cy="74.5" r="1.6" fill="#FFFFFF"/>
+      <path d="M111 85 Q120 91 129 85" fill="none" stroke="#232B38" stroke-width="2.2" stroke-linecap="round"/>
+    `,
+    slots: [
+      {
+        id: 'head', shapeKey: 'robot_head', shapeLabel: 'Setengah Lingkaran', partLabel: 'Kepala',
+        layer: 0, color: '#B5C4D4', bbox: { x: 80, y: 54, w: 80, h: 40 },
+        geom: { kind: 'path', d: 'M 80 94 A 40 40 0 0 1 160 94 Z' },
+        detail: `<path d="M90 82 A30 30 0 0 1 120 60" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.6" stroke-linecap="round"/>`
+      },
+      {
+        id: 'torso', shapeKey: 'robot_torso', shapeLabel: 'Persegi', partLabel: 'Badan',
+        layer: 0, color: '#6BA3C9', bbox: { x: 76, y: 94, w: 88, h: 88 },
+        geom: { kind: 'rect', x: 76, y: 94, w: 88, h: 88, rx: 10 },
+        detail: `<line x1="84" y1="101" x2="156" y2="101" stroke="rgba(255,255,255,0.45)" stroke-width="2.5" stroke-linecap="round"/>`
+      },
+      {
+        id: 'armL', shapeKey: 'robot_arm', shapeLabel: 'Persegi Panjang', partLabel: 'Tangan',
+        layer: 0, color: '#D96B5C', bbox: { x: 44, y: 102, w: 28, h: 64 },
+        geom: { kind: 'rect', x: 44, y: 102, w: 28, h: 64, rx: 8 },
+        detail: `<line x1="47" y1="148" x2="69" y2="148" stroke="#232B38" stroke-width="2" opacity="0.4"/>`
+      },
+      {
+        id: 'armR', shapeKey: 'robot_arm', shapeLabel: 'Persegi Panjang', partLabel: 'Tangan',
+        layer: 0, color: '#D96B5C', bbox: { x: 168, y: 102, w: 28, h: 64 },
+        geom: { kind: 'rect', x: 168, y: 102, w: 28, h: 64, rx: 8 },
+        detail: `<line x1="171" y1="148" x2="193" y2="148" stroke="#232B38" stroke-width="2" opacity="0.4"/>`
+      },
+      {
+        id: 'base', shapeKey: 'robot_base', shapeLabel: 'Trapesium', partLabel: 'Roda Kaki',
+        layer: 0, color: '#526275', bbox: { x: 68, y: 182, w: 104, h: 28 },
+        geom: { kind: 'poly', points: '84,182 156,182 172,210 68,210' },
+        detail: `<circle cx="94" cy="198" r="5" fill="#DCE3EC"/><circle cx="120" cy="198" r="5" fill="#DCE3EC"/><circle cx="146" cy="198" r="5" fill="#DCE3EC"/>`
+      },
+      {
+        id: 'core', shapeKey: 'robot_hex', shapeLabel: 'Segi Enam', partLabel: 'Inti Energi',
+        layer: 1, color: '#E5BE5B', bbox: { x: 100, y: 116, w: 40, h: 44 },
+        geom: { kind: 'poly', points: '120,116 140,127 140,149 120,160 100,149 100,127' },
+        detail: `<polygon points="120,124 132,131 132,145 120,152 108,145 108,131" fill="#FFF1B8" opacity="0.65"/>`
+      }
+    ]
+  },
+  {
+    id: 'satelit',
+    title: 'Rakit Satelit Surya',
+    bgDecor: `<line x1="82" y1="114" x2="86" y2="114" stroke="#B8AF9E" stroke-width="3"/><line x1="154" y1="114" x2="158" y2="114" stroke="#B8AF9E" stroke-width="3"/>`,
+    doneExtra: `
+      <line x1="120" y1="46" x2="120" y2="25" stroke="#232B38" stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="120" cy="22" r="4.5" fill="#D96B5C" stroke="#232B38" stroke-width="1.8"/>
+      <path d="M104 208 A22 22 0 0 0 136 208" fill="none" stroke="#5D90B5" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M95 217 A34 34 0 0 0 145 217" fill="none" stroke="#5D90B5" stroke-width="2.2" opacity="0.65" stroke-linecap="round"/>
+    `,
+    slots: [
+      {
+        id: 'dish', shapeKey: 'sat_dish', shapeLabel: 'Setengah Lingkaran', partLabel: 'Antena Atas',
+        layer: 0, color: '#E5BE5B', bbox: { x: 86, y: 46, w: 68, h: 34 },
+        geom: { kind: 'path', d: 'M 86 80 A 34 34 0 0 1 154 80 Z' },
+        detail: `<path d="M95 72 A25 25 0 0 1 122 52" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2.5" stroke-linecap="round"/>`
+      },
+      {
+        id: 'hub', shapeKey: 'sat_hub', shapeLabel: 'Persegi', partLabel: 'Badan Satelit',
+        layer: 0, color: '#F4E3B2', bbox: { x: 86, y: 80, w: 68, h: 68 },
+        geom: { kind: 'rect', x: 86, y: 80, w: 68, h: 68, rx: 8 },
+        detail: `<circle cx="120" cy="114" r="14" fill="#8AC0E0" stroke="#232B38" stroke-width="2"/>`
+      },
+      {
+        id: 'wingL', shapeKey: 'sat_wing', shapeLabel: 'Persegi Panjang', partLabel: 'Panel Surya',
+        layer: 0, color: '#4B79A1', bbox: { x: 18, y: 92, w: 64, h: 44 },
+        geom: { kind: 'rect', x: 18, y: 92, w: 64, h: 44, rx: 5 },
+        detail: `<line x1="39.3" y1="94" x2="39.3" y2="134" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/><line x1="60.7" y1="94" x2="60.7" y2="134" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/><line x1="20" y1="114" x2="80" y2="114" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>`
+      },
+      {
+        id: 'wingR', shapeKey: 'sat_wing', shapeLabel: 'Persegi Panjang', partLabel: 'Panel Surya',
+        layer: 0, color: '#4B79A1', bbox: { x: 158, y: 92, w: 64, h: 44 },
+        geom: { kind: 'rect', x: 158, y: 92, w: 64, h: 44, rx: 5 },
+        detail: `<line x1="179.3" y1="94" x2="179.3" y2="134" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/><line x1="200.7" y1="94" x2="200.7" y2="134" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/><line x1="160" y1="114" x2="220" y2="114" stroke="rgba(255,255,255,0.45)" stroke-width="1.8"/>`
+      },
+      {
+        id: 'emitter', shapeKey: 'sat_diamond', shapeLabel: 'Belah Ketupat', partLabel: 'Pemancar',
+        layer: 0, color: '#D96B5C', bbox: { x: 98, y: 148, w: 44, h: 52 },
+        geom: { kind: 'poly', points: '120,148 142,174 120,200 98,174' },
+        detail: `<line x1="120" y1="155" x2="105" y2="174" stroke="rgba(255,255,255,0.45)" stroke-width="2.2" stroke-linecap="round"/>`
+      }
+    ]
+  },
+  {
+    id: 'rumah',
+    title: 'Rakit Pos Rumah Bulan',
+    bgDecor: `<line x1="24" y1="206" x2="216" y2="206" stroke="#CEC5B2" stroke-width="2" stroke-linecap="round"/>`,
+    doneExtra: `
+      <line x1="120" y1="34" x2="120" y2="14" stroke="#232B38" stroke-width="2.4" stroke-linecap="round"/>
+      <polygon points="120,14 140,20 120,26" fill="#68A37C" stroke="#232B38" stroke-width="1.8" stroke-linejoin="round"/>
+    `,
+    slots: [
+      {
+        id: 'roof', shapeKey: 'rumah_roof', shapeLabel: 'Segitiga', partLabel: 'Atap Pos',
+        layer: 0, color: '#D96B5C', bbox: { x: 54, y: 34, w: 132, h: 60 },
+        geom: { kind: 'poly', points: '120,34 186,94 54,94' },
+        detail: `<line x1="118" y1="42" x2="68" y2="88" stroke="rgba(255,255,255,0.38)" stroke-width="2.8" stroke-linecap="round"/>`
+      },
+      {
+        id: 'wall', shapeKey: 'rumah_wall', shapeLabel: 'Persegi Panjang', partLabel: 'Dinding',
+        layer: 0, color: '#F4E3B2', bbox: { x: 66, y: 94, w: 108, h: 88 },
+        geom: { kind: 'rect', x: 66, y: 94, w: 108, h: 88, rx: 4 },
+        detail: `<line x1="72" y1="100" x2="168" y2="100" stroke="rgba(255,255,255,0.55)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'pad', shapeKey: 'rumah_pad', shapeLabel: 'Trapesium', partLabel: 'Pondasi',
+        layer: 0, color: '#7C8B9E', bbox: { x: 40, y: 182, w: 160, h: 24 },
+        geom: { kind: 'poly', points: '56,182 184,182 200,206 40,206' },
+        detail: `<line x1="60" y1="187" x2="180" y2="187" stroke="rgba(255,255,255,0.38)" stroke-width="2.2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'window', shapeKey: 'rumah_win', shapeLabel: 'Lingkaran', partLabel: 'Jendela',
+        layer: 1, color: '#6BA3C9', bbox: { x: 103, y: 104, w: 34, h: 34 },
+        geom: { kind: 'circle', cx: 120, cy: 121, r: 17 },
+        detail: `<path d="M112 115 A9 9 0 0 1 124 112" fill="none" stroke="rgba(255,255,255,0.72)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'door', shapeKey: 'rumah_door', shapeLabel: 'Setengah Lingkaran', partLabel: 'Pintu Kubah',
+        layer: 1, color: '#68A37C', bbox: { x: 96, y: 158, w: 48, h: 24 },
+        geom: { kind: 'path', d: 'M 96 182 A 24 24 0 0 1 144 182 Z' },
+        detail: `<circle cx="128" cy="173" r="2.4" fill="#F4E3B2"/>`
+      }
+    ]
+  },
+  {
+    id: 'pesawat',
+    title: 'Rakit Pesawat Ulang-Alik',
+    bgDecor: ``,
+    doneExtra: `
+      <path d="M96 201 Q104 226 112 201 Z" fill="#6BA3C9" stroke="#232B38" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M128 201 Q136 226 144 201 Z" fill="#6BA3C9" stroke="#232B38" stroke-width="1.8" stroke-linejoin="round"/>
+    `,
+    slots: [
+      {
+        id: 'wingL', shapeKey: 'shuttle_wing_l', shapeLabel: 'Segitiga Siku', partLabel: 'Sayap Kiri',
+        layer: 0, color: '#4B79A1', bbox: { x: 30, y: 92, w: 60, h: 78 },
+        geom: { kind: 'poly', points: '90,92 90,170 30,170' },
+        detail: `<line x1="85" y1="104" x2="40" y2="164" stroke="rgba(255,255,255,0.36)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'wingR', shapeKey: 'shuttle_wing_r', shapeLabel: 'Segitiga Siku', partLabel: 'Sayap Kanan',
+        layer: 0, color: '#4B79A1', bbox: { x: 150, y: 92, w: 60, h: 78 },
+        geom: { kind: 'poly', points: '150,92 210,170 150,170' },
+        detail: `<line x1="155" y1="104" x2="200" y2="164" stroke="rgba(255,255,255,0.36)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'tail', shapeKey: 'shuttle_tail', shapeLabel: 'Trapesium', partLabel: 'Ekor Mesin',
+        layer: 0, color: '#E5BE5B', bbox: { x: 82, y: 174, w: 76, h: 26 },
+        geom: { kind: 'poly', points: '96,174 144,174 158,200 82,200' },
+        detail: `<line x1="98" y1="179" x2="142" y2="179" stroke="rgba(255,255,255,0.5)" stroke-width="2.2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'hull', shapeKey: 'shuttle_hull', shapeLabel: 'Persegi Panjang', partLabel: 'Badan',
+        layer: 0, color: '#F4E3B2', bbox: { x: 90, y: 74, w: 60, h: 100 },
+        geom: { kind: 'rect', x: 90, y: 74, w: 60, h: 100, rx: 3 },
+        detail: `<line x1="96" y1="80" x2="96" y2="168" stroke="rgba(255,255,255,0.55)" stroke-width="2.6" stroke-linecap="round"/>`
+      },
+      {
+        id: 'nose', shapeKey: 'shuttle_nose', shapeLabel: 'Segitiga', partLabel: 'Moncong',
+        layer: 0, color: '#D96B5C', bbox: { x: 90, y: 22, w: 60, h: 52 },
+        geom: { kind: 'poly', points: '120,22 150,74 90,74' },
+        detail: `<line x1="118" y1="30" x2="98" y2="68" stroke="rgba(255,255,255,0.4)" stroke-width="2.5" stroke-linecap="round"/>`
+      },
+      {
+        id: 'canopy', shapeKey: 'shuttle_canopy', shapeLabel: 'Belah Ketupat', partLabel: 'Kaca Kokpit',
+        layer: 1, color: '#6BA3C9', bbox: { x: 102, y: 98, w: 36, h: 52 },
+        geom: { kind: 'poly', points: '120,98 138,124 120,150 102,124' },
+        detail: `<line x1="120" y1="106" x2="109" y2="123" stroke="rgba(255,255,255,0.68)" stroke-width="2.4" stroke-linecap="round"/>`
+      }
+    ]
+  },
+  {
+    id: 'stasiun',
+    title: 'Rakit Stasiun Antariksa',
+    bgDecor: ``,
+    doneExtra: `
+      <circle cx="120" cy="20" r="4" fill="#D96B5C" stroke="#232B38" stroke-width="1.8"/>
+      <path d="M46 52 L48 56.5 L52.5 58.5 L48 60.5 L46 65 L44 60.5 L39.5 58.5 L44 56.5 Z" fill="#E5BE5B"/>
+      <path d="M194 176 L196 180.5 L200.5 182.5 L196 184.5 L194 189 L192 184.5 L187.5 182.5 L192 180.5 Z" fill="#E5BE5B"/>
+    `,
+    slots: [
+      {
+        id: 'spire', shapeKey: 'sta_diamond', shapeLabel: 'Belah Ketupat', partLabel: 'Menara Atas',
+        layer: 0, color: '#8D7BB0', bbox: { x: 100, y: 26, w: 40, h: 54 },
+        geom: { kind: 'poly', points: '120,26 140,53 120,80 100,53' },
+        detail: `<line x1="120" y1="34" x2="107" y2="52" stroke="rgba(255,255,255,0.48)" stroke-width="2.2" stroke-linecap="round"/>`
+      },
+      {
+        id: 'dock', shapeKey: 'sta_dock', shapeLabel: 'Segitiga', partLabel: 'Kapsul Bawah',
+        layer: 0, color: '#68A37C', bbox: { x: 90, y: 160, w: 60, h: 46 },
+        geom: { kind: 'poly', points: '120,160 150,206 90,206' },
+        detail: `<line x1="118" y1="168" x2="98" y2="200" stroke="rgba(255,255,255,0.42)" stroke-width="2.4" stroke-linecap="round"/>`
+      },
+      {
+        id: 'panelL', shapeKey: 'sta_panel', shapeLabel: 'Persegi Panjang', partLabel: 'Sayap Surya',
+        layer: 0, color: '#E5BE5B', bbox: { x: 20, y: 100, w: 64, h: 40 },
+        geom: { kind: 'rect', x: 20, y: 100, w: 64, h: 40, rx: 5 },
+        detail: `<line x1="41.3" y1="102" x2="41.3" y2="138" stroke="#232B38" opacity="0.28" stroke-width="1.8"/><line x1="62.7" y1="102" x2="62.7" y2="138" stroke="#232B38" opacity="0.28" stroke-width="1.8"/><line x1="22" y1="120" x2="82" y2="120" stroke="#232B38" opacity="0.28" stroke-width="1.8"/>`
+      },
+      {
+        id: 'panelR', shapeKey: 'sta_panel', shapeLabel: 'Persegi Panjang', partLabel: 'Sayap Surya',
+        layer: 0, color: '#E5BE5B', bbox: { x: 156, y: 100, w: 64, h: 40 },
+        geom: { kind: 'rect', x: 156, y: 100, w: 64, h: 40, rx: 5 },
+        detail: `<line x1="177.3" y1="102" x2="177.3" y2="138" stroke="#232B38" opacity="0.28" stroke-width="1.8"/><line x1="198.7" y1="102" x2="198.7" y2="138" stroke="#232B38" opacity="0.28" stroke-width="1.8"/><line x1="158" y1="120" x2="218" y2="120" stroke="#232B38" opacity="0.28" stroke-width="1.8"/>`
+      },
+      {
+        id: 'coreHex', shapeKey: 'sta_hex', shapeLabel: 'Segi Enam', partLabel: 'Modul Inti',
+        layer: 0, color: '#F4E3B2', bbox: { x: 84, y: 80, w: 72, h: 80 },
+        geom: { kind: 'poly', points: '120,80 156,100 156,140 120,160 84,140 84,100' },
+        detail: `<line x1="118" y1="86" x2="90" y2="102" stroke="rgba(255,255,255,0.6)" stroke-width="2.6" stroke-linecap="round"/>`
+      },
+      {
+        id: 'window', shapeKey: 'sta_win', shapeLabel: 'Lingkaran', partLabel: 'Jendela Inti',
+        layer: 1, color: '#6BA3C9', bbox: { x: 101, y: 101, w: 38, h: 38 },
+        geom: { kind: 'circle', cx: 120, cy: 120, r: 19 },
+        detail: `<circle cx="120" cy="120" r="12" fill="#8FC3E3" opacity="0.8"/><path d="M112 114 A9 9 0 0 1 124 111" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2.4" stroke-linecap="round"/>`
+      }
+    ]
+  }
+];
+
+let bentukIdx = 0;
+let bentukPlacedSlots = new Set();
+let bentukUsedPieces = new Set();
+let bentukTrayPieces = [];
+let bentukSelectedPieceId = null;
+let bentukHoverSlotId = null;
+let bentukLastPlacedId = null;
+
+function _bentukGeomEl(geom, attrs) {
+  if (geom.kind === 'poly') return `<polygon points="${geom.points}" ${attrs}/>`;
+  if (geom.kind === 'rect') return `<rect x="${geom.x}" y="${geom.y}" width="${geom.w}" height="${geom.h}" rx="${geom.rx || 0}" ${attrs}/>`;
+  if (geom.kind === 'circle') return `<circle cx="${geom.cx}" cy="${geom.cy}" r="${geom.r}" ${attrs}/>`;
+  if (geom.kind === 'path') return `<path d="${geom.d}" ${attrs}/>`;
+  return '';
+}
+
+function _renderBentukCavity(slot, isHover) {
+  const fill = isHover
+    ? (slot.layer === 1 ? '#D6E7F5' : 'rgba(93, 144, 181, 0.22)')
+    : (slot.layer === 1 ? '#EAE2CF' : '#EAE3D2');
+  const stroke = isHover ? '#477CA6' : (slot.layer === 1 ? '#647489' : '#738296');
+  const sw = isHover ? '3' : '2.2';
+  const dash = isHover ? '' : 'stroke-dasharray="6 4"';
+  const halo = (slot.layer === 1 && !isHover)
+    ? _bentukGeomEl(slot.geom, `fill="none" stroke="#FAF7F0" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`)
+    : '';
+  const main = _bentukGeomEl(
+    slot.geom,
+    `fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${dash} stroke-linejoin="round" stroke-linecap="round"`
+  );
+  return `<g class="bentuk-slot-group" data-slot-id="${slot.id}" style="cursor:pointer">${halo}${main}</g>`;
+}
+
+function _renderBentukBlock(slot, animatePop = false, strokeWidth = 2.6) {
+  const cx = slot.bbox.x + slot.bbox.w / 2;
+  const cy = slot.bbox.y + slot.bbox.h / 2;
+  const shape = _bentukGeomEl(
+    slot.geom,
+    `fill="${slot.color}" stroke="#232B38" stroke-width="${strokeWidth}" stroke-linejoin="round" stroke-linecap="round"`
+  );
+  const cls = animatePop ? ' class="anim-pop"' : '';
+  const origin = animatePop ? ` style="transform-origin:${cx}px ${cy}px"` : '';
+  return `<g${cls}${origin}>${shape}${slot.detail || ''}</g>`;
+}
+
+function _renderBentukPieceSVG(slot, maxW, maxH) {
+  const pad = 6;
+  const vx = slot.bbox.x - pad;
+  const vy = slot.bbox.y - pad;
+  const vw = slot.bbox.w + pad * 2;
+  const vh = slot.bbox.h + pad * 2;
+  const scale = Math.min(maxW / vw, maxH / vh, 0.78);
+  const w = Math.max(22, Math.round(vw * scale));
+  const h = Math.max(20, Math.round(vh * scale));
+  const sw = Math.min(5.2, Math.max(2.4, 2.15 / scale)).toFixed(2);
+  return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" fill="none" style="display:block;pointer-events:none;overflow:visible">${_renderBentukBlock(slot, false, sw)}</svg>`;
+}
+
+function _buildBentukTray(bp) {
+  const raw = bp.slots.map((slot, i) => ({
+    pieceId: `bp_${bp.id}_${i}`,
+    slotRef: slot,
+    shapeKey: slot.shapeKey,
+    shapeLabel: slot.shapeLabel,
+    partLabel: slot.partLabel
+  }));
+  // Shuffle tray order so blocks aren't in obvious top-to-bottom sequence
+  for (let attempt = 0; attempt < 12; attempt++) {
+    for (let i = raw.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [raw[i], raw[j]] = [raw[j], raw[i]];
+    }
+    const unchanged = raw.filter((p, idx) => p.slotRef.id === bp.slots[idx].id).length;
+    if (unchanged <= 1) break;
+  }
+  return raw;
+}
+
+function initBentukGame(advance = false, stepDelta = 1) {
+  if (bentukTimer) { clearTimeout(bentukTimer); bentukTimer = null; }
+  if (advance) {
+    bentukIdx = (bentukIdx + stepDelta + BENTUK_BLUEPRINTS.length) % BENTUK_BLUEPRINTS.length;
+  }
+  const bp = BENTUK_BLUEPRINTS[bentukIdx];
+  bentukPlacedSlots = new Set();
+  bentukUsedPieces = new Set();
+  bentukSelectedPieceId = null;
+  bentukHoverSlotId = null;
+  bentukLastPlacedId = null;
+  bentukTrayPieces = _buildBentukTray(bp);
+
+  const titleEl = document.getElementById('bentuk-title');
+  if (titleEl) titleEl.textContent = bp.title;
+  const idxEl = document.getElementById('bentuk-index-label');
+  if (idxEl) idxEl.textContent = `${bentukIdx + 1} / ${BENTUK_BLUEPRINTS.length}`;
+  const fbEl = document.getElementById('bentuk-feedback');
+  if (fbEl) {
+    fbEl.textContent = 'Seret balok bentuk ke cekungan yang pas';
+    fbEl.style.color = 'var(--muted-foreground)';
+  }
+  _syncBentukProgress();
+  renderBentukBoard();
+  renderBentukTray();
+}
+
+function _syncBentukProgress() {
+  const bp = BENTUK_BLUEPRINTS[bentukIdx];
+  const pill = document.getElementById('bentuk-progress-pill');
+  if (pill && bp) {
+    pill.textContent = `${bentukPlacedSlots.size} / ${bp.slots.length} balok`;
+  }
+}
+
+function renderBentukBoard() {
+  const wrap = document.getElementById('bentuk-board-wrap');
+  if (!wrap) return;
+  const bp = BENTUK_BLUEPRINTS[bentukIdx];
+  const allDone = bp.slots.every(s => bentukPlacedSlots.has(s.id));
+
+  // Render layer 0 first, then layer 1 on top so inset cavities/blocks never get covered
+  const ordered = bp.slots.slice().sort((a, b) => a.layer - b.layer);
+  const layersSvg = ordered.map(slot => {
+    if (bentukPlacedSlots.has(slot.id)) {
+      return _renderBentukBlock(slot, bentukLastPlacedId === slot.id);
+    }
+    return _renderBentukCavity(slot, bentukHoverSlotId === slot.id);
+  }).join('\n');
+
+  wrap.innerHTML = `
+    <svg id="bentuk-board-svg" viewBox="0 0 ${BENTUK_BOARD_SIZE} ${BENTUK_BOARD_SIZE}" width="100%" height="100%" fill="none" style="display:block;user-select:none;-webkit-user-select:none;touch-action:none">
+      ${bp.bgDecor || ''}
+      ${layersSvg}
+      ${allDone ? `<g class="anim-pop" style="transform-origin:120px 120px">${bp.doneExtra || ''}</g>` : ''}
+    </svg>`;
+
+  const svgEl = document.getElementById('bentuk-board-svg');
+  if (svgEl && !allDone) {
+    svgEl.addEventListener('pointerdown', e => {
+      if (!bentukSelectedPieceId) return;
+      const piece = bentukTrayPieces.find(p => p.pieceId === bentukSelectedPieceId);
+      if (!piece || bentukUsedPieces.has(piece.pieceId)) return;
+      const pt = _clientToBentukBoard(e.clientX, e.clientY);
+      if (!pt) return;
+      const hit = _findMatchingBentukSlot(bp, piece.shapeKey, pt.x, pt.y, 34);
+      if (hit) {
+        e.preventDefault();
+        _commitBentukPlacement(bp, piece, hit);
+      } else {
+        const anyUnfilled = bp.slots.some(s => !bentukPlacedSlots.has(s.id) && _distToSlotBox(s, pt.x, pt.y) <= 18);
+        if (anyUnfilled) {
+          _feedbackBentukWrong(null);
+        }
+      }
+    });
+  }
+}
+
+function renderBentukTray() {
+  const tray = document.getElementById('bentuk-tray');
+  if (!tray) return;
+  const bp = BENTUK_BLUEPRINTS[bentukIdx];
+  tray.innerHTML = '';
+
+  bentukTrayPieces.forEach(piece => {
+    const done = bentukUsedPieces.has(piece.pieceId);
+    const selected = !done && bentukSelectedPieceId === piece.pieceId;
+    const card = document.createElement('div');
+    card.className = `bentuk-piece-card${done ? ' is-done' : ''}${selected ? ' is-selected' : ''}`;
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-label', `${piece.shapeLabel} - ${piece.partLabel}`);
+
+    card.innerHTML = `
+      <div class="bentuk-piece-preview">
+        ${done ? uiIcon('check', 22) : _renderBentukPieceSVG(piece.slotRef, 68, 46)}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:1px;pointer-events:none">
+        <span class="bentuk-piece-title">${piece.shapeLabel}</span>
+        <span class="bentuk-piece-sub">${piece.partLabel}</span>
+      </div>`;
+
+    if (!done) {
+      _attachBentukPieceDrag(card, piece, bp);
+    }
+    tray.appendChild(card);
+  });
+}
+
+function _clientToBentukBoard(clientX, clientY) {
+  const svg = document.getElementById('bentuk-board-svg');
+  if (!svg) return null;
+  const r = svg.getBoundingClientRect();
+  if (!r.width || !r.height) return null;
+  return {
+    x: ((clientX - r.left) / r.width) * BENTUK_BOARD_SIZE,
+    y: ((clientY - r.top) / r.height) * BENTUK_BOARD_SIZE,
+    insideBoard: clientX >= r.left - 22 && clientX <= r.right + 22 && clientY >= r.top - 22 && clientY <= r.bottom + 22,
+    pxPerUnit: r.width / BENTUK_BOARD_SIZE
+  };
+}
+
+function _distToSlotBox(slot, bx, by) {
+  const dx = Math.max(slot.bbox.x - bx, 0, bx - (slot.bbox.x + slot.bbox.w));
+  const dy = Math.max(slot.bbox.y - by, 0, by - (slot.bbox.y + slot.bbox.h));
+  return Math.hypot(dx, dy);
+}
+
+function _findMatchingBentukSlot(bp, shapeKey, bx, by, snapRadius = 42) {
+  const candidates = bp.slots.filter(s => !bentukPlacedSlots.has(s.id) && s.shapeKey === shapeKey);
+  let best = null;
+  let bestScore = Infinity;
+  candidates.forEach(s => {
+    const cx = s.bbox.x + s.bbox.w / 2;
+    const cy = s.bbox.y + s.bbox.h / 2;
+    const cDist = Math.hypot(bx - cx, by - cy);
+    const bDist = _distToSlotBox(s, bx, by);
+    if (cDist <= snapRadius || bDist <= 18) {
+      // Slightly prioritize top-layer inset slots on close ties
+      const score = cDist - s.layer * 3;
+      if (score < bestScore) {
+        bestScore = score;
+        best = s;
+      }
+    }
+  });
+  return best;
+}
+
+function _commitBentukPlacement(bp, piece, targetSlot) {
+  bentukPlacedSlots.add(targetSlot.id);
+  bentukUsedPieces.add(piece.pieceId);
+  bentukSelectedPieceId = null;
+  bentukHoverSlotId = null;
+  bentukLastPlacedId = targetSlot.id;
+
+  sfx.pop();
+  _syncBentukProgress();
+  renderBentukBoard();
+  renderBentukTray();
+
+  const fbEl = document.getElementById('bentuk-feedback');
+  const allDone = bp.slots.every(s => bentukPlacedSlots.has(s.id));
+
+  if (allDone) {
+    if (fbEl) {
+      fbEl.innerHTML = `<span class="inline-flex items-center gap-1.5">${uiIcon('sparkle', 16)}<span>Hore, ${bp.title} selesai dirakit</span></span>`;
+      fbEl.style.color = '#3F7D55';
+    }
+    sfx.launch();
+    state.stats.puzzleWins = (state.stats.puzzleWins || 0) + 1;
+    awardMissionReward('Puzzle Susun Bentuk', 1, 2);
+
+    let advanced = false;
+    const goNext = () => {
+      if (advanced) return;
+      advanced = true;
+      if (bentukTimer) { clearTimeout(bentukTimer); bentukTimer = null; }
+      if (activeMiniGame === 'bentuk') initBentukGame(true, 1);
+    };
+    bentukTimer = setTimeout(goNext, 2300);
+    speak('Keren sekali, semua bentuk terpasang!', {
+      excited: true,
+      onEnd: () => {
+        if (bentukTimer) { clearTimeout(bentukTimer); bentukTimer = null; }
+        bentukTimer = setTimeout(goNext, 650);
+      }
+    });
+  } else if (fbEl) {
+    const rem = bp.slots.length - bentukPlacedSlots.size;
+    fbEl.innerHTML = `<span class="inline-flex items-center gap-1.5">${uiIcon('check', 15)}<span>Pas · ${piece.shapeLabel} terpasang (${rem} lagi)</span></span>`;
+    fbEl.style.color = '#3F7D55';
+  }
+}
+
+function _feedbackBentukWrong(cardEl) {
+  sfx.softNo();
+  const fbEl = document.getElementById('bentuk-feedback');
+  if (fbEl) {
+    fbEl.textContent = 'Kurang tepat, coba cocokkan bentuknya';
+    fbEl.style.color = '#C86455';
+  }
+  if (cardEl) {
+    cardEl.classList.add('anim-wobble');
+    setTimeout(() => cardEl.classList.remove('anim-wobble'), 360);
+  }
+  speak('Kurang tepat, coba bentuk yang lain');
+}
+
+function _attachBentukPieceDrag(cardEl, piece, bp) {
+  cardEl.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    try { cardEl.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const startX = e.clientX;
+    const startY = e.clientY;
+    const liftY = e.pointerType === 'touch' ? 18 : 0;
+    let moved = false;
+
+    const boardInfo = _clientToBentukBoard(e.clientX, e.clientY);
+    const pxPerUnit = boardInfo ? boardInfo.pxPerUnit : 1;
+    const pad = 6;
+    const slot = piece.slotRef;
+    const vx = slot.bbox.x - pad;
+    const vy = slot.bbox.y - pad;
+    const vw = slot.bbox.w + pad * 2;
+    const vh = slot.bbox.h + pad * 2;
+    const gw = Math.round(vw * pxPerUnit);
+    const gh = Math.round(vh * pxPerUnit);
+
+    const ghost = document.createElement('div');
+    ghost.innerHTML = `<svg viewBox="${vx} ${vy} ${vw} ${vh}" width="${gw}" height="${gh}" fill="none" style="display:block;overflow:visible">${_renderBentukBlock(slot, false)}</svg>`;
+    ghost.style.position = 'fixed';
+    ghost.style.left = `${e.clientX - gw / 2}px`;
+    ghost.style.top = `${e.clientY - liftY - gh / 2}px`;
+    ghost.style.width = `${gw}px`;
+    ghost.style.height = `${gh}px`;
+    ghost.style.zIndex = '9999';
+    ghost.style.pointerEvents = 'none';
+    ghost.style.touchAction = 'none';
+    ghost.style.filter = 'drop-shadow(0 8px 14px rgba(35, 43, 56, 0.24))';
+    ghost.style.opacity = '0.96';
+    document.body.appendChild(ghost);
+
+    function preventTouchScroll(ev) { ev.preventDefault(); }
+
+    function onMove(ev) {
+      ev.preventDefault();
+      if (!moved && Math.hypot(ev.clientX - startX, ev.clientY - startY) >= 7) {
+        moved = true;
+      }
+      ghost.style.left = `${ev.clientX - gw / 2}px`;
+      ghost.style.top = `${ev.clientY - liftY - gh / 2}px`;
+
+      const pt = _clientToBentukBoard(ev.clientX, ev.clientY - liftY);
+      const hit = (pt && pt.insideBoard) ? _findMatchingBentukSlot(bp, piece.shapeKey, pt.x, pt.y, 44) : null;
+      const nextHover = hit ? hit.id : null;
+      if (nextHover !== bentukHoverSlotId) {
+        bentukHoverSlotId = nextHover;
+        bentukLastPlacedId = null;
+        renderBentukBoard();
+      }
+    }
+
+    function cleanup() {
+      document.removeEventListener('touchmove', preventTouchScroll, { passive: false });
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onCancel);
+      ghost.remove();
+    }
+
+    function onCancel() {
+      cleanup();
+      if (bentukHoverSlotId) {
+        bentukHoverSlotId = null;
+        renderBentukBoard();
+      }
+    }
+
+    function onUp(ev) {
+      cleanup();
+      if (!moved) {
+        if (bentukHoverSlotId) {
+          bentukHoverSlotId = null;
+          renderBentukBoard();
+        }
+        bentukSelectedPieceId = (bentukSelectedPieceId === piece.pieceId) ? null : piece.pieceId;
+        sfx.pop();
+        renderBentukTray();
+        const fbEl = document.getElementById('bentuk-feedback');
+        if (fbEl) {
+          fbEl.textContent = bentukSelectedPieceId
+            ? `${piece.shapeLabel} dipilih · ketuk cekungan yang cocok di papan atas`
+            : 'Seret balok bentuk ke cekungan yang pas';
+          fbEl.style.color = bentukSelectedPieceId ? '#477CA6' : 'var(--muted-foreground)';
+        }
+        return;
+      }
+
+      const pt = _clientToBentukBoard(ev.clientX, ev.clientY - liftY);
+      if (!pt || !pt.insideBoard) {
+        if (bentukHoverSlotId) {
+          bentukHoverSlotId = null;
+          renderBentukBoard();
+        }
+        return;
+      }
+
+      const hit = _findMatchingBentukSlot(bp, piece.shapeKey, pt.x, pt.y, 44);
+      if (hit) {
+        _commitBentukPlacement(bp, piece, hit);
+      } else {
+        if (bentukHoverSlotId) {
+          bentukHoverSlotId = null;
+          renderBentukBoard();
+        }
+        _feedbackBentukWrong(cardEl);
+      }
+    }
+
+    document.addEventListener('touchmove', preventTouchScroll, { passive: false });
+    document.addEventListener('pointermove', onMove, { passive: false });
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onCancel);
+  });
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('.mini-tab-btn').forEach(btn => {
     btn.addEventListener('click', () => { sfx.pop(); switchMiniGame(btn.dataset.mini); });
@@ -864,7 +1506,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const leftBtn = document.getElementById('scale-box-left');
   const rightBtn = document.getElementById('scale-box-right');
   const retryBtn = document.getElementById('puzzle-reset-btn');
+  const bentukPrevBtn = document.getElementById('bentuk-prev-btn');
+  const bentukNextBtn = document.getElementById('bentuk-next-btn');
   if (leftBtn) leftBtn.addEventListener('click', () => handleScalePick('left'));
   if (rightBtn) rightBtn.addEventListener('click', () => handleScalePick('right'));
   if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); initPuzzleGame(true); });
+  if (bentukPrevBtn) bentukPrevBtn.addEventListener('click', () => { sfx.pop(); initBentukGame(true, -1); });
+  if (bentukNextBtn) bentukNextBtn.addEventListener('click', () => { sfx.pop(); initBentukGame(true, 1); });
 });
