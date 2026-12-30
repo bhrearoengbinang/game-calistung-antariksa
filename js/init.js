@@ -21,6 +21,42 @@ if (btnVoiceMp3) btnVoiceMp3.addEventListener('click', () => { state.voiceMode =
 // 15. PARENT CORNER MODAL & CERTIFICATE (dd/mm/yyyy)
 // =========================================================================
 const parentModal = document.getElementById('parent-modal');
+const parentPinModal = document.getElementById('parent-pin-modal');
+let _pinBuffer = '';
+let _pinPendingFocusName = false;
+
+function getTimerDurationSec() {
+  const mins = Math.max(1, Math.min(120, Number(state.playDurationMin) || 10));
+  return Math.round(mins * 60);
+}
+function getCooldownMs() {
+  const hrs = (typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours))
+    ? Math.max(0, Math.min(24, state.cooldownHours))
+    : 3;
+  return Math.round(hrs * 60 * 60 * 1000);
+}
+
+function updatePinDotsUI() {
+  const dots = document.querySelectorAll('#pin-dots .pin-dot');
+  dots.forEach((d, i) => {
+    d.style.background = i < _pinBuffer.length ? '#5D90B5' : 'transparent';
+  });
+}
+
+function requestParentModal(focusName = false) {
+  const savedPin = String(state.parentPin || '').trim();
+  if (!savedPin || savedPin.length !== 4) {
+    openParentModal(focusName);
+    return;
+  }
+  _pinBuffer = '';
+  _pinPendingFocusName = focusName;
+  updatePinDotsUI();
+  const errEl = document.getElementById('pin-modal-error');
+  if (errEl) errEl.textContent = '';
+  if (parentPinModal) parentPinModal.classList.remove('hidden');
+}
+
 function openParentModal(focusName = false) {
   syncOpaqueModalTheme();
   document.getElementById('parent-date').textContent = formatDateDDMMYYYY();
@@ -31,11 +67,106 @@ function openParentModal(focusName = false) {
   document.getElementById('stat-math').textContent = String(state.stats.mathCount);
   document.getElementById('stat-badges').textContent = String(state.unlockedBadges.length);
   document.getElementById('parent-unlock-all').checked = Boolean(state.unlockAll);
+  const minsEl = document.getElementById('parent-play-mins');
+  const hrsEl = document.getElementById('parent-cooldown-hrs');
+  const pinStatusEl = document.getElementById('parent-pin-status');
+  const pinInputEl = document.getElementById('parent-pin-input');
+  if (minsEl) minsEl.value = String(Math.max(1, Math.min(120, Number(state.playDurationMin) || 10)));
+  if (hrsEl) hrsEl.value = String((typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours)) ? state.cooldownHours : 3);
+  if (pinStatusEl) pinStatusEl.textContent = state.parentPin ? 'Aktif (••••)' : 'Belum diatur';
+  if (pinInputEl) pinInputEl.value = '';
   syncVoiceModeUI();
   parentModal.classList.remove('hidden');
   if (focusName) setTimeout(() => document.getElementById('parent-child-name').focus(), 60);
 }
-document.getElementById('btn-parent-modal').addEventListener('click', () => openParentModal(false));
+document.getElementById('btn-parent-modal').addEventListener('click', () => requestParentModal(false));
+
+// PIN Keypad Listeners
+if (parentPinModal) {
+  const closePin = () => parentPinModal.classList.add('hidden');
+  const closeBtn = document.getElementById('pin-modal-close');
+  if (closeBtn) closeBtn.addEventListener('click', closePin);
+  parentPinModal.addEventListener('click', e => { if (e.target === parentPinModal) closePin(); });
+  document.querySelectorAll('#parent-pin-modal .pin-key').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (_pinBuffer.length >= 4) return;
+      _pinBuffer += btn.dataset.pin;
+      sfx.pop();
+      updatePinDotsUI();
+      if (_pinBuffer.length === 4) {
+        if (_pinBuffer === String(state.parentPin)) {
+          sfx.success();
+          closePin();
+          openParentModal(_pinPendingFocusName);
+        } else {
+          sfx.softNo();
+          const errEl = document.getElementById('pin-modal-error');
+          if (errEl) errEl.textContent = 'PIN salah, coba lagi.';
+          _pinBuffer = '';
+          setTimeout(updatePinDotsUI, 260);
+        }
+      }
+    });
+  });
+  const clrBtn = document.getElementById('pin-key-clear');
+  const bckBtn = document.getElementById('pin-key-back');
+  if (clrBtn) clrBtn.addEventListener('click', () => { _pinBuffer = ''; sfx.pop(); updatePinDotsUI(); });
+  if (bckBtn) bckBtn.addEventListener('click', () => { _pinBuffer = _pinBuffer.slice(0, -1); sfx.pop(); updatePinDotsUI(); });
+}
+
+// Parent Schedule & PIN Save Listeners
+const saveSchedBtn = document.getElementById('parent-save-schedule-btn');
+if (saveSchedBtn) {
+  saveSchedBtn.addEventListener('click', () => {
+    const minsRaw = parseInt(document.getElementById('parent-play-mins').value, 10);
+    const hrsRaw = parseFloat(document.getElementById('parent-cooldown-hrs').value);
+    state.playDurationMin = Math.max(1, Math.min(120, isNaN(minsRaw) ? 10 : minsRaw));
+    state.cooldownHours = Math.max(0, Math.min(24, isNaN(hrsRaw) ? 3 : hrsRaw));
+    if (playTimerState.remainingSec > getTimerDurationSec()) {
+      playTimerState.remainingSec = getTimerDurationSec();
+    }
+    if (state.cooldownHours === 0 && playTimerState.cooldownEndAt > 0) {
+      playTimerState.cooldownEndAt = 0;
+      playTimerState.remainingSec = getTimerDurationSec();
+      playTimerState.alerted = false;
+    }
+    saveState();
+    savePlayTimer();
+    renderPlayTimerUI();
+    sfx.success();
+    showToast(`Jadwal disimpan: ${state.playDurationMin} menit main, refresh tiap ${state.cooldownHours} jam.`);
+  });
+}
+const refillTimerBtn = document.getElementById('parent-refill-timer-btn');
+if (refillTimerBtn) {
+  refillTimerBtn.addEventListener('click', () => {
+    playTimerState.remainingSec = getTimerDurationSec();
+    playTimerState.cooldownEndAt = 0;
+    playTimerState.alerted = false;
+    savePlayTimer();
+    renderPlayTimerUI();
+    sfx.success();
+    showToast(`Timer diisi ulang ke ${state.playDurationMin || 10} menit!`);
+  });
+}
+const savePinBtn = document.getElementById('parent-save-pin-btn');
+if (savePinBtn) {
+  savePinBtn.addEventListener('click', () => {
+    const val = (document.getElementById('parent-pin-input').value || '').trim();
+    if (!/^\d{4}$/.test(val)) {
+      sfx.softNo();
+      showToast('PIN harus tepat 4 angka (contoh: 1234).');
+      return;
+    }
+    state.parentPin = val;
+    saveState();
+    document.getElementById('parent-pin-input').value = '';
+    const st = document.getElementById('parent-pin-status');
+    if (st) st.textContent = 'Aktif (••••)';
+    sfx.success();
+    showToast('PIN Mode Orang Tua berhasil disimpan!');
+  });
+}
 document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); openParentModal(true); });
 document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
 parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
@@ -153,21 +284,20 @@ switchTab('peta');
 // FIXED 10-MINUTE PLAYTIME TIMER + 3-HOUR AUTOMATIC COOLDOWN + SECRET PARENT
 // =========================================================================
 const TIMER_KEY = 'antariksa_play_timer_10m_v3';
-const TIMER_DURATION_SEC = 10 * 60;
-const COOLDOWN_MS = 3 * 60 * 60 * 1000; // 3 jam
-let playTimerState = { running: false, remainingSec: TIMER_DURATION_SEC, cooldownEndAt: 0, alerted: false };
+// Dynamic per-account schedule helpers (getTimerDurationSec & getCooldownMs)
+let playTimerState = { running: false, remainingSec: getTimerDurationSec(), cooldownEndAt: 0, alerted: false };
 try {
   const saved = JSON.parse(localStorage.getItem(TIMER_KEY) || 'null');
   if (saved && typeof saved === 'object') {
     playTimerState.alerted = !!saved.alerted;
     playTimerState.cooldownEndAt = Number(saved.cooldownEndAt) || 0;
     playTimerState.remainingSec = typeof saved.remainingSec === 'number'
-      ? Math.max(0, Math.min(30 * 60, saved.remainingSec))
-      : TIMER_DURATION_SEC;
+      ? Math.max(0, Math.min(120 * 60, saved.remainingSec))
+      : getTimerDurationSec();
     // If 3-hour cooldown has already expired while app was closed, refill cleanly to 10:00
     if (playTimerState.cooldownEndAt && Date.now() >= playTimerState.cooldownEndAt) {
       playTimerState.cooldownEndAt = 0;
-      playTimerState.remainingSec = TIMER_DURATION_SEC;
+      playTimerState.remainingSec = getTimerDurationSec();
       playTimerState.alerted = false;
     }
     // Always pause on fresh open so the "Siap Bermain?" modal appears cleanly!
@@ -259,7 +389,7 @@ function renderPlayTimerUI() {
   // Auto-refill when 3-hour cooldown completes
   if (playTimerState.cooldownEndAt && Date.now() >= playTimerState.cooldownEndAt) {
     playTimerState.cooldownEndAt = 0;
-    playTimerState.remainingSec = TIMER_DURATION_SEC;
+    playTimerState.remainingSec = getTimerDurationSec();
     playTimerState.running = false;
     playTimerState.alerted = false;
     savePlayTimer();
@@ -269,7 +399,9 @@ function renderPlayTimerUI() {
 
   if (remainSec <= 0 || playTimerState.cooldownEndAt > 0) {
     if (!playTimerState.cooldownEndAt) {
-      playTimerState.cooldownEndAt = Date.now() + COOLDOWN_MS;
+      const cdMs = getCooldownMs();
+      if (cdMs <= 0) { playTimerState.remainingSec = getTimerDurationSec(); playTimerState.cooldownEndAt = 0; playTimerState.alerted = false; savePlayTimer(); renderPlayTimerUI(); return; }
+      playTimerState.cooldownEndAt = Date.now() + cdMs;
       savePlayTimer();
     }
     const cdSec = Math.max(0, (playTimerState.cooldownEndAt - Date.now()) / 1000);
@@ -348,7 +480,7 @@ if (hdrTimerPill) {
       const readyModal = document.getElementById('ready-timer-modal');
       if (readyModal) readyModal.classList.remove('hidden');
     } else if (!playTimerState.cooldownEndAt) {
-      openParentModal(false);
+      requestParentModal(false);
     }
   });
 }

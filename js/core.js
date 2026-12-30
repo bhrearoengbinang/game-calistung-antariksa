@@ -272,6 +272,9 @@ const INITIAL_STICKERS = ['rocket','astronaut','cat_astro','ufo','planet','earth
 const DEFAULT_STATE = {
   childName: '',
   childAge: '',
+  parentPin: '',
+  playDurationMin: 10,
+  cooldownHours: 3,
   stars: 0,
   coins: 5, // starter coins
   chestsReady: 0,
@@ -899,11 +902,16 @@ function switchTab(tab) {
     const isCenter = btn.classList.contains('nav-tab-center');
     const isActive = btn.dataset.tab === tab;
     if (isCenter) {
-      btn.style.background = isActive
-        ? 'linear-gradient(180deg, #6EA3CB 0%, #4D80A8 100%)'
-        : 'linear-gradient(180deg, #FFFFFF 0%, #EAF3FA 100%)';
-      btn.style.borderColor = isActive ? '#36648B' : '#5D90B5';
-      btn.style.color = isActive ? '#FFFFFF' : '#1F4363';
+      const dm = document.getElementById('nav-center-diamond');
+      if (dm) {
+        dm.style.background = isActive
+          ? 'linear-gradient(135deg, #4B8EC2 0%, #2B6291 100%)'
+          : 'linear-gradient(135deg, #7FB3DA 0%, #5689B3 100%)';
+        dm.style.boxShadow = isActive
+          ? '0 7px 18px rgba(43, 98, 145, 0.42)'
+          : '0 5px 12px rgba(45, 86, 122, 0.24)';
+      }
+      btn.style.color = isActive ? '#1F4363' : '#4A5C7A';
     } else {
       btn.style.background = isActive ? 'rgba(93, 144, 181, 0.22)' : 'transparent';
       btn.style.borderColor = isActive ? '#5D90B5' : 'transparent';

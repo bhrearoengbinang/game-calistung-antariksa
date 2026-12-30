@@ -255,12 +255,15 @@
       right: 0;
       bottom: 0;
       z-index: 40;
-      background: rgba(255, 254, 250, 0.96);
+      background: rgba(255, 254, 250, 0.98);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       border-top: 2px solid var(--border);
-      box-shadow: 0 -4px 16px rgba(35, 43, 56, 0.08);
-      padding: 6px 10px calc(6px + env(safe-area-inset-bottom, 0px));
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      box-shadow: 0 -6px 20px rgba(35, 43, 56, 0.10);
+      padding: 6px 10px calc(7px + env(safe-area-inset-bottom, 0px));
+      overflow: visible;
     }
     .bottom-taskbar-inner {
       max-width: 620px;
@@ -268,24 +271,61 @@
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       align-items: end;
-      gap: 5px;
+      gap: 4px;
+      overflow: visible;
+    }
+    .bottom-taskbar .nav-tab {
+      min-height: 50px;
+      padding: 5px 4px;
+      gap: 2px;
+      border-radius: 14px;
+      border: 1.5px solid transparent;
+      background: transparent;
+      box-shadow: none;
+    }
+    .bottom-taskbar .nav-tab:active {
+      transform: scale(0.95);
     }
     .bottom-taskbar .nav-tab-center {
-      min-height: 58px;
-      margin-top: -12px;
-      padding: 6px 6px 5px;
-      border-radius: 18px;
-      border: 2px solid #5D90B5;
-      background: linear-gradient(180deg, #FFFFFF 0%, #EAF3FA 100%);
-      box-shadow: 0 4px 12px rgba(45, 86, 122, 0.18);
+      position: relative;
+      min-height: 50px;
+      padding: 0 4px 5px;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      overflow: visible;
+      justify-content: flex-end;
+      gap: 3px;
     }
-    .bottom-taskbar .nav-tab-center .nav-tab-icon {
+    .nav-center-diamond {
+      width: 52px;
+      height: 52px;
+      margin-top: -28px;
+      margin-bottom: 4px;
+      border-radius: 17px;
+      transform: rotate(45deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #6FA8D2 0%, #467BA6 100%);
+      border: 3px solid #FFFEFA;
+      box-shadow: 0 6px 16px rgba(45, 86, 122, 0.30);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.18s ease;
+    }
+    .bottom-taskbar .nav-tab-center:active .nav-center-diamond {
+      transform: rotate(45deg) scale(0.93);
+    }
+    .nav-center-diamond img {
       width: 30px;
       height: 30px;
+      object-fit: contain;
+      transform: rotate(-45deg);
+      pointer-events: none;
     }
     .bottom-taskbar .nav-tab-center span {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
+      line-height: 1.1;
     }
     .bottom-taskbar .nav-tab {
       min-height: 50px;
@@ -1608,9 +1648,36 @@
               <button id="voice-mode-mp3" type="button" class="px-2 py-1 rounded-md font-bold">MP3 Bawaan</button>
             </div>
           </div>
-          <div class="rounded-xl border p-3 text-xs flex items-center justify-between" style="border-color: inherit;">
-            <span class="font-bold"><img src="./assets/ui/ui_timer.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Timer Bermain (10 Menit)</span>
-            <span id="parent-timer-status" class="font-bold tabular-nums opacity-80">10:00</span>
+          <div class="rounded-xl border p-3 text-xs space-y-2.5" style="border-color: inherit;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold"><img src="./assets/ui/ui_timer.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Jadwal Bermain Anak</span>
+              <span id="parent-timer-status" class="font-bold tabular-nums opacity-80">10:00</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="block space-y-1">
+                <span class="opacity-75 font-medium">Durasi Main (menit)</span>
+                <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent" style="border-color: inherit;" />
+              </label>
+              <label class="block space-y-1">
+                <span class="opacity-75 font-medium">Refresh Tiap (jam)</span>
+                <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent" style="border-color: inherit;" />
+              </label>
+            </div>
+            <div class="flex gap-1.5">
+              <button id="parent-save-schedule-btn" type="button" class="flex-1 py-1.5 rounded-lg border font-bold" style="background: rgba(93,144,181,0.20); border-color: #5D90B5;">Simpan Jadwal</button>
+              <button id="parent-refill-timer-btn" type="button" class="px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(126,168,134,0.22); border-color: #7EA886;">Isi Ulang Timer</button>
+            </div>
+            <p class="text-[10.5px] opacity-70 leading-snug">Isi <strong>0</strong> pada Refresh jika tidak ingin ada jeda. Jadwal tersimpan otomatis di akun Google ini.</p>
+          </div>
+          <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> PIN Mode Orang Tua (4 Digit)</span>
+              <span id="parent-pin-status" class="text-[11px] font-bold opacity-75">Belum diatur</span>
+            </div>
+            <div class="flex gap-1.5">
+              <input id="parent-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="PIN baru (4 angka)" class="flex-1 px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent tracking-widest" style="border-color: inherit;" />
+              <button id="parent-save-pin-btn" type="button" class="px-3 py-1.5 rounded-lg border font-bold" style="background: rgba(230,197,103,0.30); border-color: #C9A94E;">Simpan PIN</button>
+            </div>
           </div>
           <label class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer" style="border-color: inherit;">
             <span class="font-semibold">Mode Bebas (buka semua kuas, cat, stiker &amp; 8 gambar)</span>
@@ -1638,6 +1705,40 @@
           <p class="text-[11px] opacity-75 pt-1">
             <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> <strong>Pasang di HP/PC (Offline):</strong> Klik tombol <em>Pasang App</em> di Chrome/Edge, atau di Safari iPhone/iPad ketuk <em>Bagikan → Tambah ke Layar Utama</em>.
           </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- =========================================================
+         PARENT PIN GATE MODAL (4-DIGIT KEYPAD)
+         ========================================================= -->
+    <div id="parent-pin-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.76); backdrop-filter: blur(4px);">
+      <div id="parent-pin-card" class="rounded-2xl max-w-xs w-full p-5 text-center space-y-3.5 shadow-2xl border anim-pop" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
+        <div class="flex items-center justify-between">
+          <span class="text-sm font-extrabold">PIN Mode Orang Tua</span>
+          <button id="pin-modal-close" type="button" class="w-7 h-7 rounded-lg border flex items-center justify-center text-xs font-bold" style="border-color: inherit;">✕</button>
+        </div>
+        <p id="pin-modal-hint" class="text-xs opacity-75">Masukkan 4 digit PIN untuk membuka Pojok Orang Tua.</p>
+        <div id="pin-dots" class="flex items-center justify-center gap-3 py-1">
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
+          <span class="pin-dot w-3.5 h-3.5 rounded-full border-2 border-[#5D90B5]"></span>
+        </div>
+        <p id="pin-modal-error" class="text-xs font-bold min-h-[16px]" style="color: #C86455;"></p>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-pin="1" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">1</button>
+          <button type="button" data-pin="2" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">2</button>
+          <button type="button" data-pin="3" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">3</button>
+          <button type="button" data-pin="4" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">4</button>
+          <button type="button" data-pin="5" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">5</button>
+          <button type="button" data-pin="6" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">6</button>
+          <button type="button" data-pin="7" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">7</button>
+          <button type="button" data-pin="8" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">8</button>
+          <button type="button" data-pin="9" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">9</button>
+          <button type="button" id="pin-key-clear" class="game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-[var(--background)] text-xs font-bold">Ulang</button>
+          <button type="button" data-pin="0" class="pin-key game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-white text-base font-extrabold">0</button>
+          <button type="button" id="pin-key-back" class="game-btn py-2.5 rounded-xl border-2 border-[var(--border)] bg-[var(--background)] text-sm font-bold">⌫</button>
         </div>
       </div>
     </div>
@@ -1802,8 +1903,10 @@
         <img src="./assets/ui/misi_puzzle.png" alt="Main" class="nav-tab-icon" draggable="false" />
         <span>Main</span>
       </button>
-      <button data-tab="peta" type="button" class="nav-tab nav-tab-center flex flex-col items-center justify-center text-xs font-extrabold">
-        <img src="./assets/ui/misi_mars.png" alt="Misi" class="nav-tab-icon" draggable="false" />
+      <button data-tab="peta" type="button" class="nav-tab nav-tab-center flex flex-col items-center justify-end text-xs font-extrabold">
+        <span class="nav-center-diamond" id="nav-center-diamond">
+          <img src="./assets/ui/misi_mars.png" alt="Misi" draggable="false" />
+        </span>
         <span>Misi</span>
       </button>
       <button data-tab="garasi" type="button" class="nav-tab flex flex-col items-center justify-center text-[11px] font-bold">
