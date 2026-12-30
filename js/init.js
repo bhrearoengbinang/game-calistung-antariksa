@@ -23,7 +23,7 @@ if (btnVoiceMp3) btnVoiceMp3.addEventListener('click', () => { state.voiceMode =
 const parentModal = document.getElementById('parent-modal');
 const parentPinModal = document.getElementById('parent-pin-modal');
 let _pinBuffer = '';
-let _pinPendingFocusName = false;
+let _pinOnSuccess = null;
 
 function getTimerDurationSec() {
   const mins = Math.max(1, Math.min(120, Number(state.playDurationMin) || 10));
@@ -43,19 +43,23 @@ function updatePinDotsUI() {
   });
 }
 
-function requestParentModal(focusName = false) {
+function requestParentPin(onSuccess) {
   const savedPin = String(state.parentPin || '').trim();
   if (!/^\d{6}$/.test(savedPin)) {
     if (savedPin) { state.parentPin = ''; saveState(); }
-    openParentModal(focusName);
+    if (typeof onSuccess === 'function') onSuccess();
     return;
   }
   _pinBuffer = '';
-  _pinPendingFocusName = focusName;
+  _pinOnSuccess = onSuccess;
   updatePinDotsUI();
   const errEl = document.getElementById('pin-modal-error');
   if (errEl) errEl.textContent = '';
   if (parentPinModal) parentPinModal.classList.remove('hidden');
+}
+
+function requestParentModal(focusName = false) {
+  requestParentPin(() => openParentModal(focusName));
 }
 
 function openParentModal(focusName = false) {
@@ -98,7 +102,9 @@ if (parentPinModal) {
       if (_pinBuffer === String(state.parentPin)) {
         sfx.success();
         closePin();
-        openParentModal(_pinPendingFocusName);
+        const cb = _pinOnSuccess;
+        _pinOnSuccess = null;
+        if (typeof cb === 'function') cb();
       } else {
         sfx.softNo();
         const errEl = document.getElementById('pin-modal-error');
@@ -531,7 +537,7 @@ if (breakMoonEl) {
     if (_moonTaps >= 10) {
       _moonTaps = 0;
       clearTimeout(_moonTapReset);
-      showSecretParentPanel();
+      requestParentPin(() => showSecretParentPanel());
     }
   });
 }

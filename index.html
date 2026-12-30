@@ -1501,14 +1501,7 @@
           <button data-mini="jembatan" type="button" class="mini-tab-btn game-btn rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"><img src="./assets/ui/ui_bridge.png" alt="" class="w-5 h-5 object-contain shrink-0" draggable="false" /><span>Jembatan Bintang</span></button>
           <button data-mini="timbang" type="button" class="mini-tab-btn game-btn rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"><img src="./assets/ui/ui_scale.png" alt="" class="w-5 h-5 object-contain shrink-0" draggable="false" /><span>Timbang Kargo</span></button>
           <button data-mini="puzzle" type="button" class="mini-tab-btn game-btn rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"><img src="./assets/ui/ui_puzzle.png" alt="" class="w-5 h-5 object-contain shrink-0" draggable="false" /><span>Puzzle Gambar</span></button>
-          <button data-mini="bentuk" type="button" class="mini-tab-btn game-btn rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" class="shrink-0" aria-hidden="true" style="pointer-events:none">
-              <polygon points="12,2.5 17.5,11 6.5,11" fill="#D96B5C" stroke="#232B38" stroke-width="1.8" stroke-linejoin="round"/>
-              <rect x="3" y="13" width="8" height="8" rx="1.6" fill="#F4E3B2" stroke="#232B38" stroke-width="1.8"/>
-              <circle cx="17" cy="17" r="4.2" fill="#6BA3C9" stroke="#232B38" stroke-width="1.8"/>
-            </svg>
-            <span>Susun Bentuk</span>
-          </button>
+          <button data-mini="bentuk" type="button" class="mini-tab-btn game-btn rounded-xl border-2 border-[var(--border)] text-xs sm:text-sm font-bold inline-flex items-center gap-1.5"><img src="./assets/ui/ui_bentuk.png" alt="" class="w-5 h-5 object-contain shrink-0" draggable="false" /><span>Susun Bentuk</span></button>
         </div>
       </div>
 
@@ -1712,7 +1705,7 @@
     <!-- =========================================================
          PARENT PIN GATE MODAL (6-DIGIT COMPACT + KEYBOARD SUPPORT)
          ========================================================= -->
-    <div id="parent-pin-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.76); backdrop-filter: blur(4px);">
+    <div id="parent-pin-modal" class="hidden fixed inset-0 z-[75] flex items-center justify-center p-4" style="z-index: 80; background: rgba(18, 24, 36, 0.76); backdrop-filter: blur(4px);">
       <div id="parent-pin-card" class="rounded-2xl p-5 text-center space-y-3 shadow-2xl border anim-pop" style="width: 100%; max-width: 310px; margin: 0 auto; background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
         <div class="flex items-center justify-between">
           <span class="text-sm font-extrabold">PIN Mode Orang Tua</span>

@@ -112,7 +112,11 @@ function spawnMeteorWave(shouldSpeak = false) {
     const partSet = new Set(meteorTargetParts);
     const others = shuffle(BASIC_SYLS.filter(s => !partSet.has(s))).slice(0, 2);
     options = shuffle([...meteorTargetParts, ...others]);
-    const wIcon = word.id && typeof stickerImgCache !== 'undefined' && stickerImgCache[word.id] ? stickerIcon(word.id, 34) : uiIcon('abc', 32);
+    const _ic = word.icon || '';
+    let wIcon = uiIcon('abc', 32);
+    if (_ic.startsWith('v:') && typeof vocabIcon === 'function') wIcon = vocabIcon(_ic.slice(2), 36);
+    else if (_ic.startsWith('s:') && typeof stickerIcon === 'function') wIcon = stickerIcon(_ic.slice(2), 36);
+    else if (_ic.startsWith('u:') && typeof uiIcon === 'function') wIcon = uiIcon(_ic.slice(2), 34);
     document.getElementById('meteor-target-icon').innerHTML = wIcon;
     updateMeteorWordBanner();
     meteorPromptSpoken = word.spoken;
