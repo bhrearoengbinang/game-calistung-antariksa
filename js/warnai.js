@@ -406,7 +406,7 @@ function renderSheet(key) {
         const px = Math.floor(((e.clientX - rect.left) / rect.width) * FILL_W);
         const py = Math.floor(((e.clientY - rect.top) / rect.height) * FILL_H);
         if (barrier[py * FILL_W + px]) return;
-        if (!consumePaintTank(6)) return;
+        if (!consumePaintTank(5.1)) return;
         const ok = _floodFillCanvas(fCanvas, barrier, px, py, selectedPaintColor);
         if (ok) {
           _sheetFillCanvasData[key] = fCtx.getImageData(0, 0, FILL_W, FILL_H);
@@ -425,7 +425,7 @@ function renderSheet(key) {
       if (fills[rid]) el.setAttribute('fill', fills[rid]);
       el.addEventListener('click', () => {
         if (bacaTool !== 'fill') return;
-        if (!consumePaintTank(6)) return;
+        if (!consumePaintTank(5.1)) return;
         el.setAttribute('fill', selectedPaintColor);
         fills[rid] = selectedPaintColor;
         sfx.paint(); updateColoredCount();
@@ -555,7 +555,7 @@ bacaCanvas.addEventListener('pointermove', e => {
         return;
       }
       // Kurangi cat secara realtime sebanding dengan panjang geseran kuas
-      state.paintTank = Math.max(0, cur - dist * 12.5);
+      state.paintTank = Math.max(0, cur - dist * 10.625);
       renderPaintTankUI();
     }
   }
@@ -725,11 +725,11 @@ function loadWriteSyllableMission(shouldSpeak = false) {
   if (readMode === 'word') {
     const w = pickNextWriteWord();
     const parts = w.parts.map(applyReadCase);
-    currentReadMission = { emoji: w.emoji, parts, letters: parts.join('').split(''), spoken: w.spoken, sylKey: null };
+    currentReadMission = { icon: w.icon, parts, letters: parts.join('').split(''), spoken: w.spoken, sylKey: null };
     document.getElementById('read-instruction').textContent = 'Ayo tulis 2 suku kata ini:';
   } else {
     const syl = applyReadCase(BASIC_SYLS[Math.floor(Math.random() * BASIC_SYLS.length)]);
-    currentReadMission = { emoji: '🌟', parts: [syl], letters: syl.split(''), spoken: syl.toLowerCase(), sylKey: syl.toLowerCase() };
+    currentReadMission = { icon: 'u:star', parts: [syl], letters: syl.split(''), spoken: syl.toLowerCase(), sylKey: syl.toLowerCase() };
     document.getElementById('read-instruction').textContent = 'Ayo tulis suku kata ini:';
   }
   const _re = document.getElementById('read-emoji');

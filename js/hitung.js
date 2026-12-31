@@ -977,6 +977,7 @@ function renderMathChoices() {
   });
 }
 function handleMathAnswer(num, btn) {
+  if (typeof stopActiveAudio === 'function') stopActiveAudio();
   if (mathSolved) return;
   if (typeof stopNumAudio === 'function') stopNumAudio();
   if ('speechSynthesis' in window) window.speechSynthesis.cancel();

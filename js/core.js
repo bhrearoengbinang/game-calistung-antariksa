@@ -81,10 +81,10 @@ const COLOR_COST = 15;
 const STICKER_COST = 15;
 
 const BRUSH_SKILLS = [
-  { id: 'watercolor', icon: '🖌️', name: 'Cat Air',       cost: 0,  desc: 'Cat air lembut klasik' },
-  { id: 'glitter',    icon: '✨', name: 'Glitter',       cost: 25, desc: 'Menabur kilau bintang!' },
-  { id: 'rainbow',    icon: '🌈', name: 'Pelangi',       cost: 45, desc: 'Warna berganti pelangi!' },
-  { id: 'glow',       icon: '💫', name: 'Cahaya Nebula', cost: 70, desc: 'Goresan cahaya ajaib!' }
+  { id: 'watercolor', icon: 'u:misi_warnai', name: 'Cat Air',       cost: 0,  desc: 'Cat air lembut klasik' },
+  { id: 'glitter',    icon: 'u:sparkle', name: 'Glitter',       cost: 25, desc: 'Menabur kilau bintang!' },
+  { id: 'rainbow',    icon: 's:rainbow', name: 'Pelangi',       cost: 45, desc: 'Warna berganti pelangi!' },
+  { id: 'glow',       icon: 's:nebula', name: 'Cahaya Nebula', cost: 70, desc: 'Goresan cahaya ajaib!' }
 ];
 
 const PET_SPECIES = [
