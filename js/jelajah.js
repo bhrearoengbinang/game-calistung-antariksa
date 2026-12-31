@@ -28,7 +28,7 @@ const JELAJAH_CONSONANTS = [
 ];
 
 function discIMG(stickerId, alt = '') {
-  return `<img src="./assets/stickers/${stickerId}.png" alt="${alt}" width="36" height="36" style="width:36px;height:36px;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(35,43,56,0.18))" draggable="false" />`;
+  return `<img src="./assets/stickers/${stickerId}.png" alt="${alt}" width="36" height="36" style="max-width:36px;max-height:36px;width:auto;height:auto;object-fit:contain;display:block;pointer-events:none;filter:drop-shadow(0 2px 4px rgba(35,43,56,0.18))" draggable="false" />`;
 }
 
 // 5 penemuan unik per planet: langkah 1-4 objek planet, langkah 5 = STIKER RAHASIA GALAKSI!
@@ -376,12 +376,8 @@ function advanceJelajahItem() {
   if (jelajahItemIdx >= jelajahCard.items.length) {
     completeJelajahStep();
   } else {
-    const nextItem = jelajahCard.items[jelajahItemIdx];
-    if (fb) fb.textContent = `Bagus! Lanjut baca: "${nextItem.text}"`;
+    if (fb) fb.textContent = `Bagus! Lanjut baca: "${jelajahCard.items[jelajahItemIdx].text}"`;
     renderJelajahUI();
-    if (jelajahListening && jelajahRec) {
-      try { jelajahRec.stop(); } catch (_) {}
-    }
   }
 }
 
@@ -483,168 +479,49 @@ function expandIndonesianLetters(raw) {
   return out.join('');
 }
 
-function phoneticTokensId(str) {
-  const cleaned = String(str || '')
-    .toLowerCase()
-    .replace(/[^a-z0-9\s-]/g, ' ')
-    .replace(/-/g, ' ')
-    .trim();
-  if (!cleaned) return [];
-  return cleaned.split(/\s+/).filter(Boolean).map(tok => {
-    let t = tok;
-    // Common STT artifacts for Indonesian syllables (e.g. "jej" -> "je", "bih" -> "bi", "bee" -> "bi")
-    t = t.replace(/([bcdfghjklmnpqrstvwxyz])\1+$/g, '$1');
-    t = t.replace(/^(bee|be)$/g, 'bi');
-    t = t.replace(/^(bay|ba)$/g, 'be');
-    t = t.replace(/([aiueo])[hk]$/g, '$1');
-    // Collapse double vowels/consonants gently for short spoken fragments
-    t = t.replace(/([aiueo])\1+/g, '$1');
-    return t;
-  });
-}
-
-function sylKeyId(syl) {
-  const t = phoneticTokensId(syl).join('');
-  // Map near-homophone initial consonant clusters for kids' speech
-  const m = t.match(/^([bcdfghjklmnpqrstvwxyz]+)?([aiueo])([bcdfghjklmnpqrstvwxyz]*)$/);
-  if (!m) return t;
-  let cons = (m[1] || '').replace(/z/g, 'j').replace(/v/g, 'f').replace(/q/g, 'k');
-  const vow = m[2];
-  let tail = (m[3] || '').replace(/[hk]$/g, '');
-  return cons + vow + tail;
-}
-
 function matchSpokenToTarget(transcript, target) {
-  const rawTranscript = String(transcript || '').toLowerCase().trim();
-  const rawTarget = String(target || '').toLowerCase().trim();
-  if (!rawTranscript || !rawTarget) return false;
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
+  const saidRaw = norm(transcript);
+  const saidExp = expandIndonesianLetters(transcript);
+  const want = norm(target);
+  const wantExp = expandIndonesianLetters(target);
+  if (!saidRaw || !want) return false;
 
-  const normAlpha = s => String(s || '').toLowerCase().replace(/[^a-z]/g, '');
-  const saidCompact = normAlpha(rawTranscript);
-  const wantCompact = normAlpha(rawTarget);
-  if (!saidCompact || !wantCompact) return false;
+  // Direct match (raw or expanded Indonesian letter names: "PP." -> "pepe" == "pepe")
+  if (saidRaw.includes(want) || saidExp.includes(want) || saidExp.includes(wantExp)) return true;
 
-  // 1. Direct or substring match
-  if (saidCompact.includes(wantCompact) || wantCompact.includes(saidCompact)) return true;
+  // Compare simplified phonetic form (remove trailing soft 'h' or 'k' added by STT, e.g. "peh" -> "pe")
+  const soften = s => s.replace(/([aiueo])[hk](?=[bcdfghjklmnpqrstvwxyz]|$)/g, '$1');
+  if (soften(saidRaw).includes(want) || soften(saidExp).includes(want)) return true;
 
-  // 2. Expanded Indonesian letter names (e.g. "je" / "j")
-  const saidExp = normAlpha(expandIndonesianLetters(rawTranscript));
-  const wantExp = normAlpha(expandIndonesianLetters(rawTarget));
-  if (saidExp.includes(wantExp) || wantExp.includes(saidExp)) return true;
-
-  // 3. Token & phonetic syllable match (handles "jej" -> "je", "je je" -> "jeje", partial/echoed syllables)
-  const saidToks = phoneticTokensId(rawTranscript);
-  const wantToks = phoneticTokensId(rawTarget);
-  const saidJoined = saidToks.join('');
-  const wantJoined = wantToks.join('');
-  if (saidJoined.includes(wantJoined) || wantJoined.includes(saidJoined)) return true;
-
-  const saidKeys = saidToks.map(sylKeyId).join('');
-  const wantKeys = wantToks.map(sylKeyId).join('');
-  if (saidKeys && wantKeys && (saidKeys.includes(wantKeys) || wantKeys.includes(saidKeys))) return true;
-
-  // 4. Repeated syllable check (e.g. target "je je" / "jeje" heard as "jej" or "je" or "j")
-  if (wantCompact.length >= 2) {
-    const baseSyl = wantToks[0] || wantCompact.slice(0, 2);
-    const baseKey = sylKeyId(baseSyl);
-    if (saidToks.some(tok => {
-      const tk = sylKeyId(tok);
-      return tok.startsWith(baseSyl[0]) && (tk.startsWith(baseKey.slice(0, 2)) || baseKey.startsWith(tk));
-    })) {
-      return true;
-    }
+  // For repeated syllables like "pe pe" / "be be" where STT transcribes a single letter "p" or "pe"
+  const rawTokens = String(transcript || '').toLowerCase().replace(/[^a-z\s]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (want.length === 4 && want.slice(0, 2) === want.slice(2, 4)) {
+    const syl = want.slice(0, 2);
+    const sylSoft = soften(saidExp);
+    if (sylSoft === syl + syl || saidRaw === syl[0] + syl[0]) return true;
   }
 
+  // Soft 2-letter syllable match (e.g., "ma" heard as "mah"/"mak"/"mak", or "pe" as "p")
+  if (want.length === 2) {
+    if (saidExp === want || saidRaw === want + 'h') return true;
+    if (rawTokens.some(p => p.startsWith(want) || expandIndonesianLetters(p) === want)) return true;
+  }
+
+  // Handle "p e" spelled out for "pe"
+  if (want.length === 2 && saidRaw === want) return true;
   return false;
 }
 
-let _jelajahRestartTimer = null;
-
 function stopJelajahMic() {
   jelajahListening = false;
-  if (_jelajahRestartTimer) {
-    clearTimeout(_jelajahRestartTimer);
-    _jelajahRestartTimer = null;
-  }
-  if (jelajahRec) {
-    try { jelajahRec.abort(); } catch (_) {}
-    jelajahRec = null;
-  }
-  renderJelajahUI();
+  jelajahRec = null;
 }
 
 function startJelajahMic() {
-  if (jelajahListening) { stopJelajahMic(); return; }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   const fb = document.getElementById('jelajah-feedback');
-  if (!SR) {
-    if (fb) fb.textContent = 'Mikrofon tidak didukung di browser ini — gunakan tombol "Terbaca" ya!';
-    sfx.softNo();
-    return;
-  }
-  if (typeof stopActiveAudio === 'function') {
-    try { stopActiveAudio(); } catch (_) {}
-  }
-  if (_jelajahRestartTimer) {
-    clearTimeout(_jelajahRestartTimer);
-    _jelajahRestartTimer = null;
-  }
-  if (jelajahRec) {
-    try { jelajahRec.abort(); } catch (_) {}
-    jelajahRec = null;
-  }
-  jelajahListening = true;
-  if (fb) fb.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('mic', 14)}<span>Mendengarkan... baca kotak kuning ya!</span></span>`;
-  renderJelajahUI();
-  let restartCount = 0;
-  try {
-    const bindAndStart = () => {
-      if (!jelajahListening || activeTab !== 'jelajah') return;
-      const rec = new SR();
-      rec.lang = 'id-ID';
-      rec.interimResults = false;
-      rec.maxAlternatives = 5;
-      jelajahRec = rec;
-      rec.onresult = ev => {
-        restartCount = 0;
-        const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
-        if (!target) return;
-        const lastRes = ev.results[ev.results.length - 1];
-        const alts = Array.from(lastRes).map(r => r.transcript);
-        const matched = alts.some(t => matchSpokenToTarget(t, target.spoken) || matchSpokenToTarget(t, target.text));
-        if (matched) {
-          advanceJelajahItem();
-        } else {
-          if (fb) fb.textContent = `Terdengar "${alts[0]}". Terus baca: "${target.text}"`;
-        }
-      };
-      rec.onerror = e => {
-        const err = e && e.error;
-        if (err === 'no-speech' || err === 'aborted') return;
-        if (err === 'not-allowed' || err === 'service-not-allowed') {
-          if (fb) fb.textContent = 'Izin mikrofon diblokir — izinkan mic atau ketuk "Terbaca".';
-        } else {
-          if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
-        }
-        stopJelajahMic();
-      };
-      rec.onend = () => {
-        jelajahRec = null;
-        restartCount += 1;
-        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length && restartCount <= 8) {
-          _jelajahRestartTimer = setTimeout(bindAndStart, 350);
-        } else {
-          jelajahListening = false;
-          renderJelajahUI();
-        }
-      };
-      rec.start();
-    };
-    bindAndStart();
-  } catch (err) {
-    if (fb) fb.textContent = 'Mikrofon gagal dimulai — cek izin mic atau ketuk "Terbaca".';
-    stopJelajahMic();
-  }
+  if (fb) fb.textContent = 'Mode baca suara dinonaktifkan. Orang tua cukup menyimak bacaan anak lalu ketuk "Terbaca".';
+  if (typeof sfx !== 'undefined' && sfx.pop) sfx.pop();
 }
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -660,10 +537,4 @@ document.addEventListener('DOMContentLoaded', () => {
   if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); generateJelajahCard(); renderJelajahUI(); });
   if (bDasar) bDasar.addEventListener('click', () => { sfx.pop(); jelajahLevel = 'dasar'; generateJelajahCard(); renderJelajahUI(); });
   if (bLanjut) bLanjut.addEventListener('click', () => { sfx.pop(); jelajahLevel = 'lanjut'; generateJelajahCard(); renderJelajahUI(); });
-});
-
-document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'hidden' && jelajahListening) {
-    stopJelajahMic();
-  }
 });

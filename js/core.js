@@ -970,7 +970,7 @@ const PLANET_REWARD_ICONS = [
   uiIcon('crown', 15)
 ];
 
-function makeIconPips(filled, total, onIcon, offIcon = '<span style="display:inline-block;width:11px;height:11px;border-radius:999px;border:1.8px solid rgba(51,59,72,0.28);background:rgba(255,255,255,0.55);vertical-align:middle;"></span>') {
+function makeIconPips(filled, total, onIcon, offIcon = '<span style="display:inline-block;max-width:11px;max-height:11px;width:auto;height:auto;border-radius:999px;border:1.8px solid rgba(51,59,72,0.28);background:rgba(255,255,255,0.55);vertical-align:middle;"></span>') {
   let out = [];
   for (let i = 0; i < total; i++) {
     out.push(i < filled ? `<span style="display:inline-flex;align-items:center;justify-content:center;">${onIcon}</span>` : offIcon);

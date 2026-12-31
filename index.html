@@ -704,6 +704,10 @@
       font-weight: 700;
       color: var(--foreground);
     }
+  
+    img { max-width: 100%; height: auto; object-fit: contain; }
+    .nav-center-diamond img { width: auto !important; height: auto !important; max-width: 30px !important; max-height: 30px !important; object-fit: contain !important; }
+
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
@@ -730,7 +734,7 @@
 
         <div class="flex items-center gap-1 shrink-0">
           <button id="btn-install-pwa" type="button" class="game-btn hidden hdr-icon-btn" style="background: rgba(111, 163, 199, 0.22);" title="Pasang App">
-            <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" style="width:14px;height:14px;object-fit:contain;" draggable="false" /><span class="hidden sm:inline">Pasang</span>
+            <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span class="hidden sm:inline">Pasang</span>
           </button>
           <button id="btn-voice-toggle" type="button" class="game-btn hdr-icon-btn" title="Suara">
             <img id="voice-icon-img" src="./assets/ui/ui_speaker.png" alt="suara" class="w-4 h-4 object-contain shrink-0" draggable="false" />
@@ -785,7 +789,7 @@
       <!-- Slim Planet Mission Context Strip -->
       <div class="flex items-center justify-between gap-2 px-1">
         <div class="flex items-center gap-1.5 min-w-0">
-          <img src="./assets/stickers/planet.png" alt="" width="18" height="18" class="shrink-0 object-contain" style="width:18px;height:18px;" draggable="false" />
+          <img src="./assets/stickers/planet.png" alt="" width="18" height="18" class="shrink-0 object-contain" style="max-width:18px;max-height:18px;width:auto;height:auto;" draggable="false" />
           <span id="quest-board-title" class="text-xs sm:text-sm font-extrabold truncate">Planet 1: Hutan</span>
           <span id="quest-board-sub" class="text-[11px] text-[var(--muted-foreground)] font-semibold truncate">→ Danau</span>
         </div>
@@ -892,9 +896,9 @@
 
       <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2" style="padding-bottom:8px;border-bottom:1px solid var(--border);align-items:center;">
-          <h2 id="jelajah-title" class="text-sm sm:text-base font-extrabold" style="display:inline-flex;align-items:center;gap:6px;line-height:1.15;margin:0;"><img src="./assets/ui/ui_jelajah.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:18px;height:18px;object-fit:contain;" draggable="false" /> Jelajah Hutan</h2>
+          <h2 id="jelajah-title" class="text-sm sm:text-base font-extrabold" style="display:inline-flex;align-items:center;gap:6px;line-height:1.15;margin:0;"><img src="./assets/ui/ui_jelajah.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:18px;max-height:18px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Jelajah Hutan</h2>
           <div class="flex items-center gap-2" style="display:inline-flex;align-items:center;gap:8px;">
-            <span id="jelajah-steps-label" class="text-xs font-bold px-2 py-0.5 rounded-lg border border-[var(--border)] tabular-nums" style="background: rgba(230,197,103,0.22);display:inline-flex;align-items:center;gap:4px;line-height:1;"><img src="./assets/ui/ui_footprint.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> 0 / 5</span>
+            <span id="jelajah-steps-label" class="text-xs font-bold px-2 py-0.5 rounded-lg border border-[var(--border)] tabular-nums" style="background: rgba(230,197,103,0.22);display:inline-flex;align-items:center;gap:4px;line-height:1;"><img src="./assets/ui/ui_footprint.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> 0 / 5</span>
             <div class="w-24 h-2.5 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
               <div id="jelajah-steps-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background: #5B8C68;"></div>
             </div>
@@ -907,7 +911,7 @@
             <div class="relative w-full aspect-[4/3] rounded-2xl border-2 border-[var(--border)] overflow-hidden">
               <canvas id="jelajah-canvas" class="w-full h-full block"></canvas>
             </div>
-            <p id="jelajah-feedback" class="text-xs font-bold text-center min-h-[20px] text-[var(--muted-foreground)]">Ketuk <img src="./assets/ui/ui_mic.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> Baca, lalu ucapkan kotak kuning!</p>
+            <p id="jelajah-feedback" class="text-xs font-bold text-center min-h-[20px] text-[var(--muted-foreground)]">Pendampingan orang tua: dengarkan bacaan anak, lalu ketuk <strong>Terbaca</strong> jika sudah benar.</p>
           </div>
 
           <!-- Right: Compact Reading Card (NO auto-read!) -->
@@ -929,8 +933,8 @@
             </div>
 
             <div class="flex items-center gap-2">
-              <button id="jelajah-mic-btn" type="button" class="game-btn flex-1 py-2 px-3.5 rounded-xl border-2 text-sm font-bold text-white" style="background: #5D90B5; border-color: #467396;"><img src="./assets/ui/ui_mic.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Baca</button>
-              <button id="jelajah-manual-ok" type="button" class="game-btn py-2 px-3 rounded-xl border-2 border-[var(--border)] text-xs font-bold shrink-0" style="background: rgba(126,168,134,0.24);"><img src="./assets/ui/ui_check.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Terbaca</button>
+              
+              <button id="jelajah-manual-ok" type="button" class="game-btn py-2 px-3 rounded-xl border-2 border-[var(--border)] text-xs font-bold shrink-0" style="background: rgba(126,168,134,0.24);"><img src="./assets/ui/ui_check.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Terbaca</button>
             </div>
           </div>
         </div>
@@ -938,7 +942,7 @@
         <!-- Compact Inline 5-Step Discovery Strip -->
         <div style="padding-top:8px;border-top:1px dashed var(--border);" class="space-y-1.5">
           <div class="flex items-center justify-between gap-1.5">
-            <span class="text-xs font-extrabold inline-flex items-center gap-1"><img src="./assets/ui/ui_book.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Penemuan (5 Langkah)</span>
+            <span class="text-xs font-extrabold inline-flex items-center gap-1"><img src="./assets/ui/ui_book.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Penemuan (5 Langkah)</span>
             <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#C9A94E] bg-[#FFF8E1] text-[#8C6214]">5/5 = Stiker Rahasia!</span>
           </div>
           <div id="jelajah-album-grid" class="jelajah-album-grid"></div>
@@ -955,8 +959,8 @@
         <div class="lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-2.5">
           <div class="space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
-              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Kertas Mewarnai (8 Gambar)</span>
-              <span id="sheet-unlock-status" class="text-[var(--muted-foreground)] font-semibold">Selesaikan 4 gambar awal untuk buka 4 gambar baru! <img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /></span>
+              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Kertas Mewarnai (8 Gambar)</span>
+              <span id="sheet-unlock-status" class="text-[var(--muted-foreground)] font-semibold">Selesaikan 4 gambar awal untuk buka 4 gambar baru! <img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /></span>
             </div>
             <div id="sheet-selector-grid" class="grid grid-cols-4 gap-1.5"></div>
           </div>
@@ -964,7 +968,7 @@
           <!-- Unlockable Magic Brush Skills Strip -->
           <div class="space-y-1 pt-1 border-t border-[var(--border)]">
             <div class="flex items-center justify-between text-[11px]">
-              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Skill Kuas Ajaib (Buka dengan <img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Bintang / Planet!)</span>
+              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Skill Kuas Ajaib (Buka dengan <img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Bintang / Planet!)</span>
               <span id="skill-unlock-hint" class="text-[var(--muted-foreground)]">Ketuk kuas untuk memakai</span>
             </div>
             <div id="magic-skill-bar" class="grid grid-cols-4 gap-1.5"></div>
@@ -973,9 +977,9 @@
           <!-- Coloring Tools + Brush Size Slider -->
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--border)]">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button id="baca-mode-brush" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Kuas</button>
-              <button id="baca-mode-fill" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_galaksi.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Isi</button>
-              <button id="baca-mode-eraser" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Hapus</button>
+              <button id="baca-mode-brush" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Kuas</button>
+              <button id="baca-mode-fill" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_galaksi.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Isi</button>
+              <button id="baca-mode-eraser" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Hapus</button>
               <button id="baca-clear-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">↺ Ulang</button>
             </div>
             <label id="baca-brush-options" class="flex items-center gap-2 text-xs shrink-0">
@@ -990,7 +994,7 @@
           <!-- Tangki Cat (habis saat mewarnai, isi ulang dengan 3 kata menulis) -->
           <div class="rounded-xl border border-[var(--border)] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-xs" style="background: rgba(111, 163, 199, 0.08);">
             <div class="flex items-center gap-2 font-bold">
-              <span class="inline-flex items-center gap-1"><img src="./assets/ui/ui_flame.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Tangki Cat</span>
+              <span class="inline-flex items-center gap-1"><img src="./assets/ui/ui_flame.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Tangki Cat</span>
               <span id="paint-tank-text" class="tabular-nums">100%</span>
             </div>
             <div class="flex-1 min-w-[120px] h-3 rounded-full border border-[var(--border)] overflow-hidden bg-[var(--background)]">
@@ -1009,7 +1013,7 @@
           <!-- Magic Paint Palette -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between text-xs">
-              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Kotak Cat Air <span class="font-normal text-[var(--muted-foreground)]">(tulis suku kata untuk buka warna baru)</span></span>
+              <span class="font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Kotak Cat Air <span class="font-normal text-[var(--muted-foreground)]">(tulis suku kata untuk buka warna baru)</span></span>
               <span id="baca-colored-count" class="text-[var(--muted-foreground)] font-semibold tabular-nums">Siap diwarnai</span>
             </div>
             <div id="paint-palette" class="grid grid-cols-5 sm:grid-cols-10 gap-2"></div>
@@ -1017,10 +1021,10 @@
 
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-[var(--border)]">
             <button id="baca-finish-sheet-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold border border-[var(--border)] transition" style="background: rgba(230, 197, 103, 0.28);">
-              <img src="./assets/ui/ui_check.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Selesai Warnai Gambar Ini!
+              <img src="./assets/ui/ui_check.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Selesai Warnai Gambar Ini!
             </button>
             <button id="baca-save-art" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border border-[var(--border)] hover:opacity-90 transition" style="background: rgba(126, 168, 134, 0.22);">
-              <img src="./assets/ui/ui_clipboard.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Simpan Gambar (.png)
+              <img src="./assets/ui/ui_clipboard.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Simpan Gambar (.png)
             </button>
           </div>
         </div>
@@ -1030,7 +1034,7 @@
           <div class="flex-1 flex flex-col gap-2.5">
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">
-                <img src="./assets/ui/ui_abc.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:18px;height:18px;object-fit:contain;" draggable="false" /><span>Tulis Suku Kata Buka Cat</span>
+                <img src="./assets/ui/ui_abc.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:18px;max-height:18px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span>Tulis Suku Kata Buka Cat</span>
               </h2>
               <div class="flex items-center gap-1.5 flex-wrap">
                 <div class="flex rounded-xl border border-[var(--border)] p-0.5 text-xs">
@@ -1049,12 +1053,12 @@
                 <span id="baca-reward-swatch" class="w-5 h-5 rounded-full border border-[var(--border)] shrink-0"></span>
                 <span id="baca-reward-text" class="font-semibold">Tulis suku kata untuk membuka cat baru!</span>
               </div>
-              <span class="font-bold text-[var(--muted-foreground)] whitespace-nowrap shrink-0" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;padding:4px 8px;border-radius:10px;background:rgba(242,201,76,0.14);border:1px solid rgba(201,169,78,0.38);">+1 <img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> +2 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
+              <span class="font-bold text-[var(--muted-foreground)] whitespace-nowrap shrink-0" style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;padding:4px 8px;border-radius:10px;background:rgba(242,201,76,0.14);border:1px solid rgba(201,169,78,0.38);">+1 <img src="./assets/ui/ui_star.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> +2 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
             </div>
 
             <!-- START OVERLAY (Must press Mulai before object & writing appear!) -->
             <div id="baca-start-overlay" class="flex-1 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center gap-4 text-center" style="background: rgba(111, 163, 199, 0.08); padding: 36px 24px; min-height: 260px;">
-              <div class="flex items-center justify-center gap-2 anim-float"><img src="./assets/ui/ui_abc.png" alt="" width="52" height="52" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:52px;height:52px;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_sparkle.png" alt="" width="44" height="44" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:44px;height:44px;object-fit:contain;" draggable="false" /></div>
+              <div class="flex items-center justify-center gap-2 anim-float"><img src="./assets/ui/ui_abc.png" alt="" width="52" height="52" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:52px;max-height:52px;width:auto;height:auto;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_sparkle.png" alt="" width="44" height="44" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:44px;max-height:44px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
               <div class="text-lg font-extrabold">Tulis Suku Kata</div>
               <button id="baca-start-btn" type="button" class="game-btn rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567; padding: 12px 32px;">
                 MULAI!
@@ -1069,15 +1073,15 @@
                   <div id="read-instruction" class="text-xs text-[var(--muted-foreground)] font-medium">Ayo tulis 2 suku kata ini:</div>
                   <div id="read-word-preview" class="text-lg font-extrabold tracking-widest">KU — DA</div>
                 </div>
-                <button id="read-speak-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold hover:opacity-85 transition" title="Dengarkan"><img src="./assets/ui/ui_speaker.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /></button>
+                <button id="read-speak-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold hover:opacity-85 transition" title="Dengarkan"><img src="./assets/ui/ui_speaker.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:16px;max-height:16px;width:auto;height:auto;object-fit:contain;" draggable="false" /></button>
               </div>
               <div id="read-letter-slots" class="flex flex-wrap items-center justify-center gap-1.5"></div>
             </div>
 
             <div class="flex items-center justify-between gap-2 text-xs">
               <div class="flex rounded-xl border border-[var(--border)] p-0.5">
-                <button id="baca-write-hand" type="button" class="px-2.5 py-1 rounded-lg font-bold" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_abc.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Tulis Tangan</button>
-                <button id="baca-write-type" type="button" class="px-2.5 py-1 rounded-lg font-bold" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Ketik Huruf</button>
+                <button id="baca-write-hand" type="button" class="px-2.5 py-1 rounded-lg font-bold" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_abc.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Tulis Tangan</button>
+                <button id="baca-write-type" type="button" class="px-2.5 py-1 rounded-lg font-bold" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Ketik Huruf</button>
               </div>
               <label id="baca-guide-toggle-wrap" class="flex items-center gap-1.5 cursor-pointer select-none">
                 <input id="baca-show-guide" type="checkbox" checked class="w-3.5 h-3.5 accent-[var(--primary)]" />
@@ -1089,7 +1093,7 @@
               <div class="flex items-center justify-between text-xs">
                 <span id="baca-trace-hint" class="font-semibold text-[var(--muted-foreground)]">Tulis huruf K (garis 1 dari 3)</span>
                 <div class="flex gap-1.5">
-                  <button id="baca-trace-demo" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] font-bold" style="background: rgba(230, 197, 103, 0.2);"><img src="./assets/ui/ui_sparkle.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> Contoh</button>
+                  <button id="baca-trace-demo" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] font-bold" style="background: rgba(230, 197, 103, 0.2);"><img src="./assets/ui/ui_sparkle.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Contoh</button>
                   <button id="baca-trace-clear" type="button" class="px-2 py-0.5 rounded-lg border border-[var(--border)] text-[var(--muted-foreground)] font-medium">↺ Hapus</button>
                 </div>
               </div>
@@ -1151,14 +1155,14 @@
             <!-- START OVERLAY (Must press Mulai before meteors drop!) -->
             <div id="meteor-start-overlay" class="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(24, 32, 48, 0.78); color: #F7F3EA;">
               <div class="flex items-center justify-center gap-2 anim-float">
-                <img src="./assets/stickers/rocket.png" alt="" style="width:54px;height:54px;object-fit:contain;" draggable="false" />
-                <img src="./assets/ui/ui_comet.png" alt="" style="width:46px;height:46px;object-fit:contain;" draggable="false" />
+                <img src="./assets/stickers/rocket.png" alt="" style="max-width:54px;max-height:54px;width:auto;height:auto;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_comet.png" alt="" style="max-width:46px;max-height:46px;width:auto;height:auto;object-fit:contain;" draggable="false" />
               </div>
               <div class="text-2xl sm:text-3xl font-bold">Tangkis Meteor!</div>
               <div class="flex items-center gap-2">
-                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="width:28px;height:28px;object-fit:contain;" draggable="false" />
-                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="width:28px;height:28px;object-fit:contain;" draggable="false" />
-                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="width:28px;height:28px;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_heart.png" alt="" class="anim-heart" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" draggable="false" />
               </div>
               <button id="meteor-start-btn" type="button" class="game-btn mt-1 px-8 py-3 rounded-2xl font-bold text-lg text-stone-900" style="background: #E6C567;">
                 MULAI!
@@ -1168,29 +1172,29 @@
             <!-- WAVE CLEAR OVERLAY (Crisp horizontal reward pill on ALL phone sizes!) -->
             <div id="meteor-wave-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(24, 32, 48, 0.86); color: #F7F3EA;">
               <div class="flex items-center justify-center gap-1.5 anim-pop">
-                <img src="./assets/ui/ui_shield.png" alt="" style="width:54px;height:54px;object-fit:contain;" draggable="false" />
-                <img src="./assets/ui/ui_sparkle.png" alt="" style="width:40px;height:40px;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_shield.png" alt="" style="max-width:54px;max-height:54px;width:auto;height:auto;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_sparkle.png" alt="" style="max-width:40px;max-height:40px;width:auto;height:auto;object-fit:contain;" draggable="false" />
               </div>
               <div class="text-2xl font-bold" style="line-height:1.15;">Roket Selamat!</div>
               <div id="meteor-wave-reward" style="display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;white-space:nowrap;flex-wrap:nowrap;padding:9px 20px;border-radius:999px;background:rgba(230,197,103,0.28);border:1.5px solid rgba(255,220,120,0.45);font-size:17px;font-weight:800;line-height:1;">
-                <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_star.png" alt="" style="width:20px;height:20px;object-fit:contain;" draggable="false" /><span>+2</span></span>
+                <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_star.png" alt="" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span>+2</span></span>
                 <span style="opacity:0.45;">•</span>
-                <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_coin.png" alt="" style="width:20px;height:20px;object-fit:contain;" draggable="false" /><span>+4</span></span>
+                <span style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;"><img src="./assets/ui/ui_coin.png" alt="" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span>+4</span></span>
               </div>
               <button id="meteor-next-wave-btn" type="button" class="game-btn mt-1 px-7 py-2.5 rounded-2xl font-bold text-base text-stone-900 inline-flex items-center justify-center gap-2" style="background: #E6C567;">
-                <img src="./assets/stickers/rocket.png" alt="" style="width:20px;height:20px;object-fit:contain;" draggable="false" /><span>Lanjut!</span>
+                <img src="./assets/stickers/rocket.png" alt="" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span>Lanjut!</span>
               </button>
             </div>
 
             <!-- GAME OVER OVERLAY (Must press Mulai Lagi!) -->
             <div id="meteor-gameover-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center" style="background: rgba(34, 24, 34, 0.88); color: #F7F3EA;">
               <div class="anim-wobble flex items-center justify-center">
-                <img src="./assets/ui/ui_shield.png" alt="" style="width:58px;height:58px;object-fit:contain;filter:grayscale(0.45);" draggable="false" />
+                <img src="./assets/ui/ui_shield.png" alt="" style="max-width:58px;max-height:58px;width:auto;height:auto;object-fit:contain;filter:grayscale(0.45);" draggable="false" />
               </div>
               <div class="text-2xl sm:text-3xl font-bold">Perisai Habis!</div>
               <div id="meteor-gameover-score" class="flex items-center justify-center gap-3 text-base font-bold" style="flex-wrap:nowrap;">
-                <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;"><img src="./assets/ui/ui_comet.png" alt="" style="width:18px;height:18px;object-fit:contain;" draggable="false" />0</span>
-                <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;"><img src="./assets/ui/ui_flame.png" alt="" style="width:18px;height:18px;object-fit:contain;" draggable="false" />×0</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;"><img src="./assets/ui/ui_comet.png" alt="" style="max-width:18px;max-height:18px;width:auto;height:auto;object-fit:contain;" draggable="false" />0</span>
+                <span style="display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,0.14);white-space:nowrap;"><img src="./assets/ui/ui_flame.png" alt="" style="max-width:18px;max-height:18px;width:auto;height:auto;object-fit:contain;" draggable="false" />×0</span>
               </div>
               <button id="meteor-retry-btn" type="button" class="game-btn mt-1 px-8 py-3 rounded-2xl font-bold text-lg text-stone-900" style="background: #E6C567;">
                 MULAI LAGI!
@@ -1207,7 +1211,7 @@
             <!-- Big Hearts Visual Panel -->
             <div class="rounded-2xl border-2 border-[var(--border)] p-3.5 text-center space-y-1.5" style="background: rgba(217, 119, 102, 0.10);">
               <div class="text-xs font-bold text-[var(--muted-foreground)]">Nyawa Perisai</div>
-              <div id="meteor-hearts-big" class="flex items-center justify-center gap-2 leading-none"><img src="./assets/ui/ui_heart.png" alt="" style="width:28px;height:28px;object-fit:contain;" /><img src="./assets/ui/ui_heart.png" alt="" style="width:28px;height:28px;object-fit:contain;" /><img src="./assets/ui/ui_heart.png" alt="" style="width:28px;height:28px;object-fit:contain;" /></div>
+              <div id="meteor-hearts-big" class="flex items-center justify-center gap-2 leading-none"><img src="./assets/ui/ui_heart.png" alt="" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" /><img src="./assets/ui/ui_heart.png" alt="" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" /><img src="./assets/ui/ui_heart.png" alt="" style="max-width:28px;max-height:28px;width:auto;height:auto;object-fit:contain;" /></div>
             </div>
 
             <!-- Wave Progress Stars -->
@@ -1219,11 +1223,11 @@
             <!-- Score Counters -->
             <div class="grid grid-cols-2 gap-2 text-center">
               <div class="rounded-2xl border-2 border-[var(--border)] p-3 bg-[var(--background)] flex flex-col items-center gap-1">
-                <img src="./assets/ui/ui_comet.png" alt="" style="width:24px;height:24px;object-fit:contain;" draggable="false" />
+                <img src="./assets/ui/ui_comet.png" alt="" style="max-width:24px;max-height:24px;width:auto;height:auto;object-fit:contain;" draggable="false" />
                 <div id="meteor-total-hits" class="text-2xl font-bold tabular-nums leading-none">0</div>
               </div>
               <div class="rounded-2xl border-2 border-[var(--border)] p-3 bg-[var(--background)]">
-                <div class="flex justify-center mb-1"><img src="./assets/ui/ui_flame.png" alt="" width="24" height="24" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:24px;height:24px;object-fit:contain;" draggable="false" /></div>
+                <div class="flex justify-center mb-1"><img src="./assets/ui/ui_flame.png" alt="" width="24" height="24" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:24px;max-height:24px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
                 <div id="meteor-best-combo" class="text-2xl font-bold tabular-nums leading-none">0</div>
               </div>
             </div>
@@ -1231,7 +1235,7 @@
 
           <div class="space-y-2">
             <button data-goto="garasi" type="button" class="goto-btn game-btn w-full py-2.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold" style="background: rgba(230, 197, 103, 0.28);display:inline-flex;align-items:center;justify-content:center;gap:7px;">
-              <img src="./assets/ui/ui_garasi.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Garasi Roket →
+              <img src="./assets/ui/ui_garasi.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:16px;max-height:16px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Garasi Roket →
             </button>
             <button id="meteor-restart-btn" type="button" class="game-btn w-full py-2 rounded-xl border-2 border-[var(--border)] text-xs font-bold text-[var(--muted-foreground)] bg-[var(--background)]">
               ↺ Ganti Soal
@@ -1249,16 +1253,16 @@
         <div class="hitung-question-card lg:col-span-7 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-5 flex flex-col gap-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-              <button data-mathmode="jarimatika" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_hitung.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Jarimatika</button>
-              <button data-mathmode="add" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_123.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Tambah</button>
-              <button data-mathmode="sub" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_scale.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Kurang</button>
+              <button data-mathmode="jarimatika" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_hitung.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Jarimatika</button>
+              <button data-mathmode="add" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_123.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Tambah</button>
+              <button data-mathmode="sub" type="button" class="mathmode-btn game-btn px-3 py-1.5 rounded-xl border-2 border-[var(--border)] text-xs font-bold whitespace-nowrap"><img src="./assets/ui/ui_scale.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Kurang</button>
             </div>
-            <button id="math-speak-btn" type="button" class="game-btn px-3.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold bg-[var(--background)]"><img src="./assets/ui/ui_speaker.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Soal</button>
+            <button id="math-speak-btn" type="button" class="game-btn px-3.5 py-1.5 rounded-xl border-2 border-[var(--border)] text-sm font-bold bg-[var(--background)]"><img src="./assets/ui/ui_speaker.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Soal</button>
           </div>
 
           <!-- START OVERLAY (Harus tekan Mulai dulu sebelum soal kode peluncuran muncul) -->
           <div id="math-start-overlay" class="flex-1 rounded-2xl border-2 border-[var(--border)] flex flex-col items-center justify-center gap-4 text-center" style="background: rgba(155, 137, 179, 0.10); padding: 36px 24px; min-height: 260px;">
-            <div class="flex items-center justify-center gap-2 anim-float"><img src="./assets/stickers/rocket.png" alt="" width="54" height="54" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:54px;height:54px;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_lock.png" alt="" width="40" height="40" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:40px;height:40px;object-fit:contain;" draggable="false" /></div>
+            <div class="flex items-center justify-center gap-2 anim-float"><img src="./assets/stickers/rocket.png" alt="" width="54" height="54" class="inline-block align-[-0.22em] object-contain shrink-0" style="max-width:54px;max-height:54px;width:auto;height:auto;object-fit:contain;" draggable="false" /><img src="./assets/ui/ui_lock.png" alt="" width="40" height="40" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:40px;max-height:40px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
             <div id="math-start-title" class="text-lg font-extrabold">Kode Peluncuran Roket</div>
             <button id="math-start-btn" type="button" class="game-btn rounded-2xl font-bold text-base text-stone-900" style="background: #E6C567; padding: 12px 32px;">
               MULAI!
@@ -1268,7 +1272,7 @@
           <div id="math-play-body" class="hidden flex flex-col gap-3.5">
           <!-- Big Visual Equation Banner -->
           <div class="hitung-story-box rounded-2xl border-2 border-[var(--border)] px-4 py-3 text-center flex items-center justify-center gap-2" style="background: rgba(155, 137, 179, 0.14);">
-            <div id="math-story" class="text-xl sm:text-2xl font-bold leading-snug">Berapa <img src="./assets/ui/ui_star.png" alt="" width="20" height="20" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:20px;height:20px;object-fit:contain;" draggable="false" /> ?</div>
+            <div id="math-story" class="text-xl sm:text-2xl font-bold leading-snug">Berapa <img src="./assets/ui/ui_star.png" alt="" width="20" height="20" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /> ?</div>
           </div>
 
           <div id="math-visual-stage" class="rounded-2xl border-2 border-[var(--border)] p-4 min-h-[170px] flex flex-col items-center justify-center gap-3" style="background: rgba(111, 163, 199, 0.06);"></div>
@@ -1300,7 +1304,7 @@
 
           <div class="w-full space-y-1.5">
             <div class="flex justify-between text-xs font-bold">
-              <span class="inline-flex items-center gap-1"><img src="./assets/ui/ui_flame.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Bahan Bakar</span>
+              <span class="inline-flex items-center gap-1"><img src="./assets/ui/ui_flame.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Bahan Bakar</span>
               <span id="math-fuel-label" class="tabular-nums">0 / 5</span>
             </div>
             <div id="math-fuel-dots" class="grid grid-cols-5 gap-1.5"></div>
@@ -1321,24 +1325,24 @@
     <section id="tab-galaksi" class="tab-panel hidden space-y-3">
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="min-w-0">
-          <span class="font-bold"><img src="./assets/ui/ui_galaksi.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Studio Diorama &amp; Cerita Antariksa:</span>
+          <span class="font-bold"><img src="./assets/ui/ui_galaksi.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:16px;max-height:16px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Studio Diorama &amp; Cerita Antariksa:</span>
           <span id="gal-idea-text" class="text-[var(--muted-foreground)] ml-1">Buat adegan imajinasimu sendiri — gambar dengan kuas ajaib, tempel stiker, lalu dengarkan ceritanya!</span>
         </div>
-        <button id="gal-idea-btn" type="button" class="px-2.5 py-1 rounded-xl border border-[var(--border)] font-bold shrink-0" style="background: rgba(230, 197, 103, 0.2);"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Ide Cerita</button>
+        <button id="gal-idea-btn" type="button" class="px-2.5 py-1 rounded-xl border border-[var(--border)] font-bold shrink-0" style="background: rgba(230, 197, 103, 0.2);"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Ide Cerita</button>
       </div>
 
       <div class="gal-layout-grid grid grid-cols-1 lg:grid-cols-12 gap-3">
         <div class="gal-canvas-col lg:col-span-7 bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-1.5 flex-wrap">
-              <button id="gal-tool-draw" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Gambar</button>
-              <button id="gal-tool-move" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_footprint.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Geser Stiker</button>
-              <button id="gal-tool-erase" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Hapus</button>
+              <button id="gal-tool-draw" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Gambar</button>
+              <button id="gal-tool-move" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_footprint.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Geser Stiker</button>
+              <button id="gal-tool-erase" type="button" class="gal-tool-btn px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold"><img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Hapus</button>
             </div>
             <div class="flex items-center gap-1.5">
               <button id="gal-undo-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">↶ Batal</button>
               <button id="gal-clear-btn" type="button" class="px-2.5 py-1.5 rounded-xl border border-[var(--border)] text-xs font-medium text-[var(--muted-foreground)]">↺ Bersihkan</button>
-              <button id="gal-save-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold" style="background: rgba(126, 168, 134, 0.22);"><img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Simpan</button>
+              <button id="gal-save-btn" type="button" class="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-bold" style="background: rgba(126, 168, 134, 0.22);"><img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Simpan</button>
             </div>
           </div>
 
@@ -1353,8 +1357,8 @@
 
           <div class="gal-story-card rounded-2xl border border-[var(--border)] p-3 space-y-2" style="background: rgba(230, 197, 103, 0.1);">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-xs font-bold"><img src="./assets/ui/ui_book.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Cerita untuk Gambarku:</span>
-              <button id="story-speak-btn" type="button" class="px-3 py-1 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold"><img src="./assets/ui/ui_speaker.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Bacakan Ceritaku</button>
+              <span class="text-xs font-bold"><img src="./assets/ui/ui_book.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Cerita untuk Gambarku:</span>
+              <button id="story-speak-btn" type="button" class="px-3 py-1 rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs font-bold"><img src="./assets/ui/ui_speaker.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Bacakan Ceritaku</button>
             </div>
             <div id="story-preview" class="text-sm sm:text-base font-bold text-center py-0.5"></div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
@@ -1376,16 +1380,16 @@
 
         <div class="gal-sticker-card lg:col-span-5 game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 flex flex-col gap-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /> Stiker (56)</h2>
-            <span class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> = 15 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
+            <h2 class="text-base font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:16px;max-height:16px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Stiker (56)</h2>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl border border-[var(--border)]" style="background: rgba(224, 159, 90, 0.16);display:inline-flex;align-items:center;gap:4px;white-space:nowrap;"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /> = 15 <svg width="15" height="15" viewBox="0 0 24 24" class="inline-block align-[-0.18em] shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg></span>
           </div>
 
           <div class="grid grid-cols-5 gap-1 text-[10px]">
-            <button data-scat="craft" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/rocket.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Pesawat</button>
-            <button data-scat="space" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/planet.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Planet</button>
-            <button data-scat="creatures" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/alien.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Makhluk</button>
-            <button data-scat="fx" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> Efek</button>
-            <button data-scat="secret" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[#C9A94E] font-bold" style="background: rgba(242,201,76,0.16); color: #6E4C0E;"><img src="./assets/ui/ui_chest.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> Rahasia</button>
+            <button data-scat="craft" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/rocket.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Pesawat</button>
+            <button data-scat="space" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/planet.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Planet</button>
+            <button data-scat="creatures" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/stickers/alien.png" alt="" width="14" height="14" class="inline-block align-[-0.22em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Makhluk</button>
+            <button data-scat="fx" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[var(--border)] font-bold"><img src="./assets/ui/ui_sparkle.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Efek</button>
+            <button data-scat="secret" type="button" class="scat-btn game-btn py-1.5 px-1 rounded-xl border border-[#C9A94E] font-bold" style="background: rgba(242,201,76,0.16); color: #6E4C0E;"><img src="./assets/ui/ui_chest.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Rahasia</button>
           </div>
 
           <div id="sticker-grid" class="grid grid-cols-4 gap-2"></div>
@@ -1400,7 +1404,7 @@
       <!-- Top: Side-by-side Rocket & Pet Customization Studio -->
       <div class="game-card bg-[var(--card)] border-2 border-[var(--border)] rounded-2xl p-3 sm:p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
-          <h2 class="text-base sm:text-lg font-bold" style="display:inline-flex;align-items:center;gap:7px;"><img src="./assets/ui/ui_garasi.png" alt="" width="20" height="20" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:20px;height:20px;object-fit:contain;" draggable="false" /> Garasi Roket</h2>
+          <h2 class="text-base sm:text-lg font-bold" style="display:inline-flex;align-items:center;gap:7px;"><img src="./assets/ui/ui_garasi.png" alt="" width="20" height="20" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Garasi Roket</h2>
           <span class="px-3 py-1 rounded-xl border-2 border-[var(--border)] text-sm font-bold inline-flex items-center gap-1.5" style="background: rgba(224, 159, 90, 0.22);">
             <svg width="16" height="16" viewBox="0 0 24 24" class="inline-block shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#F2C94C" stroke="#9A6B16" stroke-width="2"/><circle cx="12" cy="12" r="6.8" fill="none" stroke="#C99728" stroke-width="1.3"/><polygon points="12,7.4 13.3,10.5 16.6,10.8 14.1,12.9 14.9,16.1 12,14.4 9.1,16.1 9.9,12.9 7.4,10.8 10.7,10.5" fill="#9A6B16" opacity="0.72"/></svg>
             <span id="garasi-coins-label" class="tabular-nums">0</span>
@@ -1575,11 +1579,11 @@
          ========================================================= -->
     <div id="chest-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
       <div id="chest-modal-card" class="rounded-2xl max-w-sm w-full p-5 text-center space-y-3 shadow-2xl border anim-pop" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
-        <div id="chest-reward-icon" class="flex justify-center anim-pop"><img src="./assets/ui/ui_chest.png" alt="" width="64" height="64" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:64px;height:64px;object-fit:contain;" draggable="false" /></div>
+        <div id="chest-reward-icon" class="flex justify-center anim-pop"><img src="./assets/ui/ui_chest.png" alt="" width="64" height="64" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:64px;max-height:64px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
         <h2 id="chest-reward-title" class="text-lg font-extrabold">Peti Harta Karun Terbuka!</h2>
         <p id="chest-reward-desc" class="text-sm opacity-80">Kamu mendapatkan hadiah spesial!</p>
         <button id="chest-close-btn" type="button" class="w-full py-2.5 rounded-xl font-extrabold text-sm text-white" style="background: #5B8C68;">
-          Hore! Simpan Hadiah <img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" />
+          Hore! Simpan Hadiah <img src="./assets/ui/ui_sparkle.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" />
         </button>
       </div>
     </div>
@@ -1598,7 +1602,7 @@
         </div>
 
         <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
-          <div class="font-bold"><img src="./assets/stickers/astronaut.png" alt="" width="20" height="20" class="inline-block align-[-0.22em] object-contain shrink-0" style="width:20px;height:20px;object-fit:contain;" draggable="false" /> Profil Astronot Kecil</div>
+          <div class="font-bold"><img src="./assets/stickers/astronaut.png" alt="" width="20" height="20" class="inline-block align-[-0.22em] object-contain shrink-0" style="max-width:20px;max-height:20px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Profil Astronot Kecil</div>
           <div class="grid grid-cols-3 gap-2">
             <label class="col-span-2 block space-y-1">
               <span class="opacity-75 font-medium">Nama Anak</span>
@@ -1610,7 +1614,7 @@
             </label>
           </div>
           <button id="parent-save-profile-btn" type="button" class="w-full py-1.5 rounded-lg border font-bold" style="background: rgba(126, 168, 134, 0.25); border-color: #7EA886;">
-            <img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Simpan Profil Anak
+            <img src="./assets/ui/ui_clipboard.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Simpan Profil Anak
           </button>
         </div>
 
@@ -1643,7 +1647,7 @@
           </div>
           <div class="rounded-xl border p-3 text-xs space-y-2.5" style="border-color: inherit;">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold"><img src="./assets/ui/ui_timer.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Jadwal Bermain Anak</span>
+              <span class="font-bold"><img src="./assets/ui/ui_timer.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Jadwal Bermain Anak</span>
               <span id="parent-timer-status" class="font-bold tabular-nums opacity-80">10:00</span>
             </div>
             <div class="grid grid-cols-2 gap-2">
@@ -1664,7 +1668,7 @@
           </div>
           <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
             <div class="flex items-center justify-between gap-2">
-              <span class="font-bold"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:13px;height:13px;object-fit:contain;" draggable="false" /> PIN Mode Orang Tua (6 Digit)</span>
+              <span class="font-bold"><img src="./assets/ui/ui_lock.png" alt="" width="13" height="13" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:13px;max-height:13px;width:auto;height:auto;object-fit:contain;" draggable="false" /> PIN Mode Orang Tua (6 Digit)</span>
               <span id="parent-pin-status" class="text-[11px] font-bold opacity-75">Belum diatur</span>
             </div>
             <div class="flex gap-1.5">
@@ -1678,7 +1682,7 @@
           </label>
           <div class="flex gap-2">
             <button id="parent-cert-btn" type="button" class="flex-1 py-2.5 rounded-xl border font-bold" style="background: rgba(230, 197, 103, 0.35); border-color: #C9A94E;">
-              <img src="./assets/ui/ui_medal.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:15px;height:15px;object-fit:contain;" draggable="false" /> Unduh Sertifikat
+              <img src="./assets/ui/ui_medal.png" alt="" width="15" height="15" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:15px;max-height:15px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Unduh Sertifikat
             </button>
             <button id="parent-reset-btn" type="button" class="px-3 py-2.5 rounded-xl border font-semibold opacity-80" style="border-color: inherit;">
               Reset Progres
@@ -1692,11 +1696,11 @@
             <div class="flex flex-wrap gap-1.5">
               <button id="parent-auth-signin" type="button" class="px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(93,144,181,0.18); border-color: #5D90B5;">Login Google</button>
               <button id="parent-auth-signout" type="button" class="hidden px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(201,116,94,0.14); border-color: #C9745E;">Keluar Akun</button>
-              <button id="btn-open-admin" type="button" class="hidden px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(242,201,76,0.34); border-color: #C9A94E;"><img src="./assets/ui/ui_crown.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> Kelola Pembeli</button>
+              <button id="btn-open-admin" type="button" class="hidden px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(242,201,76,0.34); border-color: #C9A94E;"><img src="./assets/ui/ui_crown.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Kelola Pembeli</button>
             </div>
           </div>
           <p class="text-[11px] opacity-75 pt-1">
-            <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:14px;height:14px;object-fit:contain;" draggable="false" /> <strong>Pasang di HP/PC (Offline):</strong> Klik tombol <em>Pasang App</em> di Chrome/Edge, atau di Safari iPhone/iPad ketuk <em>Bagikan → Tambah ke Layar Utama</em>.
+            <img src="./assets/ui/ui_shield.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> <strong>Pasang di HP/PC (Offline):</strong> Klik tombol <em>Pasang App</em> di Chrome/Edge, atau di Safari iPhone/iPad ketuk <em>Bagikan → Tambah ke Layar Utama</em>.
           </p>
         </div>
       </div>
@@ -1761,7 +1765,7 @@
         <div id="auth-gate-box" style="display: flex; flex-direction: column; gap: 9px; background: #FFFFFF; border: 1.5px solid #D5DCE6; border-radius: 18px; padding: 14px;">
           <p id="auth-gate-status" style="margin: 0; font-size: 12.5px; line-height: 1.45; color: #445063;">Memeriksa status akun...</p>
           <button id="auth-btn-google" type="button" class="game-btn" style="display: none; width: 100%; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border: 1.5px solid #CFD7E2; border-radius: 12px; background: #FFFFFF; color: #243044; font-size: 14px; font-weight: 700; cursor: pointer;">
-            <img src="./assets/ui/ui_lock.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:16px;height:16px;object-fit:contain;" draggable="false" /><span>Masuk dengan Google</span>
+            <img src="./assets/ui/ui_lock.png" alt="" width="16" height="16" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:16px;max-height:16px;width:auto;height:auto;object-fit:contain;" draggable="false" /><span>Masuk dengan Google</span>
           </button>
           <button id="auth-btn-demo" type="button" class="game-btn" style="display: none; width: 100%; padding: 10px 14px; border: none; border-radius: 12px; background: #F2C94C; color: #2B2208; font-size: 13.5px; font-weight: 800; cursor: pointer;">
             Coba Mode Demo (Gratis)
@@ -1790,7 +1794,7 @@
          ========================================================= -->
     <div id="demo-limit-modal" class="hidden fixed inset-0 z-[72] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.78); backdrop-filter: blur(4px); padding: 20px;">
       <div style="background: #FAF8F3; color: #243044; border: 2px solid #D4B45C; border-radius: 24px; width: 100%; max-width: 370px; padding: 24px 20px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.36); display: flex; flex-direction: column; gap: 12px;">
-        <div style="display:flex;justify-content:center;"><img src="./assets/ui/ui_sparkle.png" alt="" width="48" height="48" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:48px;height:48px;object-fit:contain;" draggable="false" /></div>
+        <div style="display:flex;justify-content:center;"><img src="./assets/ui/ui_sparkle.png" alt="" width="48" height="48" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:48px;max-height:48px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
         <h3 style="margin: 0; font-size: 20px; font-weight: 800; color: #243044;">Batas Mode Demo</h3>
         <p id="demo-limit-desc" style="margin: 0; font-size: 13px; line-height: 1.5; color: #566375;">Kuota Mode Demo sudah habis. Beli akses penuh sekali bayar Rp 49.000 untuk bermain tanpa batas!</p>
         <button id="demo-limit-buy" type="button" class="game-btn" style="width: 100%; padding: 11px 14px; border: none; border-radius: 12px; background: #3F7D55; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer;">
@@ -1808,7 +1812,7 @@
          ========================================================= -->
     <div id="device-conflict-modal" class="hidden fixed inset-0 z-[74] flex items-center justify-center" style="background: rgba(18, 24, 36, 0.84); backdrop-filter: blur(5px); padding: 20px;">
       <div style="background: #FAF8F3; color: #243044; border: 2px solid #CFD7E2; border-radius: 24px; width: 100%; max-width: 370px; padding: 24px 20px; text-align: center; box-shadow: 0 22px 48px rgba(15, 23, 42, 0.38); display: flex; flex-direction: column; gap: 12px;">
-        <div style="display:flex;justify-content:center;"><img src="./assets/ui/ui_shield.png" alt="" width="44" height="44" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:44px;height:44px;object-fit:contain;" draggable="false" /></div>
+        <div style="display:flex;justify-content:center;"><img src="./assets/ui/ui_shield.png" alt="" width="44" height="44" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:44px;max-height:44px;width:auto;height:auto;object-fit:contain;" draggable="false" /></div>
         <h3 style="margin: 0; font-size: 19px; font-weight: 800;">Akun Sedang Dipakai</h3>
         <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #566375;">Akun ini sedang aktif di <strong id="device-conflict-label">perangkat lain</strong>. Pindahkan sesi ke perangkat ini?</p>
         <button id="device-takeover-btn" type="button" class="game-btn" style="width: 100%; padding: 11px 14px; border: none; border-radius: 12px; background: #5D90B5; color: #FFFFFF; font-size: 14px; font-weight: 700; cursor: pointer;">
@@ -1827,7 +1831,7 @@
       <div style="background: #FFFFFF; color: #243044; border: 2px solid #CFD7E2; border-radius: 22px; width: 100%; max-width: 480px; max-height: 90vh; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 22px 48px rgba(15,23,42,0.35);">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 style="margin: 0; font-size: 18px; font-weight: 800;"><img src="./assets/ui/ui_crown.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="width:18px;height:18px;object-fit:contain;" draggable="false" /> Admin Pembeli · Misi Antariksa</h3>
+            <h3 style="margin: 0; font-size: 18px; font-weight: 800;"><img src="./assets/ui/ui_crown.png" alt="" width="18" height="18" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:18px;max-height:18px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Admin Pembeli · Misi Antariksa</h3>
             <p style="margin: 0; font-size: 11.5px; color: #566375;">Koleksi: <code>antariksa_allowedUsers</code> (jejakdino-db)</p>
           </div>
           <button id="admin-close" type="button" class="px-2.5 py-1 rounded-lg border text-xs font-bold" style="border-color: #CFD7E2;">Tutup</button>
