@@ -558,8 +558,14 @@ function matchSpokenToTarget(transcript, target) {
   return false;
 }
 
+let _jelajahRestartTimer = null;
+
 function stopJelajahMic() {
   jelajahListening = false;
+  if (_jelajahRestartTimer) {
+    clearTimeout(_jelajahRestartTimer);
+    _jelajahRestartTimer = null;
+  }
   if (jelajahRec) {
     try { jelajahRec.abort(); } catch (_) {}
     jelajahRec = null;
@@ -575,6 +581,17 @@ function startJelajahMic() {
     if (fb) fb.textContent = 'Mikrofon tidak didukung di browser ini — gunakan tombol "Terbaca" ya!';
     sfx.softNo();
     return;
+  }
+  if (typeof stopActiveAudio === 'function') {
+    try { stopActiveAudio(); } catch (_) {}
+  }
+  if (_jelajahRestartTimer) {
+    clearTimeout(_jelajahRestartTimer);
+    _jelajahRestartTimer = null;
+  }
+  if (jelajahRec) {
+    try { jelajahRec.abort(); } catch (_) {}
+    jelajahRec = null;
   }
   jelajahListening = true;
   if (fb) fb.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('mic', 14)}<span>Mendengarkan... baca kotak kuning ya!</span></span>`;
@@ -614,8 +631,8 @@ function startJelajahMic() {
       rec.onend = () => {
         jelajahRec = null;
         restartCount += 1;
-        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length && restartCount <= 12) {
-          setTimeout(bindAndStart, 260);
+        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length && restartCount <= 8) {
+          _jelajahRestartTimer = setTimeout(bindAndStart, 350);
         } else {
           jelajahListening = false;
           renderJelajahUI();
@@ -624,7 +641,8 @@ function startJelajahMic() {
       rec.start();
     };
     bindAndStart();
-  } catch (_) {
+  } catch (err) {
+    if (fb) fb.textContent = 'Mikrofon gagal dimulai — cek izin mic atau ketuk "Terbaca".';
     stopJelajahMic();
   }
 }
@@ -642,4 +660,10 @@ document.addEventListener('DOMContentLoaded', () => {
   if (retryBtn) retryBtn.addEventListener('click', () => { sfx.pop(); generateJelajahCard(); renderJelajahUI(); });
   if (bDasar) bDasar.addEventListener('click', () => { sfx.pop(); jelajahLevel = 'dasar'; generateJelajahCard(); renderJelajahUI(); });
   if (bLanjut) bLanjut.addEventListener('click', () => { sfx.pop(); jelajahLevel = 'lanjut'; generateJelajahCard(); renderJelajahUI(); });
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden' && jelajahListening) {
+    stopJelajahMic();
+  }
 });
