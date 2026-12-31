@@ -16,8 +16,8 @@ function renderPaintTankUI() {
   const prog = Math.max(0, state.paintRefillProgress || 0);
   if (ref) {
     ref.textContent = pct <= 0
-      ? `Habis! Tulis 1 kata untuk isi`
-      : `Isi ulang: 1 kata`;
+      ? `Habis! Tulis kata (+33% / kata)`
+      : `Isi ulang: +33% / kata`;
   }
 }
 function consumePaintTank(amount) {
@@ -785,15 +785,20 @@ function completeWriteSyllableMission() {
   sfx.success(); state.stats.readCount += 1;
   state.paintRefillProgress = (state.paintRefillProgress || 0) + 1;
   let tankRefilled = false;
+  const prevTank = getPaintTank();
   if (state.paintRefillProgress >= 1) {
-    state.paintTank = Math.min(100, (Number(state.paintTank) || 0) + 33);
+    const nextTank = prevTank + 33;
+    state.paintTank = nextTank >= 99 ? 100 : Math.min(100, nextTank);
     state.paintRefillProgress = 0;
-    tankRefilled = true;
+    tankRefilled = state.paintTank > prevTank;
   }
   renderPaintTankUI();
+  const curTankPct = Math.round(getPaintTank());
   const lbl = currentReadMission.parts.join('-');
   document.getElementById('read-feedback').textContent = tankRefilled
-    ? `Tangki Cat PENUH 100%! "${lbl}" benar! (+3 Koin)`
+    ? (curTankPct >= 100
+      ? `Tangki Cat PENUH 100%! "${lbl}" benar! (+3 Koin)`
+      : `Tangki Cat +33% (${curTankPct}%)! "${lbl}" benar! (+3 Koin)`)
     : `Hebat! "${lbl}" benar! (+3 Koin)`;
   awardMissionReward(`Berhasil menulis ${lbl}!`, 1, 3);
   const doneWord = currentReadMission.spoken;
@@ -801,7 +806,7 @@ function completeWriteSyllableMission() {
   clearBacaTimers();
   bacaSpeakTimer = setTimeout(() => {
     bacaSpeakTimer = null;
-    if (activeTab === 'baca') speak(doneSyl ? 'Hebat!' : `Hebat! ${doneWord}!`, { excited: true });
+    if (activeTab === 'baca') speak('Hebat!', { excited: true });
   }, 250);
   bacaNextTimer = setTimeout(() => {
     bacaNextTimer = null;
