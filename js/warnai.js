@@ -100,7 +100,7 @@ const WRITE_WORDS = [
   { icon: 'u:flame', parts: ['A', 'PI'],  spoken: 'Api' },
   { icon: 'v:sapi', parts: ['SA', 'PI'], spoken: 'Sapi' },
   { icon: 'v:roda', parts: ['RO', 'DA'], spoken: 'Roda' },
-  { icon: 's:heart', parts: ['BI', 'RU'], spoken: 'Biru' },
+  { icon: 'v:biru', parts: ['BI', 'RU'], spoken: 'Biru' },
   { icon: 'v:mata', parts: ['MA', 'TA'], spoken: 'Mata' },
   { icon: 'v:gigi', parts: ['GI', 'GI'], spoken: 'Gigi' },
   { icon: 'v:kaki', parts: ['KA', 'KI'], spoken: 'Kaki' },
