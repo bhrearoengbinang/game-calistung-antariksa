@@ -379,14 +379,8 @@ function advanceJelajahItem() {
     const nextItem = jelajahCard.items[jelajahItemIdx];
     if (fb) fb.textContent = `Bagus! Lanjut baca: "${nextItem.text}"`;
     renderJelajahUI();
-    if (jelajahListening) {
-      jelajahRec = null;
-      setTimeout(() => {
-        if (activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length) {
-          jelajahListening = false;
-          startJelajahMic();
-        }
-      }, 450);
+    if (jelajahListening && jelajahRec) {
+      try { jelajahRec.stop(); } catch (_) {}
     }
   }
 }
@@ -582,6 +576,10 @@ function startJelajahMic() {
     sfx.softNo();
     return;
   }
+  jelajahListening = true;
+  if (fb) fb.innerHTML = `<span class="inline-flex items-center gap-1 justify-center">${uiIcon('mic', 14)}<span>Mendengarkan... baca kotak kuning ya!</span></span>`;
+  renderJelajahUI();
+  let restartCount = 0;
   try {
     const bindAndStart = () => {
       if (!jelajahListening || activeTab !== 'jelajah') return;
@@ -591,6 +589,7 @@ function startJelajahMic() {
       rec.maxAlternatives = 5;
       jelajahRec = rec;
       rec.onresult = ev => {
+        restartCount = 0;
         const target = jelajahCard && jelajahCard.items[jelajahItemIdx];
         if (!target) return;
         const lastRes = ev.results[ev.results.length - 1];
@@ -603,14 +602,20 @@ function startJelajahMic() {
         }
       };
       rec.onerror = e => {
-        if (e && (e.error === 'no-speech' || e.error === 'aborted')) return;
-        if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
+        const err = e && e.error;
+        if (err === 'no-speech' || err === 'aborted') return;
+        if (err === 'not-allowed' || err === 'service-not-allowed') {
+          if (fb) fb.textContent = 'Izin mikrofon diblokir — izinkan mic atau ketuk "Terbaca".';
+        } else {
+          if (fb) fb.textContent = 'Suara kurang jelas / offline — bisa ketuk "Terbaca"!';
+        }
         stopJelajahMic();
       };
       rec.onend = () => {
         jelajahRec = null;
-        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length) {
-          setTimeout(bindAndStart, 220);
+        restartCount += 1;
+        if (jelajahListening && activeTab === 'jelajah' && jelajahCard && jelajahItemIdx < jelajahCard.items.length && restartCount <= 12) {
+          setTimeout(bindAndStart, 260);
         } else {
           jelajahListening = false;
           renderJelajahUI();
