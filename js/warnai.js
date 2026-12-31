@@ -1,6 +1,6 @@
 
 function getPaintTank() {
-  if (typeof state.paintTank !== 'number' || isNaN(state.paintTank)) state.paintTank = 100;
+  if (typeof state.paintTank !== 'number' || isNaN(state.paintTank)) state.paintTank = Math.min(100, (Number(state.paintTank) || 0) + 33);
   return Math.max(0, Math.min(100, state.paintTank));
 }
 function renderPaintTankUI() {
@@ -147,8 +147,12 @@ function renderMagicSkillBar() {
     btn.style.borderColor = active ? '#6FA3C7' : 'var(--border)';
     btn.style.background = active ? 'rgba(111, 163, 199, 0.24)' : '';
     btn.style.opacity = unlocked ? '1' : '0.78';
+    const _skIc = sk.icon || 'u:sparkle';
+    const _skHtml = _skIc.startsWith('s:') ? stickerIcon(_skIc.slice(2), 14)
+      : _skIc.startsWith('u:') ? uiIcon(_skIc.slice(2), 14)
+      : uiIcon(sk.iconId || 'sparkle', 14);
     btn.innerHTML = unlocked
-      ? `<span class="inline-flex items-center gap-1">${uiIcon(sk.iconId || 'sparkle', 14)}<span>${sk.name}</span></span>`
+      ? `<span class="inline-flex items-center gap-1">${_skHtml}<span>${sk.name}</span></span>`
       : `<span class="inline-flex items-center gap-1">${uiIcon('lock', 12)}<span>${sk.name}</span></span><span class="text-[10px] font-extrabold inline-flex items-center gap-0.5">${sk.cost} ${coinSVG(11)}</span>`;
     btn.addEventListener('click', () => {
       if (!unlocked) {
