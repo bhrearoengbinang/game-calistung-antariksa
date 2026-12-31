@@ -81,7 +81,7 @@ const COLOR_COST = 15;
 const STICKER_COST = 15;
 
 const BRUSH_SKILLS = [
-  { id: 'watercolor', icon: 'u:misi_warnai', name: 'Cat Air',       cost: 0,  desc: 'Cat air lembut klasik' },
+  { id: 'watercolor', icon: 'u:brush', name: 'Cat Air',       cost: 0,  desc: 'Cat air lembut klasik' },
   { id: 'glitter',    icon: 'u:sparkle', name: 'Glitter',       cost: 25, desc: 'Menabur kilau bintang!' },
   { id: 'rainbow',    icon: 's:rainbow', name: 'Pelangi',       cost: 45, desc: 'Warna berganti pelangi!' },
   { id: 'glow',       icon: 's:nebula', name: 'Cahaya Nebula', cost: 70, desc: 'Goresan cahaya ajaib!' }

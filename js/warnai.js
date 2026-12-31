@@ -1,6 +1,6 @@
 
 function getPaintTank() {
-  if (typeof state.paintTank !== 'number' || isNaN(state.paintTank)) state.paintTank = Math.min(100, (Number(state.paintTank) || 0) + 33);
+  if (typeof state.paintTank !== 'number' || isNaN(state.paintTank)) state.paintTank = 100;
   return Math.max(0, Math.min(100, state.paintTank));
 }
 function renderPaintTankUI() {
@@ -786,7 +786,7 @@ function completeWriteSyllableMission() {
   state.paintRefillProgress = (state.paintRefillProgress || 0) + 1;
   let tankRefilled = false;
   if (state.paintRefillProgress >= 1) {
-    state.paintTank = 100;
+    state.paintTank = Math.min(100, (Number(state.paintTank) || 0) + 33);
     state.paintRefillProgress = 0;
     tankRefilled = true;
   }
