@@ -843,6 +843,11 @@ function setMathMode(m) {
 }
 let mathNextTimer = null;
 function clearMathTimers() { if (mathNextTimer) { clearTimeout(mathNextTimer); mathNextTimer = null; } }
+function stopHitungGame() {
+  clearMathTimers();
+  mathStarted = false;
+  syncMathStartUI();
+}
 function newMathProblem(shouldSpeak = true) {
   clearMathTimers();
   mathSolved = false; mathTappedCount = 0;
@@ -991,11 +996,24 @@ function handleMathAnswer(num, btn) {
       awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
     } else {
       sfx.success(); fb.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('check', 16)}<span>Benar!</span>${uiIcon('flame', 15)}<span>+1</span></span>`;
-      speak('Benar sekali!', { excited: true });
       checkAchievements(); saveState();
+      let mathCorrectAdv = false;
+      const goNextCorrect = () => {
+        if (mathCorrectAdv) return;
+        mathCorrectAdv = true;
+        if (mathStarted && activeTab === 'hitung') newMathProblem(true);
+      };
+      clearMathTimers();
+      mathNextTimer = setTimeout(goNextCorrect, 4200);
+      speak('Benar sekali!', {
+        excited: true,
+        onEnd: () => {
+          clearMathTimers();
+          mathNextTimer = setTimeout(goNextCorrect, 750);
+        }
+      });
     }
     updatePlanetUI();
-    if (!readyLaunch) { clearMathTimers(); mathNextTimer = setTimeout(() => { mathNextTimer = null; if (mathStarted && activeTab === 'hitung') newMathProblem(true); }, 1650); }
   } else {
     mathSolved = true;
     sfx.softNo(); btn.classList.add('anim-wobble'); setTimeout(() => btn.classList.remove('anim-wobble'), 380);

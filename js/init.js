@@ -485,6 +485,7 @@ function renderPlayTimerUI() {
     if (!playTimerState.alerted) {
       playTimerState.alerted = true;
       savePlayTimer();
+      if (typeof stopAllActiveGames === 'function') stopAllActiveGames();
       if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
       if (typeof speak === 'function') speak('Waktu habis, istirahat dulu ya!');
     }

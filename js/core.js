@@ -491,10 +491,22 @@ function playSyllable(raw) {
 
 const numAudioCache = {};
 let activeNumAudio = null;
+let mp3SeqId = 0;
+let mp3SeqTimer = null;
 
 function stopNumAudio() {
+  mp3SeqId += 1;
+  if (mp3SeqTimer) {
+    clearTimeout(mp3SeqTimer);
+    mp3SeqTimer = null;
+  }
   if (activeNumAudio) {
-    try { activeNumAudio.pause(); activeNumAudio.currentTime = 0; } catch (_) {}
+    try {
+      activeNumAudio.onended = null;
+      activeNumAudio.onerror = null;
+      activeNumAudio.pause();
+      activeNumAudio.currentTime = 0;
+    } catch (_) {}
     activeNumAudio = null;
   }
 }
@@ -532,22 +544,45 @@ function normalizeIndonesianSpeech(text) {
 
 function playMp3Sequence(files, onEnd) {
   stopNumAudio();
+  const seqId = mp3SeqId;
   const list = files.filter(Boolean);
-  if (!list.length) { if (typeof onEnd === 'function') setTimeout(onEnd, 350); return; }
+  if (!list.length) {
+    if (typeof onEnd === 'function') {
+      mp3SeqTimer = setTimeout(() => {
+        mp3SeqTimer = null;
+        if (seqId === mp3SeqId) onEnd();
+      }, 350);
+    }
+    return;
+  }
   let i = 0;
   function next() {
+    if (seqId !== mp3SeqId) return;
     if (i >= list.length || !state.voiceEnabled) {
       activeNumAudio = null;
-      if (typeof onEnd === 'function') onEnd();
+      if (typeof onEnd === 'function' && seqId === mp3SeqId) onEnd();
       return;
     }
     const src = list[i++];
     const audio = new Audio(src);
     activeNumAudio = audio;
-    audio.onended = () => setTimeout(next, 120);
-    audio.onerror = () => next();
+    // Beri jeda alami antar potongan kata/angka agar tidak terdengar terpotong
+    const gapMs = src.includes('/audio/num/') ? 260 : 210;
+    audio.onended = () => {
+      if (seqId !== mp3SeqId) return;
+      if (i >= list.length) {
+        activeNumAudio = null;
+        if (typeof onEnd === 'function') onEnd();
+      } else {
+        mp3SeqTimer = setTimeout(() => {
+          mp3SeqTimer = null;
+          next();
+        }, gapMs);
+      }
+    };
+    audio.onerror = () => { if (seqId === mp3SeqId) next(); };
     const p = audio.play();
-    if (p && typeof p.catch === 'function') p.catch(() => next());
+    if (p && typeof p.catch === 'function') p.catch(() => { if (seqId === mp3SeqId) next(); });
   }
   next();
 }
@@ -867,9 +902,22 @@ function vocabIcon(name, sz = 40, cls = '') {
 }
 
 let activeTab = 'peta';
+function stopAllActiveGames() {
+  if (typeof stopJelajahMic === 'function') stopJelajahMic();
+  if (typeof stopMeteorGame === 'function') stopMeteorGame();
+  else if (typeof clearMeteorTimers === 'function') clearMeteorTimers();
+  if (typeof stopHitungGame === 'function') stopHitungGame();
+  else if (typeof clearMathTimers === 'function') clearMathTimers();
+  if (typeof clearMiniTimers === 'function') clearMiniTimers();
+  if (typeof clearBacaTimers === 'function') clearBacaTimers();
+  if (typeof stopNumAudio === 'function') stopNumAudio();
+  if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+}
+
 function switchTab(tab) {
   if (activeTab === 'jelajah' && tab !== 'jelajah' && typeof stopJelajahMic === 'function') stopJelajahMic();
-  if (typeof clearMeteorTimers === 'function') clearMeteorTimers();
+  if (activeTab === 'meteor' && tab !== 'meteor' && typeof stopMeteorGame === 'function') stopMeteorGame();
+  else if (typeof clearMeteorTimers === 'function') clearMeteorTimers();
   if (typeof clearMathTimers === 'function') clearMathTimers();
   if (typeof clearMiniTimers === 'function') clearMiniTimers();
   if (typeof clearBacaTimers === 'function') clearBacaTimers();

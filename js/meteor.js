@@ -44,6 +44,20 @@ function updateMeteorStatsUI() {
   document.getElementById('meteor-best-combo').textContent = String(state.stats.bestCombo);
 }
 
+function stopMeteorGame() {
+  clearMeteorTimers();
+  meteorGameState = 'ready';
+  meteorEntities = [];
+  meteorLasers = [];
+  meteorParticles = [];
+  meteorShieldFlash = 0;
+  const fb = document.getElementById('meteor-feedback');
+  if (fb) fb.textContent = '';
+  const txt = document.getElementById('meteor-target-text');
+  if (txt) txt.textContent = 'SIAP!';
+  syncMeteorOverlays();
+}
+
 function startMeteorGame() {
   if (meteorSpawnTimer) { clearTimeout(meteorSpawnTimer); meteorSpawnTimer = null; }
   meteorLives = 3;
