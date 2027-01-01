@@ -93,11 +93,12 @@ function pickNextMeteorWord() {
 
 function updateMeteorWordBanner() {
   if (meteorMode !== 'syl' || !meteorTargetParts.length) return;
+  // Sembunyikan tulisan soal agar anak fokus pada gambar & suara (hanya tampilkan titik progres)
   document.getElementById('meteor-target-text').innerHTML = meteorTargetParts
-    .map((p, i) => (i < meteorPartIdx
-      ? `<span style="display:inline-flex;align-items:center;gap:4px;color:#1B5E20;">${p}${uiIcon('check', 18)}</span>`
-      : `<span>${p}</span>`))
-    .join('<span class="mx-2 opacity-60">—</span>');
+    .map((_, i) => (i < meteorPartIdx
+      ? `<span style="display:inline-flex;align-items:center;color:#1B5E20;">${uiIcon('check', 18)}</span>`
+      : `<span style="display:inline-block;width:12px;height:12px;border-radius:999px;border:2px solid currentColor;opacity:0.45;"></span>`))
+    .join('<span class="mx-2 opacity-40">·</span>');
 }
 
 function spawnMeteorWave(shouldSpeak = false) {
@@ -114,9 +115,9 @@ function spawnMeteorWave(shouldSpeak = false) {
     options = shuffle([...meteorTargetParts, ...others]);
     const _ic = word.icon || '';
     let wIcon = uiIcon('abc', 32);
-    if (_ic.startsWith('v:') && typeof vocabIcon === 'function') wIcon = vocabIcon(_ic.slice(2), 36);
-    else if (_ic.startsWith('s:') && typeof stickerIcon === 'function') wIcon = stickerIcon(_ic.slice(2), 36);
-    else if (_ic.startsWith('u:') && typeof uiIcon === 'function') wIcon = uiIcon(_ic.slice(2), 34);
+    if (_ic.startsWith('v:') && typeof vocabIcon === 'function') wIcon = vocabIcon(_ic.slice(2), 44);
+    else if (_ic.startsWith('s:') && typeof stickerIcon === 'function') wIcon = stickerIcon(_ic.slice(2), 44);
+    else if (_ic.startsWith('u:') && typeof uiIcon === 'function') wIcon = uiIcon(_ic.slice(2), 42);
     document.getElementById('meteor-target-icon').innerHTML = wIcon;
     updateMeteorWordBanner();
     meteorPromptSpoken = word.spoken;
