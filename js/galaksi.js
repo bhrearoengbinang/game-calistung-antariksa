@@ -335,7 +335,7 @@ function renderStickers() {
           state.coins -= STICKER_COST; state.unlockedStickers.push(st.id); saveState(); renderStickers();
           sfx.chest(); showToast(`Stiker ${st.label} terbuka dengan ${STICKER_COST} Koin!`); speak(`Hore! Stiker ${st.spoken} terbuka!`);
         } else {
-          sfx.softNo(); showToast(`Kumpulkan ${STICKER_COST} Koin (atau buka Peti Harta Karun) untuk membuka ${st.label}!`);
+          sfx.softNo(); showToast(`Kumpulkan ${STICKER_COST} Koin untuk membuka ${st.label}!`);
         }
         return;
       }

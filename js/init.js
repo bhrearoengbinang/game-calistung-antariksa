@@ -398,7 +398,7 @@ function setPageLocked(locked) {
   const nav = document.querySelector('nav[aria-label="Pilih Permainan"]');
   if (nav) nav.classList.toggle('timer-locked', locked);
   document.querySelectorAll('.tab-panel').forEach(sec => sec.classList.toggle('timer-locked', locked));
-  ['btn-back-home', 'btn-chest-hdr', 'btn-profile-pill'].forEach(id => {
+  ['btn-back-home', 'btn-profile-pill'].forEach(id => {
     const el = document.getElementById(id);
     if (!el) return;
     el.classList.toggle('timer-locked', locked);
@@ -486,7 +486,7 @@ function renderPlayTimerUI() {
       playTimerState.alerted = true;
       savePlayTimer();
       if (typeof sfx !== 'undefined' && sfx.success) sfx.success();
-      if (typeof speak === 'function') speak('Waktunya istirahat dulu ya, Astronot hebat.', { forceTTS: true });
+      if (typeof speak === 'function') speak('Waktu habis, istirahat dulu ya!');
     }
     if (breakModal) breakModal.classList.remove('hidden');
     return;

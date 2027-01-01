@@ -1,4 +1,4 @@
-const CACHE_NAME = 'misi-antariksa-pwa-v108';
+const CACHE_NAME = 'misi-antariksa-pwa-v110';
 const ASSETS = [
   './',
   './index.html',
@@ -39,6 +39,9 @@ const ASSETS = [
   './audio/sfx/launch.mp3',
   './audio/sfx/success.mp3',
   './audio/sfx/sparkle.mp3',
+  './audio/fx/waktu_habis.mp3',
+  './audio/fx/jelajah_temu.mp3',
+  './audio/fx/jelajah_rahasia.mp3',
 ];
 
 self.addEventListener('install', event => {

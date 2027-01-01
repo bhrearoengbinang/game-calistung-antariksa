@@ -765,9 +765,7 @@ function drawPlanetScene(dt) {
       state.planetIdx = (state.planetIdx + 1) % PLANETS.length;
       state.maxPlanetReached = Math.max(state.maxPlanetReached || 0, state.planetIdx);
       state.mathFuel = 0;
-      state.chestsReady += 1; // Bonus Treasure Chest every new planet!
       checkAchievements(); saveState(); updatePlanetUI(); renderMagicSkillBar(); renderGalBgBar();
-      spawnFloatingGain('btn-chest-hdr', '+1 Peti', '#B58414', 120);
       launchPhase = 'landing'; launchProgress = 0;
       mathStarted = false;
       syncMathStartUI();
@@ -989,7 +987,7 @@ function handleMathAnswer(num, btn) {
     if (readyLaunch) {
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
       sfx.launch(); launchPhase = 'launching'; launchProgress = 0;
-      fb.innerHTML = `<span class="inline-flex items-center gap-1.5">${stickerIcon('rocket', 18)}<span>Roket meluncur!</span>${uiIcon('chest', 18)}</span>`;
+      fb.innerHTML = `<span class="inline-flex items-center gap-1.5">${stickerIcon('rocket', 18)}<span>Roket meluncur!</span></span>`;
       awardMissionReward('Roket meluncur ke planet baru!', 2, 3);
     } else {
       sfx.success(); fb.innerHTML = `<span class="inline-flex items-center gap-1">${uiIcon('check', 16)}<span>Benar!</span>${uiIcon('flame', 15)}<span>+1</span></span>`;

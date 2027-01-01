@@ -37,9 +37,24 @@ API_BASE = "https://api.elevenlabs.io/v1"
 # =========================================================================
 VOICE_CLIPS = {}
 
-# Angka 0 - 12
-for n in range(0, 13):
-    VOICE_CLIPS[f"audio/num/{n}.mp3"] = str(n)
+# Angka 0 - 12 (dieja dalam Bahasa Indonesia agar tidak terbaca aksen Inggris)
+NUM_WORDS_ID = {
+    0: "nol",
+    1: "satu",
+    2: "dua",
+    3: "tiga",
+    4: "empat",
+    5: "lima",
+    6: "enam",
+    7: "tujuh",
+    8: "delapan",
+    9: "sembilan",
+    10: "sepuluh",
+    11: "sebelas",
+    12: "dua belas",
+}
+for n, text in NUM_WORDS_ID.items():
+    VOICE_CLIPS[f"audio/num/{n}.mp3"] = text
 
 # Operator & frasa hitungan
 for name, text in {
@@ -70,6 +85,9 @@ for name, text in {
     "tanya_kecil": "Mana yang lebih kecil?",
     "kertas_rahasia": "Hore! Empat gambar mewarnai rahasia sekarang sudah terbuka!",
     "gambar_selesai": "Keren sekali! Gambar mewarnaimu sudah selesai!",
+    "waktu_habis": "Waktu habis, istirahat dulu ya!",
+    "jelajah_temu": "Selamat! Kamu menemukan...",
+    "jelajah_rahasia": "Selamat! Kamu mendapatkan stiker rahasia!",
 }.items():
     VOICE_CLIPS[f"audio/fx/{name}.mp3"] = text
 
@@ -119,11 +137,56 @@ for sid, text in {
 }.items():
     VOICE_CLIPS[f"audio/story/{sid}.mp3"] = text
 
+# 40 Objek & Stiker Rahasia Jelajah Planet
+for jid, text in {
+    "j_tiger": "Harimau Angkasa",
+    "j_plant": "Tanaman Karnivora",
+    "j_mush": "Jamur Bercahaya",
+    "j_firefly": "Kunang Bintang",
+    "secret_jungle": "Kompas Hutan Emas",
+    "o_monster": "Monster Laut Ramah",
+    "o_octo": "Gurita Pelangi",
+    "o_jelly": "Ubur-Ubur Lampu",
+    "o_sub": "Kapal Selam Mini",
+    "secret_ocean": "Kerang Mutiara Laut",
+    "m_rover": "Rover Mars",
+    "m_flag": "Bendera Bulan",
+    "m_meteor": "Batu Meteor Merah",
+    "m_planet": "Pecahan Planet Mars",
+    "secret_mars": "Kunci Kristal Mars",
+    "w_robot": "Robot Penjaga",
+    "w_jet": "Pesawat Laser",
+    "w_sat": "Satelit Orbit",
+    "w_station": "Stasiun Angkasa",
+    "secret_war": "Perisai Pelangi",
+    "c_crystal": "Kristal Bintang",
+    "c_aurora": "Cahaya Aurora",
+    "c_nebula": "Kabut Nebula",
+    "c_comet": "Komet Kristal",
+    "secret_crystal": "Lentera Aurora",
+    "k_planet": "Bola Permen",
+    "k_heart": "Hati Gula",
+    "k_star": "Bintang Manis",
+    "k_cloud": "Pulau Awan",
+    "secret_candy": "Mahkota Permen Emas",
+    "i_peng": "Penguin Astronot",
+    "i_flake": "Salju Raksasa",
+    "i_planet": "Planet Es",
+    "i_scope": "Teleskop Kutub",
+    "secret_ice": "Tongkat Salju Bintang",
+    "r_pega": "Kuda Terbang",
+    "r_dragon": "Naga Pelangi",
+    "r_bridge": "Pelangi Langit",
+    "r_gold": "Planet Emas",
+    "secret_rainbow": "Emblem Istana Pelangi",
+}.items():
+    VOICE_CLIPS[f"audio/jelajah/{jid}.mp3"] = text
+
 # =========================================================================
 # 2. DAFTAR 9 SOUND EFFECTS (SFX) PENGGANTI TONE SYNTH
 # =========================================================================
 SFX_CLIPS = {
-    ""audio/sfx/pop.mp3": ("Crisp clear bright cartoon bubble pop UI button click, punchy and audible", 0.8),,
+    "audio/sfx/pop.mp3": ("Cute soft wooden bubble pop UI button click for a kids game, clean and gentle", 0.5),
     "audio/sfx/paint.mp3": ("Gentle playful wet paintbrush splash dab sound for a children coloring game", 0.6),
     "audio/sfx/strokeDone.mp3": ("Bright cheerful two-note xylophone chime ding, kid-friendly positive feedback", 0.7),
     "audio/sfx/softNo.mp3": ("Gentle soft comical low wooden boing, friendly wrong answer sound for kids, not harsh", 0.7),
@@ -151,19 +214,22 @@ def post_json(url, api_key, payload):
         return resp.read()
 
 
-def generate_voice(api_key, voice_id, model_id, out_path, text):
+def generate_voice(api_key, voice_id, model_id, out_path, text, language_code=None):
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     url = f"{API_BASE}/text-to-speech/{voice_id}?output_format=mp3_44100_64"
     payload = {
         "text": text,
         "model_id": model_id,
         "voice_settings": {
-            "stability": 0.45,
+            "stability": 0.50,
             "similarity_boost": 0.78,
-            "style": 0.35,
+            "style": 0.25,
             "use_speaker_boost": True,
         },
     }
+    # language_code didukung oleh eleven_flash_v2_5 dan eleven_turbo_v2_5
+    if language_code and ("flash" in model_id or "turbo" in model_id):
+        payload["language_code"] = language_code
     audio_bytes = post_json(url, api_key, payload)
     with open(out_path, "wb") as f:
         f.write(audio_bytes)
@@ -185,16 +251,30 @@ def generate_sfx(api_key, out_path, prompt, duration_sec):
 def main():
     parser = argparse.ArgumentParser(description="Generate Voice & SFX ElevenLabs untuk Misi Antariksa")
     parser.add_argument("--only", choices=["all", "voice", "sfx"], default="all")
-    parser.add_argument("--model", default="eleven_multilingual_v2", help="Default: eleven_multilingual_v2 (atau eleven_flash_v2_5 lebih hemat)")
+    parser.add_argument("--model", default="eleven_flash_v2_5", help="Default: eleven_flash_v2_5 (mendukung kunci bahasa --lang id & lebih hemat)")
+    parser.add_argument("--lang", default="id", help="Kunci bahasa ISO-639-1 (default: id, aktif di model flash/turbo)")
+    parser.add_argument("--folders", nargs="+", default=None, help="Filter subfolder audio tertentu, misal: --folders num word")
     parser.add_argument("--force", action="store_true", help="Timpa file MP3 yang sudah ada")
     parser.add_argument("--dry-run", action="store_true", help="Cek jumlah file & karakter tanpa memanggil API")
     parser.add_argument("--files", nargs="+", default=None, help="Filter nama file tertentu saja, misal: --files benar mulai_meteor salah_hitung salah_puzzle")
     args = parser.parse_args()
 
-    v_preview = {p: t for p, t in VOICE_CLIPS.items() if not args.files or os.path.splitext(os.path.basename(p))[0] in set(args.files) or p in set(args.files)}
-    s_preview = {p: v for p, v in SFX_CLIPS.items() if not args.files or os.path.splitext(os.path.basename(p))[0] in set(args.files) or p in set(args.files)}
-    total_chars = sum(len(t) for t in v_preview.values())
-    print(f"Ringkasan: {len(v_preview)} file Voice ({total_chars} karakter) + {len(s_preview)} file SFX")
+    def _match(path):
+        if args.folders:
+            parts = path.replace("\\", "/").split("/")
+            sub = parts[1] if len(parts) > 2 else ""
+            if sub not in set(args.folders):
+                return False
+        if args.files:
+            wanted = set(args.files)
+            if os.path.splitext(os.path.basename(path))[0] not in wanted and path not in wanted:
+                return False
+        return True
+
+    voice_items = {p: t for p, t in VOICE_CLIPS.items() if _match(p)} if args.only in ("all", "voice") else {}
+    sfx_items = {p: v for p, v in SFX_CLIPS.items() if _match(p)} if args.only in ("all", "sfx") else {}
+    total_chars = sum(len(t) for t in voice_items.values())
+    print(f"Ringkasan: {len(voice_items)} file Voice ({total_chars} karakter) + {len(sfx_items)} file SFX | model={args.model}, lang={args.lang}")
 
     if args.dry_run:
         print("Mode --dry-run aktif. Tidak ada kredit yang terpakai.")
@@ -207,13 +287,6 @@ def main():
     if args.only in ("all", "voice") and not voice_id:
         sys.exit("ERROR: ELEVENLABS_VOICE_ID belum diset di environment variable.")
 
-    voice_items = VOICE_CLIPS
-    sfx_items = SFX_CLIPS
-    if args.files:
-        wanted = set(args.files)
-        voice_items = {p: t for p, t in VOICE_CLIPS.items() if os.path.splitext(os.path.basename(p))[0] in wanted or p in wanted}
-        sfx_items = {p: v for p, v in SFX_CLIPS.items() if os.path.splitext(os.path.basename(p))[0] in wanted or p in wanted}
-
     if args.only in ("all", "voice"):
         print(f"\n--- Generating Voice ({args.model}) ---")
         for i, (path, text) in enumerate(voice_items.items(), 1):
@@ -222,7 +295,7 @@ def main():
                 continue
             print(f"[{i}/{len(voice_items)}] Voice -> {path} ({text})")
             try:
-                generate_voice(api_key, voice_id, args.model, path, text)
+                generate_voice(api_key, voice_id, args.model, path, text, language_code=args.lang)
                 time.sleep(0.25)
             except urllib.error.HTTPError as e:
                 print(f"  GAGAL {path}: HTTP {e.code} - {e.read().decode('utf-8', errors='ignore')[:200]}")

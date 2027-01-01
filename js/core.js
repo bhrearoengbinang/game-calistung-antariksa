@@ -173,7 +173,7 @@ const PLANETS = [
     desc: 'Awas ada perang laser di langit! Cepat isi 5 bahan bakar supaya roket bisa kabur!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Perang Antar Galaksi!' },
   { id: 'crystal', icon: '💎', sticker: 'crystal', short: 'Kristal', title: 'Planet 5: Planet Kristal Aurora',
-    rewardText: 'Hadiah Peti Harta Karun Emas!',
+    rewardText: 'Bonus +3 Koin Bintang!',
     desc: 'Hore! Kita selamat tiba di Planet Kristal yang indah dengan cahaya aurora!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kristal Aurora!' },
   { id: 'candy', icon: '🍭', sticker: 'candyplanet', short: 'Permen', title: 'Planet 6: Pulau Awan Permen',
@@ -181,7 +181,7 @@ const PLANETS = [
     desc: 'Awan lembut berwarna merah muda dan gunung permen raksasa!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Pulau Awan Permen!' },
   { id: 'ice', icon: '❄️', sticker: 'iceplanet', short: 'Salju', title: 'Planet 7: Kutub Es Bintang',
-    rewardText: 'Hadiah Peti Kristal Dingin!',
+    rewardText: 'Bonus +3 Koin Bintang!',
     desc: 'Salju berkilau dan danau es yang bisa dipantuli cahaya bintang!',
     arriveSpeech: 'Selamat, kamu berhasil mendarat di Planet Kutub Es Bintang!' },
   { id: 'rainbow', icon: '🌈', sticker: 'rainbowplanet', short: 'Istana', title: 'Planet 8: Istana Awan Pelangi',
@@ -410,15 +410,15 @@ function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.11, delay = 
 
 // ElevenLabs MP3 SFX Engine with Web Audio GainNode (supports >100% volume boost)
 const SFX_CONFIG = {
-  pop:        { src: './audio/sfx/pop.mp3',        gain: 2.2 },
-  paint:      { src: './audio/sfx/paint.mp3',      gain: 1.0 },
-  strokeDone: { src: './audio/sfx/strokeDone.mp3', gain: 1.0 },
-  softNo:     { src: './audio/sfx/softNo.mp3',     gain: 1.0 },
-  laser:      { src: './audio/sfx/laser.mp3',      gain: 0.9 },
-  chest:      { src: './audio/sfx/chest.mp3',      gain: 1.0 },
-  launch:     { src: './audio/sfx/launch.mp3',     gain: 0.95 },
-  success:    { src: './audio/sfx/success.mp3',    gain: 1.0 },
-  sparkle:    { src: './audio/sfx/sparkle.mp3',    gain: 1.4 }
+  pop:        { src: './audio/sfx/pop.mp3',        gain: 0.75 },
+  paint:      { src: './audio/sfx/paint.mp3',      gain: 0.32 },
+  strokeDone: { src: './audio/sfx/strokeDone.mp3', gain: 0.35 },
+  softNo:     { src: './audio/sfx/softNo.mp3',     gain: 0.35 },
+  laser:      { src: './audio/sfx/laser.mp3',      gain: 0.30 },
+  chest:      { src: './audio/sfx/chest.mp3',      gain: 0.38 },
+  launch:     { src: './audio/sfx/launch.mp3',     gain: 0.35 },
+  success:    { src: './audio/sfx/success.mp3',    gain: 0.38 },
+  sparkle:    { src: './audio/sfx/sparkle.mp3',    gain: 0.35 }
 };
 const sfxBufferCache = {};
 const sfxLoading = {};
@@ -576,9 +576,12 @@ function speakViaBundledMp3(text, opts = {}) {
 
   // 1. Prioritaskan ucapan jawaban salah / feedback lebih dulu
   //    (mencegah "kurang tepat" ikut terbaca sebagai operator "dikurang")
-  if (/kurang tepat|dihitung ulang|lihat lagi polanya|bandingkan lagi|bentuk yang lain/.test(lower)) {
-    return playMp3Sequence(['./audio/fx/kurang_tepat.mp3'], opts.onEnd);
-  }
+  if (/dihitung ulang/.test(lower)) return playMp3Sequence(['./audio/fx/salah_hitung.mp3'], opts.onEnd);
+  if (/lihat lagi polanya/.test(lower)) return playMp3Sequence(['./audio/fx/salah_pola.mp3'], opts.onEnd);
+  if (/bandingkan lagi/.test(lower)) return playMp3Sequence(['./audio/fx/salah_timbang.mp3'], opts.onEnd);
+  if (/bentuk yang lain/.test(lower)) return playMp3Sequence(['./audio/fx/salah_puzzle.mp3'], opts.onEnd);
+  if (/kurang tepat/.test(lower)) return playMp3Sequence(['./audio/fx/kurang_tepat.mp3'], opts.onEnd);
+  if (/waktu habis|waktunya istirahat|istirahat dulu/.test(lower)) return playMp3Sequence(['./audio/fx/waktu_habis.mp3'], opts.onEnd);
   if (/tangki (cat|cet) (sudah )?habis/.test(lower)) return playMp3Sequence(['./audio/fx/tank_habis.mp3'], opts.onEnd);
   if (/benar sekali/.test(lower)) return playMp3Sequence(['./audio/fx/benar.mp3'], opts.onEnd);
   if (/semua bentuk terpasang/.test(lower)) return playMp3Sequence(['./audio/fx/keren_puzzle.mp3'], opts.onEnd);
@@ -775,19 +778,10 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
     }
   }
   const prevLv = getCurrentLevelInfo().cur.lv;
-  const prevSkills = BRUSH_SKILLS.filter(s => isBrushSkillUnlocked(s.id)).length;
-  const prevChests = state.chestsReady || 0;
 
   state.stars += starsGain;
   state.coins += coinsGain;
-  state.chestStarCounter = Math.max(0, Number(state.chestStarCounter) || 0) + starsGain;
-  if (bonusChest) state.chestsReady += 1;
-  if (state.chestStarCounter >= 3) {
-    const earnedChests = Math.floor(state.chestStarCounter / 3);
-    state.chestsReady += earnedChests;
-    state.chestStarCounter = state.chestStarCounter % 3;
-  }
-  const chestsGained = Math.max(0, state.chestsReady - prevChests);
+  state.chestsReady = 0;
 
   checkAchievements();
   saveState();
@@ -795,12 +789,9 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
   renderGalBgBar();
   renderGarasi();
 
-  // Floating +1 / +2 / +1 🎁 animations right above the header counters & treasure chest!
+  // Floating +1 / +2 animations right above the header counters
   if (starsGain > 0) spawnFloatingGain('hdr-stars-pill', `+${starsGain}`, '#B58414', 0);
   if (coinsGain > 0) spawnFloatingGain('hdr-coins-pill', `+${coinsGain}`, '#C26D27', 120);
-  if (chestsGained > 0) {
-    spawnFloatingGain('btn-chest-hdr', `+${chestsGained} Peti`, '#B58414', 220);
-  }
 
   // Only show compact banner for Level Up
   const newLv = getCurrentLevelInfo().cur;
@@ -809,37 +800,6 @@ function awardMissionReward(reason, starsGain = 1, coinsGain = 2, bonusChest = f
   }
 }
 
-function openTreasureChest() {
-  if (state.chestsReady <= 0) {
-    sfx.softNo();
-    const need = Math.max(1, 3 - state.chestStarCounter);
-    showToast(`Kumpulkan ${need} ⭐ Bintang lagi untuk membuka Peti!`);
-    return;
-  }
-  state.chestsReady -= 1;
-  syncOpaqueModalTheme();
-  sfx.chest();
-
-  // All unlockables must be bought with coins, so chests always award coins!
-  const coinRolls = [5, 8, 10];
-  const bonusCoins = coinRolls[Math.floor(Math.random() * coinRolls.length)];
-  const title = bonusCoins >= 10 ? 'Jackpot Koin!' : 'Harta Karun Koin!';
-  const spokenTitle = title;
-  const desc = `Kamu mendapat +${bonusCoins} Koin Bintang untuk belanja di Garasi, Warnai, atau Galaksi!`;
-  state.coins += bonusCoins;
-
-  checkAchievements();
-  saveState();
-  renderGarasi();
-  spawnFloatingGain('hdr-coins-pill', `+${bonusCoins}`, '#C26D27', 120);
-  document.getElementById('chest-reward-icon').innerHTML = coinSVG(58);
-  document.getElementById('chest-reward-title').textContent = title;
-  document.getElementById('chest-reward-desc').textContent = desc;
-  document.getElementById('chest-modal').classList.remove('hidden');
-  speak(`Hore! ${spokenTitle}`, { excited: true });
-}
-
-document.getElementById('btn-chest-hdr').addEventListener('click', openTreasureChest);
 document.getElementById('chest-close-btn').addEventListener('click', () => {
   document.getElementById('chest-modal').classList.add('hidden');
 });
@@ -865,11 +825,7 @@ function updateHeader() {
   if (vImg) vImg.src = state.voiceEnabled ? './assets/ui/ui_speaker.png' : './assets/ui/ui_speaker_mute.png';
 
   const chestBtn = document.getElementById('btn-chest-hdr');
-  if (state.chestsReady > 0) {
-    chestBtn.classList.remove('hidden');
-    chestBtn.classList.add('inline-flex');
-    document.getElementById('hdr-chest-count').textContent = `${state.chestsReady} Peti!`;
-  } else {
+  if (chestBtn) {
     chestBtn.classList.add('hidden');
     chestBtn.classList.remove('inline-flex');
   }

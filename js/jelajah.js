@@ -442,14 +442,20 @@ function completeJelajahStep() {
 
   const fb = document.getElementById('jelajah-feedback');
   if (newDisc && newDisc.isSecret) {
-    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('chest', 16)}<span>STIKER RAHASIA! ${newDisc.name} masuk ke Stiker Galaksi!</span></span>`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('sparkle', 16)}<span>STIKER RAHASIA! ${newDisc.name} masuk ke Stiker Galaksi!</span></span>`;
     showJelajahDiscoveryModal(newDisc, pl);
+    if (state.voiceEnabled && typeof playMp3Sequence === 'function') {
+      setTimeout(() => playMp3Sequence(['./audio/fx/jelajah_rahasia.mp3', `./audio/jelajah/${newDisc.id}.mp3`]), 220);
+    }
     if (typeof renderStickers === 'function') renderStickers();
   } else if (newDisc) {
     if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('sparkle', 16)}<span>Menemukan: ${newDisc.name}! (${nextSteps}/${JELAJAH_MAX_STEPS})</span></span>`;
     showJelajahDiscoveryModal(newDisc, pl);
+    if (state.voiceEnabled && typeof playMp3Sequence === 'function') {
+      setTimeout(() => playMp3Sequence(['./audio/fx/jelajah_temu.mp3', `./audio/jelajah/${newDisc.id}.mp3`]), 220);
+    }
   } else if (finishedAll) {
-    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('trophy', 16)}<span>Jelajah ${pl.short} selesai 5/5! +8 Koin &amp; +1 Peti!</span></span>`;
+    if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('trophy', 16)}<span>Jelajah ${pl.short} selesai 5/5! +8 Koin!</span></span>`;
   } else {
     if (fb) fb.innerHTML = `<span style="display:inline-flex;align-items:center;gap:5px;">${uiIcon('footprint', 16)}<span>Langkah ${nextSteps}/${JELAJAH_MAX_STEPS} berhasil! +2 Koin!</span></span>`;
   }
