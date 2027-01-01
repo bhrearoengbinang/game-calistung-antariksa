@@ -161,9 +161,11 @@ function generateJelajahCard() {
     return true;
   };
   if (jelajahLevel === 'dasar') {
-    const vPick = shuffleArr(vowels).slice(0, 4);
-    vPick.forEach(v => addItem(`${entry.c}${v} ${entry.c}${v}`));
-    // Build all unique mixed pairs and shuffle them so no duplicates ever appear
+    // Dasar: hanya 1 suku kata murni (contoh: ha, hi, hu, he, ho)
+    shuffleArr(vowels).forEach(v => addItem(`${entry.c}${v}`));
+  } else {
+    // Lanjut: 2 suku kata (kata dari entry.words) + suku kata campuran (contoh: ha hi, hu he)
+    shuffleArr(entry.words).slice(0, 4).forEach(w => addItem(w));
     const allMixed = [];
     for (let i = 0; i < vowels.length; i++) {
       for (let j = 0; j < vowels.length; j++) {
@@ -171,9 +173,6 @@ function generateJelajahCard() {
       }
     }
     shuffleArr(allMixed).forEach(t => { if (items.length < 8) addItem(t); });
-  } else {
-    shuffleArr(vowels).forEach(v => addItem(`${entry.c}${v}`));
-    shuffleArr(entry.words).forEach(w => { if (items.length < 8) addItem(w); });
   }
   jelajahCard = { c: entry.c, bg: jelajahLevel === 'dasar' ? '#FFFFFF' : entry.bg, items };
   jelajahItemIdx = 0;
