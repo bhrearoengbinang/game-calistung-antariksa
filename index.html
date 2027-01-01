@@ -488,49 +488,45 @@
     .quest-cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      gap: 12px;
     }
-    @media (min-width: 640px) {
+    @media (min-width: 768px) {
       .quest-cards-grid {
-        gap: 14px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
       }
     }
     .mission-card {
       border-radius: 18px;
       border: 2px solid var(--border);
-      padding: 12px;
+      background: var(--card);
+      padding: 16px 14px 14px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 9px;
+      gap: 10px;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.15s ease;
-      box-shadow: 0 3px 0 rgba(35, 43, 56, 0.07);
+      box-shadow: 0 4px 12px rgba(35, 43, 56, 0.06);
+      transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease, box-shadow 140ms ease;
+    }
+    .mission-card:hover {
+      border-color: var(--mission-accent, #5D90B5);
+      background: #FAFBF9;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 18px rgba(35, 43, 56, 0.10);
     }
     .mission-card:active {
-      transform: translateY(1px);
+      transform: scale(0.98);
     }
     .mission-card-icon-wrap {
-      width: 60px;
-      height: 60px;
+      width: 82px;
+      height: 82px;
       margin: 2px auto;
-      border-radius: 16px;
-      border: 1.5px solid var(--border);
-      background: var(--card);
+      border-radius: 20px;
+      background: var(--mission-icon-bg, rgba(93, 144, 181, 0.14));
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 6px;
-    }
-    @media (min-width: 640px) {
-      .mission-card {
-        padding: 16px;
-        gap: 11px;
-      }
-      .mission-card-icon-wrap {
-        width: 72px;
-        height: 72px;
-      }
+      padding: 8px;
     }
     .timer-locked { opacity: 0.38; pointer-events: none; filter: grayscale(0.3); transition: opacity .25s ease, filter .25s ease; }
     @keyframes timerPulse {
@@ -804,7 +800,7 @@
       <!-- 4 Main Missions Grid -->
       <div class="quest-cards-grid">
         <!-- MISI 1: WARNAI -->
-        <div id="quest-card-paint" data-goto="baca" class="goto-btn mission-card" style="border-color: rgba(93, 144, 181, 0.52); background: rgba(111, 163, 199, 0.12);">
+        <div id="quest-card-paint" data-goto="baca" class="goto-btn mission-card" style="--mission-accent: #5D90B5; --mission-icon-bg: rgba(93, 144, 181, 0.15);">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Cat &amp; Eja</span>
             <span id="quest-paint-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/4</span>
@@ -822,7 +818,7 @@
         </div>
 
         <!-- MISI 2: METEOR -->
-        <div id="quest-card-meteor" data-goto="meteor" class="goto-btn mission-card" style="border-color: rgba(201, 111, 94, 0.52); background: rgba(217, 119, 102, 0.12);">
+        <div id="quest-card-meteor" data-goto="meteor" class="goto-btn mission-card" style="--mission-accent: #C96F5E; --mission-icon-bg: rgba(201, 111, 94, 0.15);">
           <div class="flex items-center justify-between gap-1">
             <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Tangkis</span>
             <span id="quest-meteor-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
@@ -840,7 +836,7 @@
         </div>
 
         <!-- MISI 3: HITUNG ROKET -->
-        <div id="quest-card-fuel" data-goto="hitung" class="goto-btn mission-card" style="border-color: rgba(91, 140, 104, 0.54); background: rgba(126, 168, 134, 0.13);">
+        <div id="quest-card-fuel" data-goto="hitung" class="goto-btn mission-card" style="--mission-accent: #5B8C68; --mission-icon-bg: rgba(91, 140, 104, 0.15);">
           <div class="flex items-center justify-between gap-1">
             <span id="quest-fuel-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Ke Danau</span>
             <span id="quest-fuel-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
@@ -858,7 +854,7 @@
         </div>
 
         <!-- MISI 4: JELAJAH & PETA 8 PLANET -->
-        <div id="quest-card-jelajah" class="mission-card" style="border-color: rgba(201, 169, 78, 0.68); background: rgba(242, 201, 76, 0.14);">
+        <div id="quest-card-jelajah" class="mission-card" style="--mission-accent: #C9A94E; --mission-icon-bg: rgba(242, 201, 76, 0.22);">
           <div class="flex items-center justify-between gap-1">
             <span id="quest-jelajah-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">8 Planet</span>
             <span id="quest-jelajah-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
