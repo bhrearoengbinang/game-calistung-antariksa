@@ -528,6 +528,30 @@
       justify-content: center;
       padding: 8px;
     }
+    .hdr-pill-clickable {
+      padding: 4px 10px 4px 6px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(93, 144, 181, 0.42);
+      background: linear-gradient(180deg, #FFFFFF 0%, #F3F6FA 100%);
+      box-shadow: 0 2px 6px rgba(35, 43, 56, 0.08);
+      transition: transform 120ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+    .hdr-pill-clickable:hover {
+      border-color: #5D90B5;
+      box-shadow: 0 4px 10px rgba(35, 43, 56, 0.12);
+      transform: translateY(-1px);
+    }
+    .hdr-pill-clickable:active {
+      transform: scale(0.98);
+    }
+    .hdr-pill-caret {
+      font-size: 0.95rem;
+      font-weight: 800;
+      opacity: 0.82;
+      margin-left: 2px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
     .timer-locked { opacity: 0.38; pointer-events: none; filter: grayscale(0.3); transition: opacity .25s ease, filter .25s ease; }
     @keyframes timerPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(230, 197, 103, 0.78), 0 0 12px rgba(230, 197, 103, 0.45); }
@@ -713,7 +737,7 @@
     <header class="app-header">
       <div class="app-header-top">
         <div class="flex items-center gap-2 min-w-0">
-          <button id="btn-profile-pill" type="button" class="flex items-center gap-2 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer" title="Ketuk untuk ubah profil anak">
+          <button id="btn-profile-pill" type="button" class="game-btn hdr-pill-clickable flex items-center gap-2 min-w-0 text-left cursor-pointer" title="Lihat Profil &amp; Nilai Anak">
             <span class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border border-[var(--border)] relative overflow-hidden" style="background: rgba(111, 163, 199, 0.18);">
               <span id="hdr-pet-emoji" class="text-lg leading-none flex items-center justify-center" aria-hidden="true">🐱</span>
             </span>
@@ -725,6 +749,7 @@
               <span id="hdr-subtitle" class="block text-[11px] text-[var(--muted-foreground)] font-semibold leading-tight truncate">Kadet Bintang</span>
               <span id="hdr-profile-label" class="hidden"></span>
             </span>
+            <span class="hdr-pill-caret" aria-hidden="true">▾</span>
           </button>
         </div>
 
@@ -757,8 +782,8 @@
             <img src="./assets/ui/ui_chest.png" alt="peti" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-chest-count">1</span>
           </button>
         </div>
-        <button id="hdr-timer-pill" type="button" class="game-btn hdr-pill timer-start-glow shrink-0 tabular-nums" title="Klik untuk mulai timer 10 menit">
-          <img src="./assets/ui/ui_timer.png" alt="timer" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-timer-text">10:00</span>
+        <button id="hdr-timer-pill" type="button" class="game-btn hdr-pill hdr-pill-clickable timer-start-glow shrink-0 tabular-nums" title="Klik untuk mulai atau atur jadwal timer (PIN Orang Tua)">
+          <img src="./assets/ui/ui_timer.png" alt="timer" class="w-3.5 h-3.5 object-contain shrink-0" draggable="false" /><span id="hdr-timer-text">10:00</span><span class="hdr-pill-caret" aria-hidden="true">▾</span>
         </button>
       </div>
     </header>
@@ -805,7 +830,7 @@
             <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Cat &amp; Eja</span>
             <span id="quest-paint-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/4</span>
           </div>
-          <div class="mission-card-icon-wrap anim-float">
+          <div class="mission-card-icon-wrap">
             <img src="./assets/ui/misi_warnai.png" alt="Warnai" class="w-full h-full object-contain pointer-events-none" draggable="false" />
           </div>
           <div class="text-center space-y-1.5">
@@ -823,7 +848,7 @@
             <span class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Tangkis</span>
             <span id="quest-meteor-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
-          <div class="mission-card-icon-wrap anim-float">
+          <div class="mission-card-icon-wrap">
             <img src="./assets/ui/misi_meteor.png" alt="Tangkis Meteor" class="w-full h-full object-contain pointer-events-none" draggable="false" />
           </div>
           <div class="text-center space-y-1.5">
@@ -841,7 +866,7 @@
             <span id="quest-fuel-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">Ke Danau</span>
             <span id="quest-fuel-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
-          <div class="mission-card-icon-wrap anim-float">
+          <div class="mission-card-icon-wrap">
             <img src="./assets/ui/ui_hitung.png" alt="Hitung Roket" class="w-full h-full object-contain pointer-events-none" draggable="false" />
           </div>
           <div class="text-center space-y-1.5">
@@ -859,7 +884,7 @@
             <span id="quest-jelajah-sub" class="text-[11px] font-bold text-[var(--muted-foreground)] truncate">8 Planet</span>
             <span id="quest-jelajah-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-lg border border-[var(--border)] bg-[var(--card)] tabular-nums">0/5</span>
           </div>
-          <div class="mission-card-icon-wrap anim-float">
+          <div class="mission-card-icon-wrap">
             <img src="./assets/ui/ui_jelajah.png" alt="Jelajah Planet" class="w-full h-full object-contain pointer-events-none" draggable="false" />
           </div>
           <div class="text-center space-y-1.5">
@@ -1587,6 +1612,69 @@
     <!-- =========================================================
          PARENT CORNER MODAL (SOLID OPAQUE)
          ========================================================= -->
+    <!-- MODAL: PROFIL & RINGKASAN BELAJAR ANAK (TANPA PIN) -->
+    <div id="child-profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
+      <div class="rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
+        <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: #D8D2C5;">
+          <div>
+            <h2 id="child-profile-modal-title" class="text-base font-bold">Profil Astronot Kecil</h2>
+            <p id="child-profile-modal-sub" class="text-xs opacity-75">Ringkasan aktivitas belajar</p>
+          </div>
+          <button id="child-profile-close" type="button" class="w-8 h-8 rounded-xl border flex items-center justify-center text-sm font-bold" style="border-color: #D8D2C5;">✕</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 text-center">
+          <div class="rounded-xl border p-3 bg-white" style="border-color: #D8D2C5;">
+            <div id="stat-read" class="text-2xl font-extrabold tabular-nums text-[#5D90B5]">0</div>
+            <div class="text-xs font-semibold opacity-75 mt-0.5">Kata Ditulis</div>
+          </div>
+          <div class="rounded-xl border p-3 bg-white" style="border-color: #D8D2C5;">
+            <div id="stat-meteor" class="text-2xl font-extrabold tabular-nums text-[#C96F5E]">0</div>
+            <div class="text-xs font-semibold opacity-75 mt-0.5">Meteor Ditangkis</div>
+          </div>
+          <div class="rounded-xl border p-3 bg-white" style="border-color: #D8D2C5;">
+            <div id="stat-math" class="text-2xl font-extrabold tabular-nums text-[#5B8C68]">0</div>
+            <div class="text-xs font-semibold opacity-75 mt-0.5">Soal Berhitung</div>
+          </div>
+          <div class="rounded-xl border p-3 bg-white" style="border-color: #D8D2C5;">
+            <div id="stat-badges" class="text-2xl font-extrabold tabular-nums text-[#C9A94E]">0</div>
+            <div class="text-xs font-semibold opacity-75 mt-0.5">Lencana Prestasi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODAL: JADWAL BERMAIN ANAK (PAKAI PIN ORANG TUA) -->
+    <div id="timer-schedule-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
+      <div class="rounded-2xl max-w-md w-full p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
+        <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: #D8D2C5;">
+          <div>
+            <h2 class="text-base font-bold">Jadwal Bermain Anak</h2>
+            <p class="text-xs opacity-75">Status waktu: <strong id="parent-timer-status" class="tabular-nums">10:00</strong></p>
+          </div>
+          <button id="timer-schedule-close" type="button" class="w-8 h-8 rounded-xl border flex items-center justify-center text-sm font-bold" style="border-color: #D8D2C5;">✕</button>
+        </div>
+
+        <div class="rounded-xl border p-4 text-xs space-y-3 bg-white" style="border-color: #D8D2C5;">
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block space-y-1">
+              <span class="opacity-75 font-semibold">Durasi Main (menit)</span>
+              <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="w-full px-3 py-2 rounded-lg border text-xs font-bold bg-transparent" style="border-color: #D8D2C5;" />
+            </label>
+            <label class="block space-y-1">
+              <span class="opacity-75 font-semibold">Refresh Tiap (jam)</span>
+              <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="w-full px-3 py-2 rounded-lg border text-xs font-bold bg-transparent" style="border-color: #D8D2C5;" />
+            </label>
+          </div>
+          <div class="flex gap-2">
+            <button id="parent-save-schedule-btn" type="button" class="flex-1 py-2 rounded-lg border font-bold" style="background: rgba(93,144,181,0.20); border-color: #5D90B5;">Simpan Jadwal</button>
+            <button id="parent-refill-timer-btn" type="button" class="px-3 py-2 rounded-lg border font-bold" style="background: rgba(126,168,134,0.22); border-color: #7EA886;">Isi Ulang</button>
+          </div>
+          <p class="text-[11px] opacity-75 leading-relaxed">Isi <strong>0</strong> pada Refresh jika tidak ingin ada jeda. Jadwal tersimpan otomatis di akun Google ini.</p>
+        </div>
+      </div>
+    </div>
+
     <div id="parent-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" style="background: rgba(18, 24, 36, 0.72); backdrop-filter: blur(4px);">
       <div id="parent-modal-card" class="rounded-2xl max-w-md w-full p-4 sm:p-5 space-y-4 max-h-[90vh] overflow-y-auto shadow-2xl border" style="background-color: #FAF8F3; color: #1F2937; border-color: #D8D2C5;">
         <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: inherit;">
@@ -1614,25 +1702,6 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 text-center">
-          <div class="rounded-xl border p-2" style="border-color: inherit;">
-            <div id="stat-read" class="text-lg font-extrabold tabular-nums">0</div>
-            <div class="text-[11px] opacity-75">Kata</div>
-          </div>
-          <div class="rounded-xl border p-2" style="border-color: inherit;">
-            <div id="stat-meteor" class="text-lg font-extrabold tabular-nums">0</div>
-            <div class="text-[11px] opacity-75">Meteor</div>
-          </div>
-          <div class="rounded-xl border p-2" style="border-color: inherit;">
-            <div id="stat-math" class="text-lg font-extrabold tabular-nums">0</div>
-            <div class="text-[11px] opacity-75">Hitung</div>
-          </div>
-          <div class="rounded-xl border p-2" style="border-color: inherit;">
-            <div id="stat-badges" class="text-lg font-extrabold tabular-nums">0</div>
-            <div class="text-[11px] opacity-75">Lencana</div>
-          </div>
-        </div>
-
         <div class="space-y-2 text-xs">
           <div class="flex items-center justify-between p-2.5 rounded-xl border gap-2" style="border-color: inherit;">
             <span class="font-semibold">Sumber Suara</span>
@@ -1640,27 +1709,6 @@
               <button id="voice-mode-tts" type="button" class="px-2 py-1 rounded-md font-bold">TTS HP/PC</button>
               <button id="voice-mode-mp3" type="button" class="px-2 py-1 rounded-md font-bold">MP3 Bawaan</button>
             </div>
-          </div>
-          <div class="rounded-xl border p-3 text-xs space-y-2.5" style="border-color: inherit;">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold"><img src="./assets/ui/ui_timer.png" alt="" width="14" height="14" class="inline-block align-[-0.2em] object-contain shrink-0" style="max-width:14px;max-height:14px;width:auto;height:auto;object-fit:contain;" draggable="false" /> Jadwal Bermain Anak</span>
-              <span id="parent-timer-status" class="font-bold tabular-nums opacity-80">10:00</span>
-            </div>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="block space-y-1">
-                <span class="opacity-75 font-medium">Durasi Main (menit)</span>
-                <input id="parent-play-mins" type="number" min="1" max="120" step="1" value="10" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent" style="border-color: inherit;" />
-              </label>
-              <label class="block space-y-1">
-                <span class="opacity-75 font-medium">Refresh Tiap (jam)</span>
-                <input id="parent-cooldown-hrs" type="number" min="0" max="24" step="0.5" value="3" class="w-full px-2.5 py-1.5 rounded-lg border text-xs font-bold bg-transparent" style="border-color: inherit;" />
-              </label>
-            </div>
-            <div class="flex gap-1.5">
-              <button id="parent-save-schedule-btn" type="button" class="flex-1 py-1.5 rounded-lg border font-bold" style="background: rgba(93,144,181,0.20); border-color: #5D90B5;">Simpan Jadwal</button>
-              <button id="parent-refill-timer-btn" type="button" class="px-2.5 py-1.5 rounded-lg border font-bold" style="background: rgba(126,168,134,0.22); border-color: #7EA886;">Isi Ulang Timer</button>
-            </div>
-            <p class="text-[10.5px] opacity-70 leading-snug">Isi <strong>0</strong> pada Refresh jika tidak ingin ada jeda. Jadwal tersimpan otomatis di akun Google ini.</p>
           </div>
           <div class="rounded-xl border p-3 text-xs space-y-2" style="border-color: inherit;">
             <div class="flex items-center justify-between gap-2">

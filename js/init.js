@@ -195,7 +195,46 @@ if (savePinBtn) {
     showToast('PIN 6 digit tersimpan & disinkronkan ke akun!');
   });
 }
-document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); requestParentModal(true); });
+const childProfileModal = document.getElementById('child-profile-modal');
+const timerScheduleModal = document.getElementById('timer-schedule-modal');
+
+function openChildProfileModal() {
+  const nm = (state.childName || '').trim() || 'Astronot Kecil';
+  const ag = (state.childAge || '').trim();
+  const tEl = document.getElementById('child-profile-modal-title');
+  const sEl = document.getElementById('child-profile-modal-sub');
+  if (tEl) tEl.textContent = `Profil ${nm}`;
+  if (sEl) sEl.textContent = ag ? `Usia ${ag} tahun · Ringkasan aktivitas belajar` : 'Ringkasan aktivitas belajar';
+  const rEl = document.getElementById('stat-read');
+  const mEl = document.getElementById('stat-meteor');
+  const maEl = document.getElementById('stat-math');
+  const bEl = document.getElementById('stat-badges');
+  if (rEl) rEl.textContent = String(state.stats.readCount);
+  if (mEl) mEl.textContent = String(state.stats.meteorHits);
+  if (maEl) maEl.textContent = String(state.stats.mathCount);
+  if (bEl) bEl.textContent = String(state.unlockedBadges.length);
+  if (childProfileModal) childProfileModal.classList.remove('hidden');
+}
+
+function openTimerScheduleModal() {
+  const minsEl = document.getElementById('parent-play-mins');
+  const hrsEl = document.getElementById('parent-cooldown-hrs');
+  if (minsEl) minsEl.value = String(Math.max(1, Math.min(120, Number(state.playDurationMin) || 10)));
+  if (hrsEl) hrsEl.value = String((typeof state.cooldownHours === 'number' && !isNaN(state.cooldownHours)) ? state.cooldownHours : 3);
+  if (timerScheduleModal) timerScheduleModal.classList.remove('hidden');
+}
+
+document.getElementById('btn-profile-pill').addEventListener('click', () => { sfx.pop(); openChildProfileModal(); });
+const cpClose = document.getElementById('child-profile-close');
+if (cpClose && childProfileModal) {
+  cpClose.addEventListener('click', () => childProfileModal.classList.add('hidden'));
+  childProfileModal.addEventListener('click', e => { if (e.target === childProfileModal) childProfileModal.classList.add('hidden'); });
+}
+const tsClose = document.getElementById('timer-schedule-close');
+if (tsClose && timerScheduleModal) {
+  tsClose.addEventListener('click', () => timerScheduleModal.classList.add('hidden'));
+  timerScheduleModal.addEventListener('click', e => { if (e.target === timerScheduleModal) timerScheduleModal.classList.add('hidden'); });
+}
 document.getElementById('parent-close').addEventListener('click', () => parentModal.classList.add('hidden'));
 parentModal.addEventListener('click', e => { if (e.target === parentModal) parentModal.classList.add('hidden'); });
 
@@ -508,7 +547,7 @@ if (hdrTimerPill) {
       const readyModal = document.getElementById('ready-timer-modal');
       if (readyModal) readyModal.classList.remove('hidden');
     } else if (!playTimerState.cooldownEndAt) {
-      requestParentModal(false);
+      requestParentPin(() => openTimerScheduleModal());
     }
   });
 }
