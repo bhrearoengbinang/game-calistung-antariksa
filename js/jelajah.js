@@ -150,7 +150,9 @@ function shuffleArr(arr) {
 }
 
 function generateJelajahCard() {
-  const entry = JELAJAH_CONSONANTS[Math.floor(Math.random() * JELAJAH_CONSONANTS.length)];
+  const prevC = jelajahCard ? jelajahCard.c : null;
+  const poolC = JELAJAH_CONSONANTS.filter(e => e.c !== prevC);
+  const entry = poolC[Math.floor(Math.random() * poolC.length)] || JELAJAH_CONSONANTS[0];
   const vowels = ['a', 'i', 'u', 'e', 'o'];
   let items = [];
   const used = new Set();
@@ -161,18 +163,35 @@ function generateJelajahCard() {
     return true;
   };
   if (jelajahLevel === 'dasar') {
-    // Dasar: hanya 1 suku kata murni (contoh: ha, hi, hu, he, ho)
-    shuffleArr(vowels).forEach(v => addItem(`${entry.c}${v}`));
-  } else {
-    // Lanjut: 2 suku kata (kata dari entry.words) + suku kata campuran (contoh: ha hi, hu he)
-    shuffleArr(entry.words).slice(0, 4).forEach(w => addItem(w));
-    const allMixed = [];
+    // Dasar: variasi acak 1 suku kata (wa, wi) + 2 suku kata huruf sama kembar (wa wa, wo wo) & beda vokal (wa wi, wi wo)
+    const singlePick = shuffleArr(vowels).slice(0, 3);
+    singlePick.forEach(v => addItem(`${entry.c}${v}`));
+
+    const samePairs = shuffleArr(vowels).slice(0, 2);
+    samePairs.forEach(v => addItem(`${entry.c}${v} ${entry.c}${v}`));
+
+    const diffPairs = [];
     for (let i = 0; i < vowels.length; i++) {
       for (let j = 0; j < vowels.length; j++) {
-        if (i !== j) allMixed.push(`${entry.c}${vowels[i]} ${entry.c}${vowels[j]}`);
+        if (i !== j) diffPairs.push(`${entry.c}${vowels[i]} ${entry.c}${vowels[j]}`);
       }
     }
-    shuffleArr(allMixed).forEach(t => { if (items.length < 8) addItem(t); });
+    shuffleArr(diffPairs).forEach(t => { if (items.length < 8) addItem(t); });
+    items = shuffleArr(items);
+  } else {
+    // Lanjut: 2 suku kata (kata bermakna) + suku kata campuran lintas konsonan secara acak
+    shuffleArr(entry.words).slice(0, 4).forEach(w => addItem(w));
+
+    const otherConsonants = shuffleArr(JELAJAH_CONSONANTS.filter(e => e.c !== entry.c)).slice(0, 6);
+    const crossMixed = [];
+    otherConsonants.forEach(o => {
+      const v1 = vowels[Math.floor(Math.random() * vowels.length)];
+      const v2 = vowels[Math.floor(Math.random() * vowels.length)];
+      crossMixed.push(`${entry.c}${v1} ${o.c}${v2}`);
+      crossMixed.push(`${o.c}${v2} ${entry.c}${v1}`);
+    });
+    shuffleArr(crossMixed).forEach(t => { if (items.length < 8) addItem(t); });
+    items = shuffleArr(items);
   }
   jelajahCard = { c: entry.c, bg: jelajahLevel === 'dasar' ? '#FFFFFF' : entry.bg, items };
   jelajahItemIdx = 0;
