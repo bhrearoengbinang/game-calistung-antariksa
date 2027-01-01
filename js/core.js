@@ -408,31 +408,79 @@ function playTone(freq, duration = 0.14, type = 'sine', gainVal = 0.11, delay = 
   osc.start(now); osc.stop(now + duration + 0.02);
 }
 
+// ElevenLabs MP3 SFX Engine with Web Audio GainNode (supports >100% volume boost)
+const SFX_CONFIG = {
+  pop:        { src: './audio/sfx/pop.mp3',        gain: 2.2 },
+  paint:      { src: './audio/sfx/paint.mp3',      gain: 1.0 },
+  strokeDone: { src: './audio/sfx/strokeDone.mp3', gain: 1.0 },
+  softNo:     { src: './audio/sfx/softNo.mp3',     gain: 1.0 },
+  laser:      { src: './audio/sfx/laser.mp3',      gain: 0.9 },
+  chest:      { src: './audio/sfx/chest.mp3',      gain: 1.0 },
+  launch:     { src: './audio/sfx/launch.mp3',     gain: 0.95 },
+  success:    { src: './audio/sfx/success.mp3',    gain: 1.0 },
+  sparkle:    { src: './audio/sfx/sparkle.mp3',    gain: 1.4 }
+};
+const sfxBufferCache = {};
+const sfxLoading = {};
+
+function preloadSfxBuffer(name) {
+  const cfg = SFX_CONFIG[name];
+  if (!cfg || sfxBufferCache[name] || sfxLoading[name]) return;
+  const ctx = getAudioCtx();
+  if (!ctx) return;
+  sfxLoading[name] = fetch(cfg.src)
+    .then(r => (r.ok ? r.arrayBuffer() : null))
+    .then(ab => (ab ? ctx.decodeAudioData(ab) : null))
+    .then(buf => { if (buf) sfxBufferCache[name] = buf; })
+    .catch(() => {})
+    .finally(() => { delete sfxLoading[name]; });
+}
+
+function playSfxMp3(name, fallbackFn) {
+  if (!state.voiceEnabled) return;
+  const cfg = SFX_CONFIG[name];
+  const ctx = getAudioCtx();
+  if (cfg && ctx && sfxBufferCache[name]) {
+    try {
+      const src = ctx.createBufferSource();
+      const gainNode = ctx.createGain();
+      src.buffer = sfxBufferCache[name];
+      gainNode.gain.setValueAtTime(cfg.gain, ctx.currentTime);
+      src.connect(gainNode);
+      gainNode.connect(ctx.destination);
+      src.start(0);
+      return;
+    } catch (_) {}
+  }
+  if (cfg) {
+    preloadSfxBuffer(name);
+    try {
+      const a = new Audio(cfg.src);
+      a.volume = Math.min(1, cfg.gain);
+      const p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(() => { if (fallbackFn) fallbackFn(); });
+      return;
+    } catch (_) {}
+  }
+  if (fallbackFn) fallbackFn();
+}
+
+// Preload all SFX buffers on first user gesture for zero-latency playback
+window.addEventListener('pointerdown', function _warmSfxOnce() {
+  Object.keys(SFX_CONFIG).forEach(preloadSfxBuffer);
+  window.removeEventListener('pointerdown', _warmSfxOnce);
+}, { passive: true });
+
 const sfx = {
-  pop()        { playTone(520, 0.09, 'sine', 0.10); playTone(680, 0.08, 'sine', 0.07, 0.04); },
-  paint()      { playTone(440, 0.10, 'triangle', 0.09); playTone(587, 0.12, 'sine', 0.07, 0.05); },
-  strokeDone() { playTone(587, 0.10, 'triangle', 0.10); playTone(784, 0.13, 'sine', 0.10, 0.07); },
-  softNo()     { playTone(290, 0.14, 'sine', 0.08); playTone(250, 0.16, 'sine', 0.07, 0.08); },
-  laser()      { playTone(880, 0.08, 'triangle', 0.09); playTone(1240, 0.10, 'sine', 0.08, 0.04); },
-  chest()      {
-    playTone(523, 0.12, 'triangle', 0.11, 0.00);
-    playTone(659, 0.12, 'triangle', 0.11, 0.09);
-    playTone(784, 0.12, 'triangle', 0.12, 0.18);
-    playTone(1046, 0.30, 'sine', 0.13, 0.27);
-  },
-  launch()     {
-    playTone(220, 0.25, 'sawtooth', 0.05, 0.0);
-    playTone(330, 0.25, 'triangle', 0.08, 0.15);
-    playTone(523, 0.25, 'triangle', 0.10, 0.30);
-    playTone(784, 0.35, 'sine', 0.12, 0.45);
-  },
-  success()    {
-    playTone(523.25, 0.14, 'triangle', 0.11, 0.00);
-    playTone(659.25, 0.14, 'triangle', 0.11, 0.10);
-    playTone(783.99, 0.18, 'triangle', 0.12, 0.20);
-    playTone(1046.5, 0.28, 'sine', 0.11, 0.30);
-  },
-  sparkle()    { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }
+  pop()        { playSfxMp3('pop', () => { playTone(520, 0.09, 'sine', 0.10); playTone(680, 0.08, 'sine', 0.07, 0.04); }); },
+  paint()      { playSfxMp3('paint', () => { playTone(440, 0.10, 'triangle', 0.09); }); },
+  strokeDone() { playSfxMp3('strokeDone', () => { playTone(587, 0.10, 'triangle', 0.10); playTone(784, 0.13, 'sine', 0.10, 0.07); }); },
+  softNo()     { playSfxMp3('softNo', () => { playTone(290, 0.14, 'sine', 0.08); playTone(250, 0.16, 'sine', 0.07, 0.08); }); },
+  laser()      { playSfxMp3('laser', () => { playTone(880, 0.08, 'triangle', 0.09); }); },
+  chest()      { playSfxMp3('chest', () => { playTone(523, 0.12, 'triangle', 0.11, 0.00); playTone(1046, 0.30, 'sine', 0.13, 0.27); }); },
+  launch()     { playSfxMp3('launch', () => { playTone(220, 0.25, 'sawtooth', 0.05, 0.0); playTone(784, 0.35, 'sine', 0.12, 0.45); }); },
+  success()    { playSfxMp3('success', () => { playTone(523.25, 0.14, 'triangle', 0.11, 0.00); playTone(1046.5, 0.28, 'sine', 0.11, 0.30); }); },
+  sparkle()    { playSfxMp3('sparkle', () => { playTone(880 + Math.random() * 260, 0.05, 'sine', 0.04); }); }
 };
 
 const BASIC_SYLS = 'BCDGHJKLMNPRSTWY'.split('').flatMap(c => ['A', 'I', 'U', 'O'].map(v => c + v));
@@ -634,33 +682,8 @@ function speak(text, opts = {}) {
     if (typeof opts.onEnd === 'function') setTimeout(opts.onEnd, 450);
     return;
   }
-  if (!opts.forceTTS && (state.voiceMode === 'mp3' || !('speechSynthesis' in window))) {
-    speakViaBundledMp3(text, opts);
-    return;
-  }
-  try {
-    stopNumAudio();
-    window.speechSynthesis.cancel();
-    const cleaned = normalizeIndonesianSpeech(text);
-    const isCelebration = Boolean(opts.excited) || /\b(hor[eé]+|hebat|selamat|keren|yey)\b/i.test(cleaned);
-    const utter = new SpeechSynthesisUtterance(cleaned);
-    utter.lang = 'id-ID';
-    utter.rate = typeof opts.rate === 'number' ? opts.rate : (isCelebration ? 0.96 : 0.89);
-    utter.pitch = isCelebration ? 1.24 : 1.08;
-    const voices = window.speechSynthesis.getVoices();
-    const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
-    if (idVoice) utter.voice = idVoice;
-    if (typeof opts.onEnd === 'function') {
-      let called = false;
-      const done = () => { if (!called) { called = true; opts.onEnd(); } };
-      utter.onend = done;
-      utter.onerror = done;
-      setTimeout(done, 4500);
-    }
-    window.speechSynthesis.speak(utter);
-  } catch (e) {
-    if (typeof opts.onEnd === 'function') opts.onEnd();
-  }
+  // 100% ElevenLabs MP3 mode (browser TTS disabled)
+  speakViaBundledMp3(text, opts);
 }
 
 // =========================================================================
