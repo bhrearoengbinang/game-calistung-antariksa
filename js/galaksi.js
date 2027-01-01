@@ -116,6 +116,8 @@ function drawGalaxyCanvas(targetCtx = gCtx, W = null, H = null, showSelection = 
       targetCtx.translate(px, py);
       if (st.rotation) targetCtx.rotate((st.rotation * Math.PI) / 180);
       if (st.flipX) targetCtx.scale(-1, 1);
+      targetCtx.imageSmoothingEnabled = true;
+      targetCtx.imageSmoothingQuality = 'high';
       targetCtx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
       targetCtx.restore();
     }
