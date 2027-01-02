@@ -139,12 +139,12 @@ function initJembatanGame() {
           if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
           if (activeTab === 'main' && activeMiniGame === 'jembatan') initJembatanGame();
         };
-        bridgeTimer = setTimeout(goNext, 1150);
+        bridgeTimer = setTimeout(goNext, 3600);
         speak('Hebat!', {
           excited: true,
           onEnd: () => {
             if (bridgeTimer) { clearTimeout(bridgeTimer); bridgeTimer = null; }
-            bridgeTimer = setTimeout(goNext, 250);
+            bridgeTimer = setTimeout(goNext, 350);
           }
         });
       } else {
@@ -238,12 +238,12 @@ function handleScalePick(side) {
       if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
       if (activeTab === 'main' && activeMiniGame === 'timbang') initTimbangGame();
     };
-    scaleTimer = setTimeout(goNextScale, 1150);
+    scaleTimer = setTimeout(goNextScale, 3600);
     speak('Hebat!', {
       excited: true,
       onEnd: () => {
         if (scaleTimer) { clearTimeout(scaleTimer); scaleTimer = null; }
-        scaleTimer = setTimeout(goNextScale, 250);
+        scaleTimer = setTimeout(goNextScale, 350);
       }
     });
   } else {

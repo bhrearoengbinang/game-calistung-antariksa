@@ -42,14 +42,22 @@ function consumePaintTank(amount) {
 // 10. TAB 2 — BACA & WARNAI (8 SHEETS + 4 MAGIC BRUSH SKILLS!)
 // =========================================================================
 const SHEET_ORDER = [
-  { key: 'roket',   tier: 1, icon: 'rocket',       label: 'Roket' },
-  { key: 'planet',  tier: 1, icon: 'planet',       label: 'Planet' },
-  { key: 'kucing',  tier: 1, icon: 'cat_astro',    label: 'Astronot' },
-  { key: 'ufo',     tier: 1, icon: 'ufo',          label: 'UFO Lucu' },
-  { key: 'monster', tier: 2, icon: 'octopus',      label: 'Monster Laut' },
-  { key: 'robot',   tier: 2, icon: 'robot',        label: 'Robot Mars' },
-  { key: 'naga',    tier: 2, icon: 'dragon',       label: 'Naga Bintang' },
-  { key: 'kastil',  tier: 2, icon: 'rainbowplanet',label: 'Kastil Bulan' }
+  { key: 'roket',     tier: 1, icon: 'rocket',        label: 'Roket' },
+  { key: 'planet',    tier: 1, icon: 'planet',        label: 'Planet' },
+  { key: 'kucing',    tier: 1, icon: 'astronaut',     label: 'Astronot' },
+  { key: 'ufo',       tier: 1, icon: 'ufo',           label: 'UFO Lucu' },
+  { key: 'monster',   tier: 2, icon: 'seamonster',    label: 'Monster Laut' },
+  { key: 'robot',     tier: 2, icon: 'robot',         label: 'Robot Mars' },
+  { key: 'naga',      tier: 2, icon: 'dragon',        label: 'Naga Bintang' },
+  { key: 'kastil',    tier: 2, icon: 'rainbowplanet', label: 'Kastil Bulan' },
+  { key: 'catastro',  tier: 3, icon: 'cat_astro',     label: 'Kucing Astronot' },
+  { key: 'rover',     tier: 3, icon: 'rover',         label: 'Mobil Bulan' },
+  { key: 'satellite', tier: 3, icon: 'satellite',     label: 'Satelit' },
+  { key: 'moon',      tier: 3, icon: 'moon',          label: 'Bulan Sabit' },
+  { key: 'octopus',   tier: 4, icon: 'octopus',       label: 'Gurita' },
+  { key: 'telescope', tier: 4, icon: 'telescope',     label: 'Teleskop' },
+  { key: 'submarine', tier: 4, icon: 'submarine',     label: 'Kapal Selam' },
+  { key: 'comet',     tier: 4, icon: 'comet',         label: 'Komet Bintang' }
 ];
 
 const SHEETS = {
@@ -131,8 +139,27 @@ let currentSheetKey = 'roket', selectedPaintColor = PALETTE[0].hex, bacaTool = '
 let sheetFills = {}, sheetBrushStrokes = {};
 SHEET_ORDER.forEach(s => { sheetFills[s.key] = {}; sheetBrushStrokes[s.key] = []; });
 
+const TIER_KEYS = {
+  1: ['roket', 'planet', 'kucing', 'ufo'],
+  2: ['monster', 'robot', 'naga', 'kastil'],
+  3: ['catastro', 'rover', 'satellite', 'moon'],
+  4: ['octopus', 'telescope', 'submarine', 'comet']
+};
 function isTier2SheetsUnlocked() {
-  return state.unlockAll || ['roket','planet','kucing','ufo'].every(k => state.completedSheets.includes(k));
+  return state.unlockAll || TIER_KEYS[1].every(k => state.completedSheets.includes(k));
+}
+function isTier3SheetsUnlocked() {
+  return state.unlockAll || TIER_KEYS[2].every(k => state.completedSheets.includes(k));
+}
+function isTier4SheetsUnlocked() {
+  return state.unlockAll || TIER_KEYS[3].every(k => state.completedSheets.includes(k));
+}
+function isSheetTierUnlocked(tier) {
+  if (tier <= 1) return true;
+  if (tier === 2) return isTier2SheetsUnlocked();
+  if (tier === 3) return isTier3SheetsUnlocked();
+  if (tier === 4) return isTier4SheetsUnlocked();
+  return false;
 }
 
 function renderMagicSkillBar() {
@@ -183,14 +210,24 @@ function renderMagicSkillBar() {
 function renderSheetSelector() {
   const grid = document.getElementById('sheet-selector-grid');
   grid.innerHTML = '';
-  const tier1Done = ['roket','planet','kucing','ufo'].filter(k => state.completedSheets.includes(k)).length;
-  const tier2Unlocked = isTier2SheetsUnlocked();
-  document.getElementById('sheet-unlock-status').textContent = tier2Unlocked
-    ? 'Semua 8 kertas mewarnai terbuka!'
-    : `Bab 1: ${tier1Done}/4 selesai — buka 4 gambar baru!`;
+  const t1Done = TIER_KEYS[1].filter(k => state.completedSheets.includes(k)).length;
+  const t2Done = TIER_KEYS[2].filter(k => state.completedSheets.includes(k)).length;
+  const t3Done = TIER_KEYS[3].filter(k => state.completedSheets.includes(k)).length;
+  const statusEl = document.getElementById('sheet-unlock-status');
+  if (statusEl) {
+    if (isTier4SheetsUnlocked()) {
+      statusEl.textContent = 'Semua 16 kertas mewarnai terbuka!';
+    } else if (isTier3SheetsUnlocked()) {
+      statusEl.textContent = `Bab 3: ${t3Done}/4 selesai — buka gambar 13–16!`;
+    } else if (isTier2SheetsUnlocked()) {
+      statusEl.textContent = `Bab 2: ${t2Done}/4 selesai — buka gambar 9–12!`;
+    } else {
+      statusEl.textContent = `Bab 1: ${t1Done}/4 selesai — buka gambar 5–8!`;
+    }
+  }
 
   SHEET_ORDER.forEach(item => {
-    const locked = item.tier === 2 && !tier2Unlocked;
+    const locked = !isSheetTierUnlocked(item.tier);
     const done = state.completedSheets.includes(item.key);
     const active = item.key === currentSheetKey;
     const btn = document.createElement('button');
@@ -205,7 +242,9 @@ function renderSheetSelector() {
     btn.addEventListener('click', () => {
       if (locked) {
         sfx.softNo();
-        showToast(`Selesaikan ${4 - tier1Done} gambar Bab 1 lagi lalu tekan "Selesai Warnai" untuk membuka ${item.label}!`);
+        const prevTier = item.tier - 1;
+        const prevDone = TIER_KEYS[prevTier].filter(k => state.completedSheets.includes(k)).length;
+        showToast(`Selesaikan ${4 - prevDone} gambar Bab ${prevTier} lagi lalu tekan "Selesai Warnai" untuk membuka ${item.label}!`);
         return;
       }
       sfx.pop(); renderSheet(item.key);
@@ -272,14 +311,22 @@ function updateBacaTargetBanner() {
 }
 
 const COLORING_SHEET_IMG = {
-  roket:   './assets/coloring/col_rocket.png',
-  planet:  './assets/coloring/col_planet.png',
-  kucing:  './assets/coloring/col_astronaut.png',
-  ufo:     './assets/coloring/col_ufo.png',
-  monster: './assets/coloring/col_seamonster.png',
-  robot:   './assets/coloring/col_robot.png',
-  naga:    './assets/coloring/col_dragon.png',
-  kastil:  './assets/coloring/col_castle.png'
+  roket:     './assets/coloring/col_rocket.png',
+  planet:    './assets/coloring/col_planet.png',
+  kucing:    './assets/coloring/col_astronaut.png',
+  ufo:       './assets/coloring/col_ufo.png',
+  monster:   './assets/coloring/col_seamonster.png',
+  robot:     './assets/coloring/col_robot.png',
+  naga:      './assets/coloring/col_dragon.png',
+  kastil:    './assets/coloring/col_castle.png',
+  catastro:  './assets/coloring/col_catastro.png',
+  rover:     './assets/coloring/col_rover.png',
+  satellite: './assets/coloring/col_satellite.png',
+  moon:      './assets/coloring/col_moon.png',
+  octopus:   './assets/coloring/col_octopus.png',
+  telescope: './assets/coloring/col_telescope.png',
+  submarine: './assets/coloring/col_submarine.png',
+  comet:     './assets/coloring/col_comet.png'
 };
 
 const _colBarrierCache = {};
@@ -597,14 +644,19 @@ document.getElementById('baca-finish-sheet-btn').addEventListener('click', () =>
     sfx.softNo(); showToast('Warnai gambarnya dulu beberapa bagian ya sebelum ditandai selesai!');
     speak('Ayo warnai gambarnya dulu sedikit ya!'); return;
   }
-  const wasUnlocked = isTier2SheetsUnlocked();
+  const wasT2 = isTier2SheetsUnlocked();
+  const wasT3 = isTier3SheetsUnlocked();
+  const wasT4 = isTier4SheetsUnlocked();
   const firstTime = !state.completedSheets.includes(currentSheetKey);
   if (firstTime) state.completedSheets.push(currentSheetKey);
   renderSheetSelector();
-  const nowUnlocked = isTier2SheetsUnlocked();
+  const unlockedNewTier =
+    (!wasT2 && isTier2SheetsUnlocked()) ? 'Bab 2 (gambar 5–8)' :
+    (!wasT3 && isTier3SheetsUnlocked()) ? 'Bab 3 (gambar 9–12)' :
+    (!wasT4 && isTier4SheetsUnlocked()) ? 'Bab 4 (gambar 13–16)' : '';
   sfx.success();
-  if (!wasUnlocked && nowUnlocked) {
-    awardMissionReward('4 gambar Bab 1 selesai! 4 kertas mewarnai rahasia TERBUKA!', 2, 4, true);
+  if (unlockedNewTier) {
+    awardMissionReward(`4 gambar selesai! ${unlockedNewTier} sekarang TERBUKA!`, 2, 4, true);
     speak('Hore! Empat gambar mewarnai rahasia sekarang sudah terbuka!');
   } else if (firstTime) {
     const meta = SHEET_ORDER.find(s => s.key === currentSheetKey);
